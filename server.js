@@ -8,6 +8,7 @@ const path = require("path");
 const { Pool } = require("pg");
 
 const authRoutes = require("./routes/auth");
+const customerRoutes = require("./routes/customer");
 const catalogRoutes = require("./routes/catalog");
 const sellerRoutes = require("./routes/seller");
 const sellerExtraRoutes = require("./routes/seller-extra");
@@ -80,6 +81,7 @@ app.use(
 
 // ربط نظام التسجيل والدخول
 app.use("/api/auth", authRoutes);
+app.use("/api/customer", customerRoutes);
 
 // ربط واجهة المتاجر والمنتجات
 app.use("/api/catalog", catalogRoutes);
