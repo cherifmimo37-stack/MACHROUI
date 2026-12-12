@@ -9,12 +9,14 @@ function validateProduct(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return null;
   const name = typeof data.name === "string" ? data.name.trim().slice(0, 120) : "";
   const description = typeof data.description === "string" ? data.description.trim().slice(0, 2000) : "";
-  const price = Number(data.price);
+  const rawPrice = data.price;
+  if ((typeof rawPrice !== "number" && typeof rawPrice !== "string") || String(rawPrice).trim() === "") return null;
+  const price = Number(rawPrice);
   const stock = data.stock_quantity === "" || data.stock_quantity === null || data.stock_quantity === undefined
     ? null : Number(data.stock_quantity);
   const category = typeof data.category === "string" ? data.category.trim().slice(0, 100) : "";
   const imageUrl = typeof data.image_url === "string" ? data.image_url.trim().slice(0, 1000) : "";
-  if (name.length < 2 || !Number.isFinite(price) || price < 0) return null;
+  if (name.length < 2 || category.length < 2 || !Number.isFinite(price) || price < 0) return null;
   if (stock !== null && (!Number.isInteger(stock) || stock < 0)) return null;
   if (imageUrl && !/^https:\/\//i.test(imageUrl)) return null;
   return { name, description, price, stock, category, imageUrl };
@@ -55,9 +57,13 @@ router.post("/products", async (req, res) => {
       return res.status(404).json({ success:false, message:"لم يتم العثور على متجرك" });
     }
     const cat = product.category ? await client.query("SELECT id FROM categories WHERE is_active=TRUE AND (name=$1 OR slug=$1) LIMIT 1", [product.category]) : { rows:[] };
+    if (!cat.rows.length) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ success:false, message:"التصنيف المختار غير متوفر" });
+    }
     const r = await client.query(
       "INSERT INTO products (store_id,category_id,name,description,price,stock_quantity,product_status) VALUES ($1,$2,$3,$4,$5,$6,'active') RETURNING id,name,description,price,stock_quantity,product_status",
-      [store.id,cat.rows[0]?.id || null,product.name,product.description,product.price,product.stock]
+      [store.id,cat.rows[0].id,product.name,product.description,product.price,product.stock]
     );
     if (product.imageUrl) await client.query("INSERT INTO product_images (product_id,image_url,display_order) VALUES ($1,$2,0)", [r.rows[0].id,product.imageUrl]);
     await client.query("COMMIT");
@@ -82,6 +88,10 @@ router.put("/products/:id", async (req, res) => {
       return res.status(404).json({ success:false, message:"لم يتم العثور على متجرك" });
     }
     const cat = product.category ? await client.query("SELECT id FROM categories WHERE is_active=TRUE AND (name=$1 OR slug=$1) LIMIT 1", [product.category]) : { rows:[] };
+    if (!cat.rows.length) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ success:false, message:"التصنيف المختار غير متوفر" });
+    }
     const r = await client.query(
       "UPDATE products SET category_id=$1,name=$2,description=$3,price=$4,stock_quantity=$5,updated_at=NOW() WHERE id=$6 AND store_id=$7 RETURNING id,name,description,price,stock_quantity,product_status",
       [cat.rows[0]?.id || null,product.name,product.description,product.price,product.stock,req.params.id,store.id]
