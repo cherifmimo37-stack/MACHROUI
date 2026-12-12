@@ -15,6 +15,8 @@
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px}.product{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:.2s;box-shadow:0 4px 15px #24143705}.product:hover{transform:translateY(-4px);box-shadow:0 14px 28px #24143712}.product-img{height:190px;background:linear-gradient(145deg,#f4eff8,#faf6ec);display:grid;place-items:center;font-size:58px;overflow:hidden}.product-img img{width:100%;height:100%;object-fit:cover}.product-body{padding:15px}.product h3{margin:0 0 6px;color:var(--dark);font-size:15px}.product p{color:var(--muted);font-size:12px;min-height:38px;margin:0}.price{font-size:17px;font-weight:900;color:#98712f;margin:10px 0}.order{width:100%;border:0;border-radius:10px;padding:11px;background:linear-gradient(120deg,#68418a,#482664);color:white;font-size:12px;font-weight:800;cursor:pointer}.order:hover{filter:brightness(1.08)}.empty{display:none;background:#fff;padding:30px;text-align:center;color:var(--muted);border:1px dashed #ded5e7;border-radius:13px;font-size:12px}.notice{margin-top:22px;padding:12px 15px;border:1px solid #eee2c9;border-radius:12px;background:#fcf7ec;color:#806027;font-size:11px}footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
 @media(max-width:600px){header{padding:12px 15px}.logo{font-size:18px}.container{padding:17px 12px 32px}.cover{padding:19px;min-height:150px;gap:13px;border-radius:16px}.store-icon{width:65px;height:65px;font-size:31px;border-radius:17px}.cover h1{font-size:20px}.cover p{font-size:11px}.info{padding:13px;gap:8px}.info div{width:100%}.products-head h2{font-size:17px}.products-head input{max-width:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-img{height:125px}.product-body{padding:11px}.product h3{font-size:13px}.product p{font-size:10px;min-height:35px}.price{font-size:14px}.order{font-size:11px;padding:9px}}
 
+
+:root{--store-primary:#58317d;--store-secondary:#241437;--store-accent:#d7b36a}.cover{background:linear-gradient(120deg,color-mix(in srgb,var(--store-secondary) 94%,transparent),color-mix(in srgb,var(--store-primary) 90%,transparent))}.order,.store-body a{background:linear-gradient(120deg,var(--store-primary),var(--store-secondary))}.price{color:var(--store-accent)}.gallery-thumbs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto}.gallery-thumb{width:43px;height:43px;flex:0 0 43px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#f4eff8;cursor:pointer}.gallery-thumb img{width:100%;height:100%;object-fit:cover}.gallery-thumb.active{border-color:var(--store-primary)}.product-img{position:relative}.product-img img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -84,9 +86,13 @@ function renderProducts() {
   productsNode.innerHTML = filtered.map(p => {
     const name = escapeHTML(p.name);
     const description = escapeHTML(p.description || "تواصل مع صاحب المشروع لمعرفة التفاصيل");
-    const image = p.image_url
-      ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + name + '" style="width:100%;height:100%;object-fit:cover">'
+    const images = Array.isArray(p.image_urls) && p.image_urls.length ? p.image_urls : (p.image_url ? [p.image_url] : []);
+    const image = images.length
+      ? '<img class="main-product-image" src="' + escapeHTML(images[0]) + '" alt="' + name + '">'
       : "🛍️";
+    const thumbs = images.length > 1 ? '<div class="gallery-thumbs">' + images.map((url,index) =>
+      '<button class="gallery-thumb' + (index===0?' active':'') + '" type="button" data-image="' + escapeHTML(url) + '" aria-label="عرض صورة ' + (index+1) + '"><img src="' + escapeHTML(url) + '" alt=""></button>'
+    ).join("") + '</div>' : "";
     const query = new URLSearchParams({
       product_id: p.id,
       product: p.name || "",
@@ -94,11 +100,19 @@ function renderProducts() {
       price: p.price || 0
     });
     return '<article class="product"><div class="product-img">' + image +
-      '</div><div class="product-body"><h3>' + name + '</h3><p>' +
+      '</div>' + thumbs + '<div class="product-body"><h3>' + name + '</h3><p>' +
       description + '</p><div class="price">' + money(p.price) +
       '</div><button class="order" type="button" onclick="location.href=\'order.html?' +
       query.toString() + '\'">اطلب الآن</button></div></article>';
   }).join("");
+  productsNode.querySelectorAll(".gallery-thumb").forEach(button => {
+    button.addEventListener("click", () => {
+      const card = button.closest(".product");
+      const mainImage = card?.querySelector(".main-product-image");
+      if (mainImage) mainImage.src = button.dataset.image;
+      card?.querySelectorAll(".gallery-thumb").forEach(item => item.classList.toggle("active", item === button));
+    });
+  });
 }
 async function loadStore() {
   if (!slug) {
@@ -116,7 +130,7 @@ async function loadStore() {
     const productsData = await productsResponse.json();
     if (!storeResponse.ok || !storeData.success) throw new Error(storeData.message || "المتجر غير موجود");
     if (!productsResponse.ok || !productsData.success) throw new Error(productsData.message || "تعذر تحميل المنتجات");
-    const store = storeData.store;
+    const store = storeData.store;\n    document.documentElement.style.setProperty("--store-primary",store.theme_primary||"#58317d");\n    document.documentElement.style.setProperty("--store-secondary",store.theme_secondary||"#241437");\n    document.documentElement.style.setProperty("--store-accent",store.theme_accent||"#d7b36a");\n    if(store.cover_url) document.querySelector(".cover").style.backgroundImage="linear-gradient(120deg,rgba(36,20,55,.88),rgba(88,49,125,.72)),url(\'"+store.cover_url.replace(/[\'"\\\\]/g,"")+"\')";
     document.title = store.name + " | مشروعي";
     document.getElementById("storeTitle").textContent = store.name;
     document.getElementById("storeDescription").textContent = store.description || "اكتشف منتجات هذا المتجر";
