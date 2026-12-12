@@ -10,6 +10,7 @@ const { Pool } = require("pg");
 const authRoutes = require("./routes/auth");
 const catalogRoutes = require("./routes/catalog");
 const sellerRoutes = require("./routes/seller");
+const sellerExtraRoutes = require("./routes/seller-extra");
 const orderRoutes = require("./routes/orders");
 
 const app = express();
@@ -84,6 +85,7 @@ app.use("/api/catalog", catalogRoutes);
 
 // ربط لوحة التاجر وإدارة المنتجات
 app.use("/api/seller", sellerRoutes);
+app.use("/api/seller", sellerExtraRoutes);
 
 // ربط نظام الطلبات والتتبع وإدارة حالات الطلب
 app.use("/api/orders", orderRoutes);
