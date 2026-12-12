@@ -139,6 +139,21 @@ router.get("/stores/:slug", async (req, res) => {
 });
 
 // عرض منتجات متجر محدد
+
+router.get("/stores/:slug/reviews",async(req,res)=>{
+  const pool=req.app.locals.pool;
+  if(!pool)return res.status(503).json({success:false,message:"الخدمة غير متاحة حالياً"});
+  try{
+    const result=await pool.query("SELECT rv.rating,rv.comment,rv.created_at,COALESCE(u.full_name,'زبون مشروعي') AS customer_name FROM reviews rv JOIN stores s ON s.id=rv.store_id LEFT JOIN users u ON u.id=rv.customer_user_id WHERE s.slug=$1 AND s.store_status='active' ORDER BY rv.created_at DESC LIMIT 30",[req.params.slug]);
+    const summary=await pool.query("SELECT COALESCE(ROUND(AVG(rv.rating)::numeric,1),0) AS average_rating,COUNT(rv.id)::int AS review_count FROM stores s LEFT JOIN reviews rv ON rv.store_id=s.id WHERE s.slug=$1 AND s.store_status='active' GROUP BY s.id",[req.params.slug]);
+    if(!summary.rows.length)return res.status(404).json({success:false,message:"المتجر غير موجود"});
+    return res.json({success:true,reviews:result.rows,summary:summary.rows[0]});
+  }catch(error){
+    console.error("Store reviews error:",error.message);
+    return res.status(500).json({success:false,message:"تعذر تحميل تقييمات المتجر"});
+  }
+});
+
 router.get("/stores/:slug/products", async (req, res) => {
   const pool = req.app.locals.pool;
 
