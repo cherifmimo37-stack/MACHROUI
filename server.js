@@ -8,6 +8,7 @@ const path = require("path");
 const { Pool } = require("pg");
 
 const authRoutes = require("./routes/auth");
+const customerRoutes = require("./routes/customer");
 const catalogRoutes = require("./routes/catalog");
 const sellerRoutes = require("./routes/seller");
 const sellerExtraRoutes = require("./routes/seller-extra");
@@ -80,6 +81,7 @@ app.use(
 
 // ربط نظام التسجيل والدخول
 app.use("/api/auth", authRoutes);
+app.use("/api/customer", customerRoutes);
 
 // ربط واجهة المتاجر والمنتجات
 app.use("/api/catalog", catalogRoutes);
@@ -111,6 +113,7 @@ async function seedCategories() {
     ["other", "أخرى"]
   ];
   try {
+    await pool.query("ALTER TABLE stores ADD COLUMN IF NOT EXISTS theme_primary VARCHAR(7) NOT NULL DEFAULT '#58317d', ADD COLUMN IF NOT EXISTS theme_secondary VARCHAR(7) NOT NULL DEFAULT '#241437', ADD COLUMN IF NOT EXISTS theme_accent VARCHAR(7) NOT NULL DEFAULT '#d7b36a'");
     for (const [slug, name] of categories) {
       await pool.query(
         "INSERT INTO categories (slug,name,is_active) VALUES ($1,$2,TRUE) ON CONFLICT (slug) DO NOTHING",

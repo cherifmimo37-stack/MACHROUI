@@ -11,7 +11,8 @@ const {
 
 const {
   validateRegistration,
-  normalizePhone
+  normalizePhone,
+  cleanText
 } = require("../utils/validation");
 
 const { requireAuth } = require("../middleware/auth");
@@ -221,6 +222,36 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, 'active')`,
       client.release();
     }
   }
+});
+
+
+/* تسجيل حساب زبون مستقل عن حساب التاجر */
+router.post("/register-customer",async(req,res)=>{
+  const pool=req.app.locals.pool;
+  if(!pool) return res.status(503).json({success:false,message:"قاعدة البيانات غير متصلة حالياً"});
+  const fullName=cleanText(req.body?.full_name,80);
+  const phone=normalizePhone(req.body?.phone);
+  const password=req.body?.password;
+  if(fullName.length<3||!phone||typeof password!=="string"||password.length<8||password.length>128){
+    return res.status(400).json({success:false,message:"أدخل اسماً صحيحاً ورقم هاتف جزائرياً وكلمة مرور من 8 أحرف على الأقل"});
+  }
+  let client;
+  try{
+    client=await pool.connect();
+    await client.query("BEGIN");
+    const hash=await hashPassword(password);
+    const user=await client.query("INSERT INTO users(full_name,phone,password_hash,role,account_status) VALUES($1,$2,$3,'customer','active') RETURNING id,full_name,phone,role",[fullName,phone,hash]);
+    const token=createSessionToken();
+    await client.query("INSERT INTO user_sessions(user_id,token_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '30 days')",[user.rows[0].id,hashSessionToken(token)]);
+    await client.query("COMMIT");
+    setSessionCookie(res,token);
+    return res.status(201).json({success:true,message:"تم إنشاء حساب الزبون بنجاح",user:user.rows[0]});
+  }catch(error){
+    if(client){try{await client.query("ROLLBACK");}catch{}}
+    if(error.code==="23505") return res.status(409).json({success:false,message:"رقم الهاتف مسجل من قبل"});
+    console.error("Customer registration error:",error.message);
+    return res.status(500).json({success:false,message:"تعذر إنشاء حساب الزبون حالياً"});
+  }finally{if(client)client.release();}
 });
 
 // تسجيل الدخول

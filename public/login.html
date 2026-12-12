@@ -76,7 +76,7 @@ main{flex:1;display:grid;place-items:center;padding:28px 15px}.login-card{width:
     </form>
 
     <div class="links">
-      <a href="register.html">إنشاء حساب جديد</a>
+      <a href="register.html">افتح متجرك</a><span class="muted">|</span><a href="customer-register.html">إنشاء حساب زبون</a>
       <span class="muted">استرجاع كلمة المرور غير متاح إلكترونياً حالياً.</span>
     </div>
 
@@ -135,7 +135,7 @@ main{flex:1;display:grid;place-items:center;padding:28px 15px}.login-card{width:
         return;
       }
 
-      if (!result.user || !["seller", "admin"].includes(result.user.role)) {
+      if (!result.user || !["seller", "admin", "customer"].includes(result.user.role)) {
         await fetch("/api/auth/logout", {
           method: "POST",
           credentials: "same-origin"
@@ -145,7 +145,7 @@ main{flex:1;display:grid;place-items:center;padding:28px 15px}.login-card{width:
       }
 
       showMessage("تم تسجيل الدخول بنجاح، جارٍ فتح لوحة التحكم...");
-      window.location.replace(result.user.role === "admin" ? "admin.html" : "dashboard.html");
+      window.location.replace(result.user.role === "admin" ? "admin.html" : result.user.role === "customer" ? "customer.html" : "dashboard.html");
 
     } catch (error) {
       showMessage("تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.");

@@ -31,6 +31,8 @@
 @media(max-width:700px){.layout{display:flex;flex-direction:column}.sidebar{position:sticky;top:0;z-index:20;height:auto;padding:8px 10px}.brand{display:none}.menu{display:flex;gap:5px;margin:0;overflow-x:auto;padding:2px 0}.menu button{width:auto;flex:0 0 auto;padding:9px 11px;font-size:11px;white-space:nowrap}.menu .logout{margin:0}.main{padding:16px 12px}.topbar{align-items:flex-start}.topbar h1{font-size:19px}.topbar>div:last-child{width:100%}.topbar>div:last-child a,.topbar>div:last-child button{flex:1}.profile{margin-right:auto}.welcome{padding:18px}.welcome h2{font-size:17px}.stats{gap:8px}.stat{padding:12px}.stat h3{font-size:20px}.panel{padding:14px}.product-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-card img{height:115px}.form-grid{grid-template-columns:1fr;gap:0}.field.full{grid-column:auto}}
 @media(max-width:390px){.product-list{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 
+
+.image-upload{border:1px dashed #cfc2dc;background:#faf8fc;padding:14px;border-radius:12px}.image-upload input[type=file]{padding:8px;background:white}.image-previews{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}.image-preview{width:92px;height:92px;position:relative;border-radius:10px;overflow:hidden;border:1px solid #e4dce9;background:#f1eaf7}.image-preview img{width:100%;height:100%;object-fit:cover}.image-preview button{position:absolute;top:4px;left:4px;border:0;border-radius:50%;background:#a64b51;color:white;width:23px;height:23px;cursor:pointer}.color-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.color-field{background:#faf8fc;border:1px solid var(--border);padding:12px;border-radius:12px}.color-field input[type=color]{height:42px;padding:3px}.upload-hint{font-size:11px;color:var(--muted);margin:7px 0 0}
 </style>
 </head>
 
@@ -183,10 +185,7 @@
             </select>
           </div>
 
-          <div class="field">
-            <label for="productImage">صورة المنتج</label>
-            <input id="productImage" type="url" placeholder="https://example.com/image.jpg">
-          </div>
+          <div class="field full"><label for="productImages">صور المنتج (حتى 8 صور)</label><div class="image-upload"><input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="upload-hint">اختر الصور من الهاتف أو الكمبيوتر. JPG وPNG وWEBP، بحد أقصى 5 ميغابايت للصورة.</p><div id="productImagePreviews" class="image-previews"></div></div></div>
 
           <div class="field full">
             <label for="productDescription">وصف المنتج</label>
@@ -238,7 +237,9 @@
                     placeholder="عرّف الزبائن بمشروعك"></textarea>
         </div>
 
-        <button class="btn" type="submit">حفظ بيانات المشروع</button>
+        <div class="field full"><label>شعار المتجر</label><div class="image-upload"><input id="storeLogoFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeLogoUrl" type="hidden"><div id="storeLogoPreview" class="image-previews"></div></div></div>
+        <div class="field full"><label>غلاف المتجر</label><div class="image-upload"><input id="storeCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeCoverUrl" type="hidden"><div id="storeCoverPreview" class="image-previews"></div></div></div>
+        <div class="field full"><label>ألوان هوية المتجر</label><div class="color-row"><div class="color-field"><label for="themePrimary">اللون الرئيسي</label><input id="themePrimary" type="color" value="#58317d"></div><div class="color-field"><label for="themeSecondary">لون الخلفية</label><input id="themeSecondary" type="color" value="#241437"></div><div class="color-field"><label for="themeAccent">لون التمييز</label><input id="themeAccent" type="color" value="#d7b36a"></div></div></div><button class="btn" type="submit">حفظ بيانات المشروع</button>
       </form>
     </div>
   </section>
@@ -251,6 +252,7 @@ let products = [];
 let orders = [];
 let store = null;
 let editingProductId = null;
+let productImageUrls = [];
 const statusLabels = {
   new:"طلب جديد", awaiting_confirmation:"في انتظار التأكيد",
   accepted:"مقبول", preparing:"قيد التحضير", ready:"جاهز",
@@ -400,6 +402,13 @@ async function loadStore() {
   document.getElementById("storePublicLink").href = "store.html?slug=" + encodeURIComponent(store.slug);
   document.getElementById("settingsProjectName").value = store.name || "";
   document.getElementById("settingsDescription").value = store.description || "";
+  document.getElementById("storeLogoUrl").value = store.logo_url || "";
+  document.getElementById("storeCoverUrl").value = store.cover_url || "";
+  document.getElementById("themePrimary").value = store.theme_primary || "#58317d";
+  document.getElementById("themeSecondary").value = store.theme_secondary || "#241437";
+  document.getElementById("themeAccent").value = store.theme_accent || "#d7b36a";
+  renderStoreImagePreview("storeLogoPreview",store.logo_url);
+  renderStoreImagePreview("storeCoverPreview",store.cover_url);
 }
 async function editProduct(id) {
   const p = products.find(item => item.id === id);
@@ -411,7 +420,8 @@ async function editProduct(id) {
   document.getElementById("productCategory").value = p.category || "";
   document.getElementById("productStock").value = p.stock_quantity ?? "";
   document.getElementById("productDescription").value = p.description || "";
-  document.getElementById("productImage").value = p.image_url || "";
+  productImageUrls = Array.isArray(p.image_urls) ? [...p.image_urls] : (p.image_url ? [p.image_url] : []);
+  renderProductImagePreviews();
   document.getElementById("formTitle").textContent = "تعديل المنتج";
   showPage("addProduct");
 }
@@ -439,6 +449,8 @@ function resetProductForm() {
   document.getElementById("editIndex").value = "";
   editingProductId = null;
   document.getElementById("formTitle").textContent = "إضافة منتج جديد";
+  productImageUrls = [];
+  renderProductImagePreviews();
 }
 document.getElementById("productForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -447,7 +459,7 @@ document.getElementById("productForm").addEventListener("submit", async event =>
     price:Number(document.getElementById("productPrice").value),
     category:document.getElementById("productCategory").value,
     description:document.getElementById("productDescription").value.trim(),
-    image_url:document.getElementById("productImage").value.trim(),
+    image_urls:productImageUrls,
     stock_quantity:document.getElementById("productStock").value === "" ? null : Number(document.getElementById("productStock").value)
   };
   const button = event.submitter;
@@ -474,7 +486,12 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
       body:JSON.stringify({
         name:document.getElementById("settingsProjectName").value.trim(),
         description:document.getElementById("settingsDescription").value.trim(),
-        phone:store?.phone || ""
+        phone:store?.phone || "",
+        logo_url:document.getElementById("storeLogoUrl").value,
+        cover_url:document.getElementById("storeCoverUrl").value,
+        theme_primary:document.getElementById("themePrimary").value,
+        theme_secondary:document.getElementById("themeSecondary").value,
+        theme_accent:document.getElementById("themeAccent").value
       })
     });
     store = data.store;
@@ -483,6 +500,44 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
   } catch (e) { alert(e.message); }
   finally { if (button) button.disabled = false; }
 });
+
+async function uploadImageFile(file,purpose){
+  if(!file || !["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>5*1024*1024) throw new Error("اختر صورة JPG أو PNG أو WEBP لا يتجاوز حجمها 5 ميغابايت.");
+  const signed=await api("/api/seller/media/sign",{method:"POST",body:JSON.stringify({purpose})});
+  const form=new FormData();
+  form.append("file",file);form.append("api_key",signed.api_key);form.append("timestamp",String(signed.timestamp));form.append("folder",signed.folder);form.append("signature",signed.signature);
+  const response=await fetch("https://api.cloudinary.com/v1_1/"+encodeURIComponent(signed.cloud_name)+"/image/upload",{method:"POST",body:form});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.secure_url)throw new Error(result.error?.message||"فشل رفع الصورة");
+  return result.secure_url;
+}
+function renderProductImagePreviews(){
+  const node=document.getElementById("productImagePreviews");if(!node)return;
+  node.innerHTML=productImageUrls.map((url,index)=>'<div class="image-preview"><img src="'+escapeHTML(url)+'" alt="صورة المنتج">'+(index===0?'<span class="badge" style="position:absolute;bottom:3px;right:3px">رئيسية</span>':'')+'<button type="button" aria-label="حذف الصورة" onclick="removeProductImage('+index+')">×</button><div style="position:absolute;bottom:3px;left:3px;display:flex;gap:2px"><button type="button" aria-label="تقديم الصورة" onclick="moveProductImage('+index+',-1)" '+(index===0?'disabled':'')+'>‹</button><button type="button" aria-label="تأخير الصورة" onclick="moveProductImage('+index+',1)" '+(index===productImageUrls.length-1?'disabled':'')+'>›</button></div></div>').join("");
+}
+function removeProductImage(index){productImageUrls.splice(index,1);renderProductImagePreviews();}
+function moveProductImage(index,direction){const target=index+direction;if(target<0||target>=productImageUrls.length)return;[productImageUrls[index],productImageUrls[target]]=[productImageUrls[target],productImageUrls[index]];renderProductImagePreviews();}
+function renderStoreImagePreview(id,url){
+  const node=document.getElementById(id);if(!node)return;
+  node.innerHTML=url?'<div class="image-preview"><img src="'+escapeHTML(url)+'" alt="معاينة"></div>':"";
+}
+document.getElementById("productImages").addEventListener("change",async event=>{
+  const files=Array.from(event.target.files||[]);event.target.value="";
+  if(productImageUrls.length+files.length>8){alert("يمكن إضافة 8 صور كحد أقصى للمنتج.");return;}
+  try{for(const file of files){const url=await uploadImageFile(file,"product");productImageUrls.push(url);renderProductImagePreviews();}}
+  catch(error){alert(error.message);}
+});
+document.getElementById("storeLogoFile").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];event.target.value="";if(!file)return;
+  try{const url=await uploadImageFile(file,"logo");document.getElementById("storeLogoUrl").value=url;renderStoreImagePreview("storeLogoPreview",url);}
+  catch(error){alert(error.message);}
+});
+document.getElementById("storeCoverFile").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];event.target.value="";if(!file)return;
+  try{const url=await uploadImageFile(file,"cover");document.getElementById("storeCoverUrl").value=url;renderStoreImagePreview("storeCoverPreview",url);}
+  catch(error){alert(error.message);}
+});
+
 async function changeOrderStatus(id) {
   const select = document.getElementById("status-" + id);
   if (!select || !select.value) { alert("اختر الحالة الجديدة أولاً."); return; }

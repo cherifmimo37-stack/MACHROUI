@@ -104,7 +104,10 @@ router.get("/stores/:slug", async (req, res) => {
          s.wilaya,
          s.commune,
          s.logo_url,
-         s.cover_url
+         s.cover_url,
+         s.theme_primary,
+         s.theme_secondary,
+         s.theme_accent
        FROM stores s
        LEFT JOIN categories c
          ON c.id = s.category_id
@@ -186,7 +189,8 @@ router.get("/stores/:slug/products", async (req, res) => {
            WHERE pi.product_id = p.id
            ORDER BY pi.display_order ASC
            LIMIT 1
-         ) AS image_url
+         ) AS image_url,
+         ARRAY(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order ASC) AS image_urls
        FROM products p
        WHERE p.store_id = $1
          AND p.product_status = 'active'
@@ -245,7 +249,7 @@ router.get("/products", async (req, res) => {
               s.name AS store_name,s.slug AS store_slug,s.wilaya,
               c.name AS category,
               (SELECT pi.image_url FROM product_images pi
-                WHERE pi.product_id=p.id ORDER BY pi.display_order ASC LIMIT 1) AS image_url
+                WHERE pi.product_id=p.id ORDER BY pi.display_order ASC LIMIT 1) AS image_url, ARRAY(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order ASC) AS image_urls
          FROM products p
          JOIN stores s ON s.id=p.store_id
          LEFT JOIN categories c ON c.id=p.category_id
