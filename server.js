@@ -117,7 +117,7 @@ async function seedCategories() {
     console.error("Category initialization failed:", error.message);
   }
 }
-seedCategories();
+app.locals.categorySeed = seedCategories();
 
 // فحص الخادم وقاعدة البيانات
 app.get("/api/health", async (req, res) => {
@@ -125,16 +125,17 @@ app.get("/api/health", async (req, res) => {
 
   if (pool) {
     try {
-      await pool.query("SELECT 1");
-      database = "connected";
+      const check = await pool.query("SELECT to_regclass($public.users$) AS users, to_regclass($public.stores$) AS stores, to_regclass($public.products$) AS products, to_regclass($public.orders$) AS orders");
+      const schema = check.rows[0];
+      database = schema.users && schema.stores && schema.products && schema.orders ? "connected" : "schema_missing";
     } catch (error) {
       console.error("Database health check failed:", error.message);
       database = "disconnected";
     }
   }
 
-  return res.status(database === "disconnected" ? 503 : 200).json({
-    success: database !== "disconnected",
+  return res.status(database !== "connected" ? 503 : 200).json({
+    success: database === "connected",
     application: "MACHROUI",
     server: "running",
     database
