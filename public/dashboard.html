@@ -601,7 +601,9 @@ function renderProducts() {
       ' · ' + (p.product_status === "active" ? "منشور" : "مخفي") +
       '</p><div class="price">' + money(p.price) + '</div><div class="product-actions">' +
       '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')">تعديل</button>' +
-      (p.product_status === "active" ? '<button class="btn" type="button" onclick="hideProduct(\'' + p.id + '\')">إخفاء</button>' : '') +
+      (p.product_status === "active"
+        ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')">إخفاء</button>'
+        : '<button class="btn btn-gold" type="button" onclick="setProductStatus(\'' + p.id + '\',\'active\')">إعادة النشر</button>') +
       '</div></div></article>';
   }).join("");
   recent.innerHTML = products.slice(0,3).map(p =>
@@ -698,6 +700,17 @@ async function editProduct(id) {
   document.getElementById("productImage").value = p.image_url || "";
   document.getElementById("formTitle").textContent = "تعديل المنتج";
   showPage("addProduct");
+}
+async function setProductStatus(id, status) {
+  const question = status === "active" ? "هل تريد إعادة نشر هذا المنتج في متجرك؟" : "هل تريد إخفاء هذا المنتج من المتجر؟";
+  if (!confirm(question)) return;
+  try {
+    await api("/api/seller/products/" + encodeURIComponent(id) + "/status", {
+      method:"PATCH", body:JSON.stringify({status})
+    });
+    await loadProducts();
+    alert(status === "active" ? "تمت إعادة نشر المنتج." : "تم إخفاء المنتج.");
+  } catch (e) { alert(e.message); }
 }
 async function hideProduct(id) {
   if (!confirm("سيتم إخفاء المنتج من المتجر دون حذف سجلّه. هل تريد المتابعة؟")) return;
