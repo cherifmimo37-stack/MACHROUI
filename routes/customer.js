@@ -1,5 +1,7 @@
 const express = require("express");
 const { requireAuth, requireRole } = require("../middleware/auth");
+const { hashPassword, verifyPassword } = require("../utils/security");
+const { cleanText, normalizePhone } = require("../utils/validation");
 const router = express.Router();
 
 function validUuid(value) {
@@ -8,6 +10,60 @@ function validUuid(value) {
 
 router.use((req,res,next)=>requireAuth(req.app.locals.pool)(req,res,next));
 router.use(requireRole("customer"));
+
+
+router.patch("/profile",async(req,res)=>{
+  const fullName=cleanText(req.body?.full_name,80);
+  const phone=normalizePhone(req.body?.phone);
+  if(fullName.length<3||!phone)return res.status(400).json({success:false,message:"تحقق من الاسم ورقم الهاتف"});
+  try{
+    const result=await req.app.locals.pool.query("UPDATE users SET full_name=$1,phone=$2,updated_at=NOW() WHERE id=$3 AND role='customer' RETURNING id,full_name,phone",[fullName,phone,req.user.id]);
+    if(!result.rows.length)return res.status(404).json({success:false,message:"الحساب غير موجود"});
+    return res.json({success:true,message:"تم تحديث بيانات الحساب",user:result.rows[0]});
+  }catch(error){
+    if(error.code==="23505")return res.status(409).json({success:false,message:"رقم الهاتف مستخدم في حساب آخر"});
+    console.error("Customer profile update error:",error.message);
+    return res.status(500).json({success:false,message:"تعذر تحديث الحساب"});
+  }
+});
+
+router.patch("/password",async(req,res)=>{
+  const current=req.body?.current_password;
+  const next=req.body?.new_password;
+  if(typeof current!=="string"||typeof next!=="string"||next.length<8||next.length>128)return res.status(400).json({success:false,message:"كلمة المرور الجديدة يجب أن تكون بين 8 و128 حرفاً"});
+  try{
+    const result=await req.app.locals.pool.query("SELECT password_hash FROM users WHERE id=$1 AND role='customer'",[req.user.id]);
+    if(!result.rows.length||!(await verifyPassword(current,result.rows[0].password_hash)))return res.status(401).json({success:false,message:"كلمة المرور الحالية غير صحيحة"});
+    const passwordHash=await hashPassword(next);
+    await req.app.locals.pool.query("UPDATE users SET password_hash=$1,updated_at=NOW() WHERE id=$2",[passwordHash,req.user.id]);
+    return res.json({success:true,message:"تم تغيير كلمة المرور بنجاح"});
+  }catch(error){
+    console.error("Customer password update error:",error.message);
+    return res.status(500).json({success:false,message:"تعذر تغيير كلمة المرور"});
+  }
+});
+
+router.post("/orders/:orderId/cancel",async(req,res)=>{
+  if(!validUuid(req.params.orderId))return res.status(400).json({success:false,message:"رقم الطلب غير صحيح"});
+  let client;
+  try{
+    client=await req.app.locals.pool.connect();
+    await client.query("BEGIN");
+    const order=await client.query("SELECT o.id,o.order_number,o.status,s.owner_user_id FROM orders o JOIN stores s ON s.id=o.store_id WHERE o.id=$1 AND o.customer_user_id=$2 FOR UPDATE OF o",[req.params.orderId,req.user.id]);
+    if(!order.rows.length){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"الطلب غير موجود في حسابك"});}
+    const current=order.rows[0];
+    if(!["new","awaiting_confirmation"].includes(current.status)){await client.query("ROLLBACK");return res.status(409).json({success:false,message:"لا يمكن إلغاء الطلب بعد أن بدأ التاجر في معالجته. تواصل مع المتجر."});}
+    await client.query("UPDATE orders SET status='cancelled',updated_at=NOW() WHERE id=$1",[current.id]);
+    await client.query("INSERT INTO order_status_history(order_id,old_status,new_status,changed_by,note) VALUES($1,$2,'cancelled',$3,'ألغى الزبون الطلب')",[current.id,current.status,req.user.id]);
+    await client.query("INSERT INTO notifications(user_id,title,message,notification_type,related_order_id) VALUES($1,'إلغاء طلب',$2,'order_status',$3)",[current.owner_user_id,"ألغى الزبون الطلب "+current.order_number,current.id]);
+    await client.query("COMMIT");
+    return res.json({success:true,message:"تم إلغاء الطلب"});
+  }catch(error){
+    if(client){try{await client.query("ROLLBACK");}catch{}}
+    console.error("Customer order cancellation error:",error.message);
+    return res.status(500).json({success:false,message:"تعذر إلغاء الطلب"});
+  }finally{if(client)client.release();}
+});
 
 router.get("/orders",async(req,res)=>{
   try {
