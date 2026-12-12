@@ -104,7 +104,10 @@ router.get("/stores/:slug", async (req, res) => {
          s.wilaya,
          s.commune,
          s.logo_url,
-         s.cover_url
+         s.cover_url,
+         s.theme_primary,
+         s.theme_secondary,
+         s.theme_accent
        FROM stores s
        LEFT JOIN categories c
          ON c.id = s.category_id
