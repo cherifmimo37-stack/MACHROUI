@@ -67,7 +67,7 @@ router.post("/setup", async (req, res) => {
 router.get("/setup-status", async (req,res) => {
   try {
     const r = await req.app.locals.pool.query("SELECT EXISTS(SELECT 1 FROM users WHERE role='admin') AS has_admin");
-    return res.json({success:true,setup_available:!r.rows[0].has_admin && Boolean(process.env.ADMIN_SETUP_KEY)});
+    return res.json({success:true,setup_available:!r.rows[0].has_admin && typeof process.env.ADMIN_SETUP_KEY === "string" && process.env.ADMIN_SETUP_KEY.length >= 32});
   } catch(e) {
     console.error("Admin setup status error:",e.message);
     return res.status(500).json({success:false,message:"تعذر التحقق من إعداد الإدارة"});
