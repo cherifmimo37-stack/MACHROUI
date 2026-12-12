@@ -349,7 +349,7 @@ function renderOrders() {
       escapeHTML(o.customer_name) + ' · ' + escapeHTML(o.customer_phone) +
       '</p><p>المنتجات: ' + items + '</p><p>العنوان: ' +
       escapeHTML([o.commune,o.wilaya,o.delivery_address].filter(Boolean).join("، ")) +
-      '</p><p>المجموع: <b>' + money(o.total_amount) + '</b></p>' +
+      '</p><p>الاستلام: ' + (o.delivery_method === 'pickup' ? 'استلام من المتجر' : 'توصيل') + ' · رسوم التوصيل: ' + money(o.delivery_fee || 0) + '</p><p>المجموع: <b>' + money(o.total_amount) + '</b></p>' +
       (o.customer_notes ? '<p>ملاحظات: ' + escapeHTML(o.customer_notes) + '</p>' : '') +
       (options ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="status-' +
         o.id + '" style="max-width:220px"><option value="">تغيير حالة الطلب</option>' + options +
