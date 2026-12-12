@@ -423,24 +423,10 @@ footer{background:#241333;color:#e9dff0;padding:38px 0 20px}
   <div class="section-head">
     <span class="section-kicker">من إبداع أصحاب المشاريع</span>
     <h2>اكتشف عالماً من المنتجات</h2>
-    <p id="productSubtitle">هذه نماذج تصميمية توضّح طريقة عرض المنتجات داخل المنصة.</p>
+    <p id="productSubtitle">أحدث المنتجات المنشورة من متاجر أصحاب المشاريع.</p>
   </div>
 
-  <div class="products" id="productList">
-    <article class="product" data-category="الحلويات والمأكولات">
-      <div class="product-picture">🧁</div>
-      <div class="product-info"><h3>حلويات منزلية</h3><p>صناعة منزلية بعناية ولمسة مميزة</p><div class="product-bottom"><span class="sample-label">نموذج تجريبي</span><button class="btn btn-primary" type="button" onclick="demoOrder()">تفاصيل المنتج</button></div></div>
-    </article>
-    <article class="product" data-category="الملابس والخياطة">
-      <div class="product-picture">👜</div>
-      <div class="product-info"><h3>منتجات وخياطة يدوية</h3><p>تصاميم متنوعة حسب الطلب</p><div class="product-bottom"><span class="sample-label">نموذج تجريبي</span><button class="btn btn-primary" type="button" onclick="demoOrder()">تفاصيل المنتج</button></div></div>
-    </article>
-    <article class="product" data-category="الهدايا والتغليف">
-      <div class="product-picture">🎁</div>
-      <div class="product-info"><h3>هدايا وتغليف</h3><p>أفكار جميلة لمختلف المناسبات</p><div class="product-bottom"><span class="sample-label">نموذج تجريبي</span><button class="btn btn-primary" type="button" onclick="demoOrder()">تفاصيل المنتج</button></div></div>
-    </article>
-  </div>
-  <p class="demo-notice">المعروض هنا نماذج توضيحية فقط؛ سنربط المنتجات الفعلية بمتاجر التجار بعد تفعيل نظام المنتجات.</p>
+  <div class="products" id="productList"><div class="demo-notice">جارٍ تحميل المنتجات المنشورة...</div></div>
 </div>
 </section>
 
@@ -483,23 +469,51 @@ footer{background:#241333;color:#e9dff0;padding:38px 0 20px}
 </footer>
 
 <script>
-function demoOrder(){
-  alert("هذه نماذج للعرض فقط. سنفعّل تفاصيل المنتجات والطلبات بعد ربط نظام المنتجات الحقيقي.");
+const productList = document.getElementById("productList");
+const subtitle = document.getElementById("productSubtitle");
+let currentCategory = "";
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
 }
-
-function filterProducts(category){
-  const products=document.querySelectorAll(".product");
-  let found=0;
-  products.forEach(product=>{
-    const matches=product.dataset.category===category;
-    product.style.display=matches?"":"none";
-    if(matches) found++;
-  });
-  document.getElementById("productSubtitle").textContent=found
-    ?"نماذج توضيحية ضمن تصنيف: "+category
-    :"لا توجد نماذج في هذا التصنيف حالياً. ستظهر المنتجات الحقيقية عند تفعيل متاجر التجار.";
+function money(value) { return Number(value || 0).toLocaleString("fr-DZ") + " دج"; }
+async function loadHomeProducts(category = "") {
+  currentCategory = category;
+  productList.innerHTML = '<div class="demo-notice">جارٍ تحميل المنتجات...</div>';
+  const params = new URLSearchParams({limit:"12"});
+  if (category) params.set("category", category);
+  try {
+    const response = await fetch("/api/catalog/products?" + params.toString());
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || "تعذر تحميل المنتجات");
+    const products = Array.isArray(data.products) ? data.products : [];
+    subtitle.textContent = category ? "منتجات منشورة ضمن: " + category : "أحدث المنتجات المنشورة من متاجر أصحاب المشاريع.";
+    if (!products.length) {
+      productList.innerHTML = '<div class="demo-notice">لا توجد منتجات منشورة في هذا التصنيف حالياً.</div>';
+      return;
+    }
+    productList.innerHTML = products.map(p => {
+      const image = p.image_url
+        ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + escapeHTML(p.name) + '" style="width:100%;height:100%;object-fit:cover">'
+        : "🛍️";
+      return '<article class="product"><div class="product-picture">' + image +
+        '</div><div class="product-info"><h3>' + escapeHTML(p.name) +
+        '</h3><p>' + escapeHTML(p.store_name) + ' · ' + escapeHTML(p.wilaya || "") +
+        '</p><div class="product-bottom"><span class="sample-label">' + money(p.price) +
+        '</span><a class="btn btn-primary" href="store.html?slug=' +
+        encodeURIComponent(p.store_slug) + '">زيارة المتجر</a></div></div></article>';
+    }).join("");
+  } catch (error) {
+    productList.innerHTML = '<div class="demo-notice">تعذر تحميل المنتجات حالياً. يمكنك تصفح المتاجر مباشرة.</div>';
+    console.error(error);
+  }
+}
+function filterProducts(category) {
+  loadHomeProducts(category);
   document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});
 }
+loadHomeProducts();
 </script>
 
 </body>

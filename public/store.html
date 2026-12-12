@@ -163,18 +163,18 @@ footer{text-align:center;padding:25px;color:#888;font-size:13px}
 <main class="container">
 
   <section class="cover">
-    <div class="store-icon">🍰</div>
+    <div class="store-icon" id="storeIcon">🏪</div>
     <div>
-      <h1>حلويات السعادة</h1>
-      <p>حلويات تقليدية وعصرية بأجود المكونات</p>
-      <p>📍 غليزان — الجزائر</p>
+      <h1 id="storeTitle">جاري تحميل المتجر...</h1>
+      <p id="storeDescription">يرجى الانتظار</p>
+      <p id="storeLocation"></p>
     </div>
   </section>
 
   <section class="info">
-    <div>🏪 <strong>اسم المشروع:</strong> حلويات السعادة</div>
-    <div>📍 <strong>الموقع:</strong> غليزان</div>
-    <div>📦 <strong>المنتجات:</strong> <span id="productCount">4</span></div>
+    <div>🏪 <strong>اسم المشروع:</strong> <span id="storeInfoName">—</span></div>
+    <div>📍 <strong>الموقع:</strong> <span id="storeInfoLocation">—</span></div>
+    <div>📦 <strong>المنتجات:</strong> <span id="productCount">0</span></div>
   </section>
 
   <section>
@@ -187,90 +187,91 @@ footer{text-align:center;padding:25px;color:#888;font-size:13px}
     <div class="empty" id="empty">لم نجد منتجات مطابقة لبحثك.</div>
   </section>
 
-  <div class="notice">
-    ℹ️ هذه صفحة عرض تجريبية. الطلبات والتواصل الحقيقي مع أصحاب المشاريع
-    سيتم تفعيله عند ربط المنصة بنظام الحسابات وقاعدة البيانات.
-  </div>
+  <div class="notice" id="storeNotice">يتم عرض المنتجات المتاحة من قاعدة بيانات مشروعي. يتم تأكيد الطلب مباشرة مع صاحب المشروع.</div>
 
 </main>
 
 <footer>مشروعي © 2026 — منصة تجمع المشاريع الجزائرية</footer>
 
 <script>
-const demoProducts=[
-  {
-    name:"كيكة الشوكولاتة",
-    description:"كيكة لذيذة مناسبة للمناسبات",
-    price:1800,
-    icon:"🎂"
-  },
-  {
-    name:"حلويات تقليدية",
-    description:"تشكيلة من الحلويات الجزائرية",
-    price:1200,
-    icon:"🍪"
-  },
-  {
-    name:"صابلي فاخر",
-    description:"صابلي منزلي بتزيين مميز",
-    price:1500,
-    icon:"🍩"
-  },
-  {
-    name:"علبة حلويات",
-    description:"علبة متنوعة للمناسبات والهدايا",
-    price:2500,
-    icon:"🎁"
-  }
-];
+const params = new URLSearchParams(location.search);
+const slug = params.get("slug");
+const productsNode = document.getElementById("products");
+const searchNode = document.getElementById("search");
+const emptyNode = document.getElementById("empty");
+let allProducts = [];
 
-const products=document.getElementById("products");
-const search=document.getElementById("search");
-
-function renderProducts(){
-  const term=search.value.trim().toLowerCase();
-
-  const filtered=demoProducts.filter(product=>
-    product.name.toLowerCase().includes(term) ||
-    product.description.toLowerCase().includes(term)
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+function money(value) {
+  return Number(value || 0).toLocaleString("fr-DZ") + " دج";
+}
+function renderProducts() {
+  const term = searchNode.value.trim().toLocaleLowerCase("ar");
+  const filtered = allProducts.filter(p =>
+    String(p.name || "").toLocaleLowerCase("ar").includes(term) ||
+    String(p.description || "").toLocaleLowerCase("ar").includes(term)
   );
-
-  products.innerHTML=filtered.map((product,index)=>`
-    <article class="product">
-      <div class="product-img">${product.icon}</div>
-      <div class="product-body">
-        <h3>${product.name}</h3>
-        <p>${product.description}</p>
-        <div class="price">${product.price.toLocaleString("fr-DZ")} دج</div>
-        <button class="order" onclick="showOrder('${product.name.replace(/'/g,"\\'")}')">
-          اطلب الآن
-        </button>
-      </div>
-    </article>
-  `).join("");
-
-  document.getElementById("productCount").textContent=filtered.length;
-  document.getElementById("empty").style.display=
-    filtered.length?"none":"block";
+  document.getElementById("productCount").textContent = filtered.length;
+  emptyNode.style.display = filtered.length ? "none" : "block";
+  productsNode.innerHTML = filtered.map(p => {
+    const name = escapeHTML(p.name);
+    const description = escapeHTML(p.description || "تواصل مع صاحب المشروع لمعرفة التفاصيل");
+    const image = p.image_url
+      ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + name + '" style="width:100%;height:100%;object-fit:cover">'
+      : "🛍️";
+    const query = new URLSearchParams({
+      product_id: p.id,
+      product: p.name || "",
+      store: document.getElementById("storeTitle").textContent,
+      price: p.price || 0
+    });
+    return '<article class="product"><div class="product-img">' + image +
+      '</div><div class="product-body"><h3>' + name + '</h3><p>' +
+      description + '</p><div class="price">' + money(p.price) +
+      '</div><button class="order" type="button" onclick="location.href=\'order.html?' +
+      query.toString() + '\'">اطلب الآن</button></div></article>';
+  }).join("");
 }
-
-function showOrder(name){
-  const product = demoProducts.find(item => item.name === name);
-
-  if(!product) return;
-
-  const params = new URLSearchParams({
-    product: product.name,
-    store: "حلويات السعادة",
-    price: product.price,
-    icon: product.icon
-  });
-
-  window.location.href = "order.html?" + params.toString();
+async function loadStore() {
+  if (!slug) {
+    document.getElementById("storeTitle").textContent = "رابط المتجر غير صحيح";
+    document.getElementById("storeDescription").textContent = "ارجع إلى قائمة المتاجر واختر المتجر من جديد.";
+    productsNode.innerHTML = "";
+    return;
+  }
+  try {
+    const [storeResponse, productsResponse] = await Promise.all([
+      fetch("/api/catalog/stores/" + encodeURIComponent(slug)),
+      fetch("/api/catalog/stores/" + encodeURIComponent(slug) + "/products")
+    ]);
+    const storeData = await storeResponse.json();
+    const productsData = await productsResponse.json();
+    if (!storeResponse.ok || !storeData.success) throw new Error(storeData.message || "المتجر غير موجود");
+    if (!productsResponse.ok || !productsData.success) throw new Error(productsData.message || "تعذر تحميل المنتجات");
+    const store = storeData.store;
+    document.title = store.name + " | مشروعي";
+    document.getElementById("storeTitle").textContent = store.name;
+    document.getElementById("storeDescription").textContent = store.description || "اكتشف منتجات هذا المتجر";
+    document.getElementById("storeLocation").textContent = "📍 " + [store.commune, store.wilaya].filter(Boolean).join(" — ");
+    document.getElementById("storeInfoName").textContent = store.name;
+    document.getElementById("storeInfoLocation").textContent = [store.commune, store.wilaya].filter(Boolean).join(" — ");
+    if (store.logo_url) document.getElementById("storeIcon").innerHTML =
+      '<img src="' + escapeHTML(store.logo_url) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+    allProducts = Array.isArray(productsData.products) ? productsData.products : [];
+    renderProducts();
+  } catch (error) {
+    document.getElementById("storeTitle").textContent = "تعذر تحميل المتجر";
+    document.getElementById("storeDescription").textContent = error.message;
+    document.getElementById("storeNotice").textContent = "يرجى المحاولة لاحقاً أو العودة إلى قائمة المتاجر.";
+    productsNode.innerHTML = "";
+  }
 }
-
-search.addEventListener("input",renderProducts);
-renderProducts();
+searchNode.addEventListener("input", renderProducts);
+loadStore();
 </script>
 
 </body>

@@ -167,14 +167,12 @@ footer{text-align:center;color:#999;padding:25px;font-size:13px}
   <section class="card">
     <h2>🔎 أدخل رقم الطلب</h2>
     <form class="search-form" id="searchForm">
-      <input id="orderNumber" type="text"
-        placeholder="مثال: MACH-20261110-123456"
-        required maxlength="50">
+      <input id="orderNumber" type="text" placeholder="رقم الطلب" required maxlength="50">
+      <input id="phone" type="tel" placeholder="رقم الهاتف المستعمل في الطلب" required maxlength="15">
       <button type="submit">متابعة الطلب</button>
     </form>
     <div class="error" id="error">
-      لم يتم العثور على طلب تجريبي بهذا الرقم.
-      سيتم تفعيل البحث عن الطلبات الحقيقية لاحقاً.
+      لم يتم العثور على طلب يطابق رقم الطلب ورقم الهاتف. تحقق من المعلومات وحاول مجدداً.
     </div>
   </section>
 
@@ -239,8 +237,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:13px}
     </div>
 
     <div class="notice">
-      ℹ️ هذه واجهة تجريبية فقط. تحديث حالة الطلب تلقائياً
-      والبحث عن الطلبات الحقيقية سيتاح بعد ربط قاعدة البيانات.
+      ℹ️ يتم عرض حالة الطلب المسجلة لدى المتجر. قد يستغرق تحديث الحالة بعض الوقت إلى أن يقوم صاحب المشروع بتحديثها من لوحة التحكم.
     </div>
   </section>
 
@@ -249,18 +246,78 @@ footer{text-align:center;color:#999;padding:25px;font-size:13px}
 <footer>مشروعي © 2026 — منصة تجمع المشاريع الجزائرية</footer>
 
 <script>
-document.getElementById("searchForm").addEventListener("submit",function(event){
+const labels = {
+  new: "طلب جديد",
+  awaiting_confirmation: "في انتظار التأكيد",
+  accepted: "تم قبول الطلب",
+  preparing: "قيد التحضير",
+  ready: "جاهز للتسليم",
+  completed: "تم إكمال الطلب",
+  cancelled: "تم إلغاء الطلب"
+};
+const stages = ["new","awaiting_confirmation","accepted","preparing","ready","completed"];
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+function renderTimeline(order) {
+  const index = stages.indexOf(order.status);
+  const cancelled = order.status === "cancelled";
+  const history = Array.isArray(order.history) ? order.history : [];
+  document.getElementById("timeline").innerHTML = (cancelled
+    ? ["new","awaiting_confirmation","accepted","preparing","ready","completed","cancelled"]
+    : stages
+  ).map((status, i) => {
+    const done = !cancelled && index >= i;
+    const current = !cancelled && index === i;
+    const entry = history.find(h => h.new_status === status);
+    return '<div class="step ' + (done ? "done " : "") + (current ? "current" : "") + '">' +
+      '<div class="circle">' + (done ? "✓" : (cancelled && status === "cancelled" ? "×" : i + 1)) + '</div>' +
+      '<div class="step-content"><h3>' + labels[status] + '</h3><p>' +
+      (entry ? new Date(entry.created_at).toLocaleString("ar-DZ") : (current ? "الحالة الحالية" : "")) +
+      '</p></div></div>';
+  }).join("");
+}
+async function searchOrder(orderNumber, phone) {
+  const error = document.getElementById("error");
+  const result = document.getElementById("result");
+  error.style.display = "none";
+  result.style.display = "none";
+  try {
+    const url = "/api/orders/track/" + encodeURIComponent(orderNumber) + "?phone=" + encodeURIComponent(phone);
+    const response = await fetch(url);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || "تعذر العثور على الطلب");
+    const order = data.order;
+    document.getElementById("displayNumber").textContent = order.order_number;
+    document.getElementById("statusText").textContent = labels[order.status] || order.status;
+    const info = document.querySelector(".order-info");
+    info.innerHTML = '<div>رقم الطلب: <span class="order-number">' + escapeHTML(order.order_number) + '</span></div>' +
+      '<div>المتجر: <strong>' + escapeHTML(order.store_name) + '</strong></div>' +
+      '<div>حالة الطلب: <strong>' + escapeHTML(labels[order.status] || order.status) + '</strong></div>' +
+      '<div>تاريخ الطلب: ' + new Date(order.created_at).toLocaleString("ar-DZ") + '</div>' +
+      '<div>المنتجات: ' + (order.items || []).map(item => escapeHTML(item.product_name) + " × " + item.quantity).join("، ") + '</div>';
+    renderTimeline(order);
+    document.getElementById("result").style.display = "block";
+  } catch (error) {
+    document.getElementById("error").textContent = error.message;
+    document.getElementById("error").style.display = "block";
+  }
+}
+document.getElementById("searchForm").addEventListener("submit", event => {
   event.preventDefault();
-
-  const number=document.getElementById("orderNumber").value.trim();
-
-  document.getElementById("result").style.display="none";
-  document.getElementById("error").style.display="block";
-
-  if(!number)return;
-
-  document.getElementById("displayNumber").textContent=number;
+  searchOrder(
+    document.getElementById("orderNumber").value.trim(),
+    document.getElementById("phone").value.trim()
+  );
 });
+const query = new URLSearchParams(location.search);
+if (query.get("order") && query.get("phone")) {
+  document.getElementById("orderNumber").value = query.get("order");
+  document.getElementById("phone").value = query.get("phone");
+  searchOrder(query.get("order"), query.get("phone"));
+}
 </script>
 
 </body>

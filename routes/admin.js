@@ -1,0 +1,166 @@
+const express = require("express");
+const crypto = require("crypto");
+const { requireAuth, requireRole } = require("../middleware/auth");
+const { hashPassword, createSessionToken, hashSessionToken } = require("../utils/security");
+const { normalizePhone, cleanText } = require("../utils/validation");
+const router = express.Router();
+
+function setCookie(res, token) {
+  const production = process.env.NODE_ENV === "production";
+  res.setHeader("Set-Cookie", [
+    "machroui_session=" + encodeURIComponent(token),
+    "HttpOnly", "Path=/", "SameSite=Strict",
+    "Max-Age=2592000", ...(production ? ["Secure"] : [])
+  ].join("; "));
+}
+
+// إنشاء أول مدير فقط بمفتاح سري يضاف إلى متغيرات بيئة Render
+router.post("/setup", async (req, res) => {
+  const pool = req.app.locals.pool;
+  const configuredKey = process.env.ADMIN_SETUP_KEY;
+  const suppliedKey = typeof req.body?.setup_key === "string" ? req.body.setup_key : "";
+  if (!pool) return res.status(503).json({ success:false, message:"قاعدة البيانات غير متصلة" });
+  if (!configuredKey || configuredKey.length < 32 || !suppliedKey) return res.status(403).json({ success:false, message:"إعداد المدير غير مفعّل" });
+  const a = Buffer.from(configuredKey);
+  const b = Buffer.from(suppliedKey);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a,b)) {
+    return res.status(403).json({ success:false, message:"مفتاح الإعداد غير صحيح" });
+  }
+  const fullName = cleanText(req.body?.full_name,80);
+  const phone = normalizePhone(req.body?.phone);
+  const password = req.body?.password;
+  if (fullName.length < 3 || !phone || typeof password !== "string" || password.length < 12 || password.length > 128) {
+    return res.status(400).json({ success:false, message:"أدخل اسماً صحيحاً ورقم هاتف وكلمة مرور من 12 حرفاً على الأقل" });
+  }
+  let client;
+  try {
+    client = await pool.connect();
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(2026121201)");
+    const count = await client.query("SELECT COUNT(*)::int AS total FROM users WHERE role='admin'");
+    if (count.rows[0].total > 0) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ success:false, message:"تم إنشاء حساب المدير مسبقاً" });
+    }
+    const hash = await hashPassword(password);
+    const user = await client.query(
+      "INSERT INTO users (full_name,phone,password_hash,role,account_status) VALUES ($1,$2,$3,'admin','active') RETURNING id,full_name,phone,role",
+      [fullName,phone,hash]
+    );
+    const token = createSessionToken();
+    await client.query(
+      "INSERT INTO user_sessions (user_id,token_hash,expires_at) VALUES ($1,$2,NOW()+INTERVAL '30 days')",
+      [user.rows[0].id,hashSessionToken(token)]
+    );
+    await client.query("COMMIT");
+    setCookie(res,token);
+    return res.status(201).json({ success:true, message:"تم إنشاء حساب المدير بنجاح", user:user.rows[0] });
+  } catch (e) {
+    if (client) { try { await client.query("ROLLBACK"); } catch {} }
+    if (e.code === "23505") return res.status(409).json({ success:false, message:"رقم الهاتف مستخدم مسبقاً" });
+    console.error("Admin setup error:",e.message);
+    return res.status(500).json({ success:false, message:"تعذر إنشاء حساب المدير" });
+  } finally { if (client) client.release(); }
+});
+
+
+router.get("/setup-status", async (req,res) => {
+  try {
+    const r = await req.app.locals.pool.query("SELECT EXISTS(SELECT 1 FROM users WHERE role='admin') AS has_admin");
+    return res.json({success:true,setup_available:!r.rows[0].has_admin && Boolean(process.env.ADMIN_SETUP_KEY)});
+  } catch(e) {
+    console.error("Admin setup status error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر التحقق من إعداد الإدارة"});
+  }
+});
+
+router.use((req,res,next) => requireAuth(req.app.locals.pool)(req,res,next));
+router.use(requireRole("admin"));
+
+router.get("/overview", async (req,res) => {
+  try {
+    const r = await req.app.locals.pool.query(
+      "SELECT (SELECT COUNT(*)::int FROM users WHERE role='seller') AS sellers,(SELECT COUNT(*)::int FROM users WHERE role='customer') AS customers,(SELECT COUNT(*)::int FROM stores) AS stores,(SELECT COUNT(*)::int FROM stores WHERE store_status='active') AS active_stores,(SELECT COUNT(*)::int FROM products) AS products,(SELECT COUNT(*)::int FROM orders) AS orders,(SELECT COUNT(*)::int FROM orders WHERE status IN ('new','awaiting_confirmation')) AS pending_orders"
+    );
+    return res.json({success:true,overview:r.rows[0]});
+  } catch(e) {
+    console.error("Admin overview error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر تحميل الإحصائيات"});
+  }
+});
+
+router.get("/stores", async (req,res) => {
+  try {
+    const r = await req.app.locals.pool.query(
+      "SELECT s.id,s.name,s.slug,s.wilaya,s.commune,s.store_status,s.created_at,u.full_name,u.phone,c.name AS category,(SELECT COUNT(*)::int FROM products p WHERE p.store_id=s.id) AS products_count FROM stores s JOIN users u ON u.id=s.owner_user_id LEFT JOIN categories c ON c.id=s.category_id ORDER BY s.created_at DESC LIMIT 200"
+    );
+    return res.json({success:true,stores:r.rows});
+  } catch(e) {
+    console.error("Admin stores error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر تحميل المتاجر"});
+  }
+});
+
+router.patch("/stores/:id/status", async (req,res) => {
+  const status = req.body?.status;
+  if (!["active","suspended","closed","pending"].includes(status)) return res.status(400).json({success:false,message:"حالة المتجر غير صحيحة"});
+  try {
+    const r = await req.app.locals.pool.query(
+      "UPDATE stores SET store_status=$1,updated_at=NOW() WHERE id=$2 RETURNING id,name,store_status",
+      [status,req.params.id]
+    );
+    if (!r.rows.length) return res.status(404).json({success:false,message:"المتجر غير موجود"});
+    return res.json({success:true,store:r.rows[0]});
+  } catch(e) {
+    console.error("Admin update store error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر تحديث المتجر"});
+  }
+});
+
+router.get("/orders", async (req,res) => {
+  try {
+    const r = await req.app.locals.pool.query(
+      "SELECT o.id,o.order_number,o.customer_name,o.customer_phone,o.status,o.total_amount,o.wilaya,o.commune,o.created_at,s.name AS store_name FROM orders o JOIN stores s ON s.id=o.store_id ORDER BY o.created_at DESC LIMIT 200"
+    );
+    return res.json({success:true,orders:r.rows});
+  } catch(e) {
+    console.error("Admin orders error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر تحميل الطلبات"});
+  }
+});
+
+router.get("/users", async (req,res) => {
+  try {
+    const r = await req.app.locals.pool.query(
+      "SELECT id,full_name,phone,role,account_status,created_at FROM users WHERE role<>'admin' ORDER BY created_at DESC LIMIT 300"
+    );
+    return res.json({success:true,users:r.rows});
+  } catch(e) {
+    console.error("Admin users error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر تحميل الحسابات"});
+  }
+});
+
+router.patch("/users/:id/status", async (req,res) => {
+  const status = req.body?.status;
+  if (!["active","suspended","pending"].includes(status)) return res.status(400).json({success:false,message:"حالة الحساب غير صحيحة"});
+  try {
+    const r = await req.app.locals.pool.query(
+      "UPDATE users SET account_status=$1,updated_at=NOW() WHERE id=$2 AND role<>'admin' RETURNING id,full_name,role,account_status",
+      [status,req.params.id]
+    );
+    if (!r.rows.length) return res.status(404).json({success:false,message:"الحساب غير موجود"});
+    if (status !== "active") {
+      await req.app.locals.pool.query("DELETE FROM user_sessions WHERE user_id=$1",[req.params.id]);
+      if (r.rows[0].role === "seller") {
+        await req.app.locals.pool.query("UPDATE stores SET store_status='suspended',updated_at=NOW() WHERE owner_user_id=$1",[req.params.id]);
+      }
+    }
+    return res.json({success:true,user:r.rows[0]});
+  } catch(e) {
+    console.error("Admin update user error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر تحديث الحساب"});
+  }
+});
+
+module.exports = router;

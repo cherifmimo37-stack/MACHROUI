@@ -348,6 +348,10 @@ textarea {resize:vertical;min-height:90px}
       <div class="avatar">🏪</div>
       <strong id="projectName">مشروعي</strong>
     </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <a id="storePublicLink" class="btn btn-light" href="stores.html" target="_blank" rel="noopener">زيارة متجري</a>
+      <button id="copyStoreLink" class="btn btn-gold" type="button">نسخ رابط المتجر</button>
+    </div>
   </div>
 
   <!-- الرئيسية -->
@@ -379,8 +383,8 @@ textarea {resize:vertical;min-height:90px}
 
       <div class="stat">
         <div class="symbol">💰</div>
-        <h3>0 دج</h3>
-        <p>المبيعات التجريبية</p>
+        <h3 id="salesCount">0 دج</h3>
+        <p>إجمالي الطلبات المكتملة</p>
       </div>
     </div>
 
@@ -398,6 +402,11 @@ textarea {resize:vertical;min-height:90px}
         <button class="btn btn-light" onclick="showPage('orders')">عرض الكل</button>
       </div>
       <div id="recentOrders" class="empty">لا توجد طلبات حالياً.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>الإشعارات</h2><button class="btn btn-light" type="button" onclick="loadNotifications()">تحديث</button></div>
+      <div id="notificationList" class="empty">لا توجد إشعارات جديدة.</div>
     </div>
 
   </section>
@@ -420,9 +429,7 @@ textarea {resize:vertical;min-height:90px}
         <h2 id="formTitle">إضافة منتج جديد</h2>
       </div>
 
-      <div class="notice">
-        هذه نسخة أولية للتجربة. المنتجات تُحفظ مؤقتاً على هذا المتصفح فقط.
-      </div>
+      
 
       <form id="productForm">
         <input type="hidden" id="editIndex">
@@ -439,6 +446,11 @@ textarea {resize:vertical;min-height:90px}
             <label for="productPrice">السعر بالدينار الجزائري *</label>
             <input id="productPrice" type="number" min="0"
                    step="1" required placeholder="مثال: 1500">
+          </div>
+
+          <div class="field">
+            <label for="productStock">الكمية المتوفرة (اختياري)</label>
+            <input id="productStock" type="number" min="0" step="1" placeholder="اتركه فارغاً إذا لم يكن المخزون محدداً">
           </div>
 
           <div class="field">
@@ -459,7 +471,7 @@ textarea {resize:vertical;min-height:90px}
 
           <div class="field">
             <label for="productImage">صورة المنتج</label>
-            <input id="productImage" type="file" accept="image/*">
+            <input id="productImage" type="url" placeholder="https://example.com/image.jpg">
           </div>
 
           <div class="field full">
@@ -483,11 +495,9 @@ textarea {resize:vertical;min-height:90px}
     <div class="panel">
       <div class="panel-head">
         <h2>طلبات الزبائن</h2>
-        <span class="badge">تجريبية</span>
+        <span class="badge">طلبات حقيقية</span>
       </div>
-      <div class="notice">
-        سيصل الطلب الحقيقي إلى هذه الصفحة مع إشعار لصاحب المشروع بعد ربط الخادم.
-      </div>
+      
       <div id="orderList" class="empty">لا توجد طلبات حتى الآن.</div>
     </div>
   </section>
@@ -499,9 +509,7 @@ textarea {resize:vertical;min-height:90px}
         <h2>إعدادات المشروع</h2>
       </div>
 
-      <div class="notice">
-        يمكنك تجربة تعديل اسم المشروع محلياً. سنضيف حفظ البيانات الحقيقي لاحقاً.
-      </div>
+      
 
       <form id="settingsForm">
         <div class="field">
@@ -516,7 +524,7 @@ textarea {resize:vertical;min-height:90px}
                     placeholder="عرّف الزبائن بمشروعك"></textarea>
         </div>
 
-        <button class="btn" type="submit">حفظ التعديلات التجريبية</button>
+        <button class="btn" type="submit">حفظ بيانات المشروع</button>
       </form>
     </div>
   </section>
@@ -525,171 +533,278 @@ textarea {resize:vertical;min-height:90px}
 </div>
 
 <script>
-  // بيانات تجريبية محلية فقط وليست حسابات حقيقية
-  let products = [];
-  let orders = [];
-
-  function showPage(id, button) {
-    document.querySelectorAll(".page").forEach(page => {
-      page.classList.remove("active");
-    });
-
-    document.getElementById(id).classList.add("active");
-
-    document.querySelectorAll(".menu button").forEach(btn => {
-      btn.classList.remove("active");
-    });
-
-    if (button) button.classList.add("active");
-
-    const titles = {
-      home: "لوحة التحكم",
-      products: "منتجاتي",
-      addProduct: "إضافة منتج",
-      orders: "الطلبات",
-      settings: "إعدادات المشروع"
-    };
-
-    document.getElementById("pageTitle").textContent = titles[id] || "مشروعي";
+let products = [];
+let orders = [];
+let store = null;
+let editingProductId = null;
+const statusLabels = {
+  new:"طلب جديد", awaiting_confirmation:"في انتظار التأكيد",
+  accepted:"مقبول", preparing:"قيد التحضير", ready:"جاهز",
+  completed:"مكتمل", cancelled:"ملغى"
+};
+const statusOptions = {
+  new:["awaiting_confirmation","accepted","cancelled"],
+  awaiting_confirmation:["accepted","cancelled"],
+  accepted:["preparing","cancelled"],
+  preparing:["ready","cancelled"],
+  ready:["completed","cancelled"],
+  completed:[], cancelled:[]
+};
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+function money(value) { return Number(value || 0).toLocaleString("fr-DZ") + " دج"; }
+async function api(url, options={}) {
+  const response = await fetch(url, {
+    credentials:"same-origin",
+    ...options,
+    headers:{ "Content-Type":"application/json", ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401 || response.status === 403) {
+    if (url !== "/api/auth/me") location.href = "login.html";
   }
-
-  function updateDashboard() {
-    document.getElementById("productsCount").textContent = products.length;
-    document.getElementById("ordersCount").textContent = orders.length;
-    document.getElementById("pendingCount").textContent =
-      orders.filter(order => order.status === "جديد").length;
-
-    renderProducts();
+  if (!response.ok || data.success === false) throw new Error(data.message || "تعذر تنفيذ العملية");
+  return data;
+}
+function showPage(id, button) {
+  document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === id));
+  document.querySelectorAll(".menu button").forEach(btn => btn.classList.remove("active"));
+  if (button) button.classList.add("active");
+  const titles = {home:"لوحة التحكم",products:"منتجاتي",addProduct:"إضافة منتج",orders:"الطلبات",settings:"إعدادات المشروع"};
+  document.getElementById("pageTitle").textContent = titles[id] || "مشروعي";
+  if (id === "orders") loadOrders();
+}
+function updateStats() {
+  document.getElementById("productsCount").textContent = products.filter(p => p.product_status === "active").length;
+  document.getElementById("ordersCount").textContent = orders.length;
+  document.getElementById("pendingCount").textContent = orders.filter(o => ["new","awaiting_confirmation"].includes(o.status)).length;
+  const sales = orders.filter(o => o.status === "completed").reduce((sum,o) => sum + Number(o.total_amount || 0),0);
+  document.getElementById("salesCount").textContent = money(sales);
+}
+function renderProducts() {
+  const list = document.getElementById("productList");
+  const recent = document.getElementById("recentProducts");
+  if (!products.length) {
+    list.innerHTML = '<div class="empty">لم تتم إضافة منتجات بعد.</div>';
+    recent.textContent = "لم تتم إضافة منتجات بعد.";
+    return;
   }
-
-  function renderProducts() {
-    const list = document.getElementById("productList");
-    const recent = document.getElementById("recentProducts");
-
-    if (!products.length) {
-      list.innerHTML = '<div class="empty">لم تتم إضافة منتجات بعد.</div>';
-      recent.textContent = "لم تتم إضافة منتجات بعد.";
-      return;
-    }
-
-    list.innerHTML = products.map((product, index) => `
-      <article class="product-card">
-        <img src="${product.image || ''}" alt="صورة المنتج"
-             style="${product.image ? '' : 'display:none'}">
-        <div class="info">
-          <h3>${escapeHTML(product.name)}</h3>
-          <p>${escapeHTML(product.category)}</p>
-          <div class="price">${Number(product.price).toLocaleString("ar-DZ")} دج</div>
-          <div class="product-actions">
-            <button class="btn btn-light" onclick="editProduct(${index})">تعديل</button>
-            <button class="btn" onclick="deleteProduct(${index})">حذف</button>
-          </div>
-        </div>
-      </article>
-    `).join("");
-
-    recent.innerHTML = products.slice(-3).reverse().map(product =>
-      `<div class="order-item"><strong>${escapeHTML(product.name)}</strong>
-      <p>${Number(product.price).toLocaleString("ar-DZ")} دج</p></div>`
+  list.innerHTML = products.map(p => {
+    const image = p.image_url
+      ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + escapeHTML(p.name) + '">'
+      : '<div class="product-img" style="height:145px;display:grid;place-items:center;font-size:42px;background:#f1eaf7">🛍️</div>';
+    return '<article class="product-card">' + image + '<div class="info"><h3>' +
+      escapeHTML(p.name) + '</h3><p>' + escapeHTML(p.category || "بدون تصنيف") +
+      ' · ' + (p.product_status === "active" ? "منشور" : "مخفي") +
+      '</p><div class="price">' + money(p.price) + '</div><div class="product-actions">' +
+      '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')">تعديل</button>' +
+      (p.product_status === "active"
+        ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')">إخفاء</button>'
+        : '<button class="btn btn-gold" type="button" onclick="setProductStatus(\'' + p.id + '\',\'active\')">إعادة النشر</button>') +
+      '</div></div></article>';
+  }).join("");
+  recent.innerHTML = products.slice(0,3).map(p =>
+    '<div class="order-item"><strong>' + escapeHTML(p.name) + '</strong><p>' + money(p.price) + '</p></div>'
+  ).join("");
+}
+function renderOrders() {
+  const list = document.getElementById("orderList");
+  const recent = document.getElementById("recentOrders");
+  if (!orders.length) {
+    list.className = "empty";
+    list.textContent = "لا توجد طلبات حتى الآن.";
+    recent.className = "empty";
+    recent.textContent = "لا توجد طلبات حالياً.";
+    return;
+  }
+  list.className = "";
+  list.innerHTML = orders.map(o => {
+    const items = (o.items || []).map(i => escapeHTML(i.product_name) + " × " + i.quantity).join("، ");
+    const options = (statusOptions[o.status] || []).map(status =>
+      '<option value="' + status + '">' + statusLabels[status] + '</option>'
     ).join("");
+    return '<article class="order-item"><strong>' + escapeHTML(o.order_number) +
+      ' — ' + escapeHTML(statusLabels[o.status] || o.status) + '</strong><p>الزبون: ' +
+      escapeHTML(o.customer_name) + ' · ' + escapeHTML(o.customer_phone) +
+      '</p><p>المنتجات: ' + items + '</p><p>العنوان: ' +
+      escapeHTML([o.commune,o.wilaya,o.delivery_address].filter(Boolean).join("، ")) +
+      '</p><p>المجموع: <b>' + money(o.total_amount) + '</b></p>' +
+      (o.customer_notes ? '<p>ملاحظات: ' + escapeHTML(o.customer_notes) + '</p>' : '') +
+      (options ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="status-' +
+        o.id + '" style="max-width:220px"><option value="">تغيير حالة الطلب</option>' + options +
+        '</select><button class="btn" type="button" onclick="changeOrderStatus(\'' + o.id + '\')">حفظ الحالة</button></div>' : '') +
+      '</article>';
+  }).join("");
+  recent.className = "";
+  recent.innerHTML = orders.slice(0,3).map(o =>
+    '<div class="order-item"><strong>' + escapeHTML(o.order_number) + '</strong><p>' +
+    escapeHTML(o.customer_name) + ' · ' + escapeHTML(statusLabels[o.status] || o.status) +
+    '</p></div>'
+  ).join("");
+}
+async function loadProducts() {
+  const data = await api("/api/seller/products");
+  products = Array.isArray(data.products) ? data.products : [];
+  renderProducts();
+  updateStats();
+}
+async function loadOrders() {
+  const data = await api("/api/orders/seller/list");
+  orders = Array.isArray(data.orders) ? data.orders : [];
+  renderOrders();
+  updateStats();
+}
+async function loadNotifications() {
+  try {
+    const data = await api("/api/seller/notifications");
+    const items = Array.isArray(data.notifications) ? data.notifications : [];
+    const node = document.getElementById("notificationList");
+    if (!items.length) { node.className = "empty"; node.textContent = "لا توجد إشعارات حالياً."; return; }
+    node.className = "";
+    node.innerHTML = items.map(n =>
+      '<article class="order-item" style="' + (n.is_read ? "" : "border-right:4px solid var(--gold)") + '">' +
+      '<strong>' + escapeHTML(n.title) + '</strong><p>' + escapeHTML(n.message) +
+      '</p><p>' + new Date(n.created_at).toLocaleString("ar-DZ") + '</p>' +
+      (!n.is_read ? '<button class="btn btn-light" type="button" onclick="markNotificationRead(\'' + n.id + '\')">تحديد كمقروء</button>' : '<span class="badge">مقروء</span>') +
+      '</article>'
+    ).join("");
+  } catch (e) {
+    document.getElementById("notificationList").textContent = e.message;
   }
-
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
+}
+async function markNotificationRead(id) {
+  try { await api("/api/seller/notifications/" + encodeURIComponent(id) + "/read", {method:"PATCH"}); await loadNotifications(); }
+  catch (e) { alert(e.message); }
+}
+async function loadStore() {
+  const data = await api("/api/seller/store");
+  store = data.store;
+  document.getElementById("projectName").textContent = store.name;
+  document.getElementById("storePublicLink").href = "store.html?slug=" + encodeURIComponent(store.slug);
+  document.getElementById("settingsProjectName").value = store.name || "";
+  document.getElementById("settingsDescription").value = store.description || "";
+}
+async function editProduct(id) {
+  const p = products.find(item => item.id === id);
+  if (!p) return;
+  editingProductId = id;
+  document.getElementById("editIndex").value = id;
+  document.getElementById("productName").value = p.name || "";
+  document.getElementById("productPrice").value = p.price || "";
+  document.getElementById("productCategory").value = p.category || "";
+  document.getElementById("productStock").value = p.stock_quantity ?? "";
+  document.getElementById("productDescription").value = p.description || "";
+  document.getElementById("productImage").value = p.image_url || "";
+  document.getElementById("formTitle").textContent = "تعديل المنتج";
+  showPage("addProduct");
+}
+async function setProductStatus(id, status) {
+  const question = status === "active" ? "هل تريد إعادة نشر هذا المنتج في متجرك؟" : "هل تريد إخفاء هذا المنتج من المتجر؟";
+  if (!confirm(question)) return;
+  try {
+    await api("/api/seller/products/" + encodeURIComponent(id) + "/status", {
+      method:"PATCH", body:JSON.stringify({status})
+    });
+    await loadProducts();
+    alert(status === "active" ? "تمت إعادة نشر المنتج." : "تم إخفاء المنتج.");
+  } catch (e) { alert(e.message); }
+}
+async function hideProduct(id) {
+  if (!confirm("سيتم إخفاء المنتج من المتجر دون حذف سجلّه. هل تريد المتابعة؟")) return;
+  try {
+    await api("/api/seller/products/" + encodeURIComponent(id), { method:"DELETE" });
+    await loadProducts();
+    alert("تم إخفاء المنتج بنجاح.");
+  } catch (e) { alert(e.message); }
+}
+function resetProductForm() {
+  document.getElementById("productForm").reset();
+  document.getElementById("editIndex").value = "";
+  editingProductId = null;
+  document.getElementById("formTitle").textContent = "إضافة منتج جديد";
+}
+document.getElementById("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const payload = {
+    name:document.getElementById("productName").value.trim(),
+    price:Number(document.getElementById("productPrice").value),
+    category:document.getElementById("productCategory").value,
+    description:document.getElementById("productDescription").value.trim(),
+    image_url:document.getElementById("productImage").value.trim(),
+    stock_quantity:document.getElementById("productStock").value === "" ? null : Number(document.getElementById("productStock").value)
+  };
+  const button = event.submitter;
+  if (button) { button.disabled = true; button.textContent = "جارٍ الحفظ..."; }
+  try {
+    await api(editingProductId ? "/api/seller/products/" + editingProductId : "/api/seller/products", {
+      method:editingProductId ? "PUT" : "POST",
+      body:JSON.stringify(payload)
+    });
+    resetProductForm();
+    await loadProducts();
+    showPage("products");
+    alert("تم حفظ المنتج في قاعدة البيانات بنجاح.");
+  } catch (e) { alert(e.message); }
+  finally { if (button) { button.disabled = false; button.textContent = "حفظ المنتج"; } }
+});
+document.getElementById("settingsForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = event.submitter;
+  if (button) button.disabled = true;
+  try {
+    const data = await api("/api/seller/store", {
+      method:"PATCH",
+      body:JSON.stringify({
+        name:document.getElementById("settingsProjectName").value.trim(),
+        description:document.getElementById("settingsDescription").value.trim(),
+        phone:store?.phone || ""
+      })
+    });
+    store = data.store;
+    document.getElementById("projectName").textContent = store.name;
+    alert("تم حفظ بيانات مشروعك بنجاح.");
+  } catch (e) { alert(e.message); }
+  finally { if (button) button.disabled = false; }
+});
+async function changeOrderStatus(id) {
+  const select = document.getElementById("status-" + id);
+  if (!select || !select.value) { alert("اختر الحالة الجديدة أولاً."); return; }
+  try {
+    await api("/api/orders/seller/" + encodeURIComponent(id) + "/status", {
+      method:"PATCH", body:JSON.stringify({status:select.value})
+    });
+    await loadOrders();
+    alert("تم تحديث حالة الطلب وإرسال إشعار للزبون إذا كان لديه حساب.");
+  } catch (e) { alert(e.message); }
+}
+document.getElementById("copyStoreLink").addEventListener("click", async () => {
+  if (!store?.slug) { alert("تعذر تحديد رابط متجرك."); return; }
+  const link = location.origin + "/store.html?slug=" + encodeURIComponent(store.slug);
+  try {
+    await navigator.clipboard.writeText(link);
+    alert("تم نسخ رابط متجرك. يمكنك مشاركته مع زبائنك.");
+  } catch {
+    window.prompt("انسخ رابط متجرك:", link);
   }
-
-  document.getElementById("productForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const file = document.getElementById("productImage").files[0];
-    const editIndex = document.getElementById("editIndex").value;
-
-    const save = image => {
-      const old = editIndex !== "" ? products[Number(editIndex)] : null;
-
-      const product = {
-        name: document.getElementById("productName").value.trim(),
-        price: Number(document.getElementById("productPrice").value),
-        category: document.getElementById("productCategory").value,
-        description: document.getElementById("productDescription").value.trim(),
-        image: image || (old ? old.image : "")
-      };
-
-      if (editIndex !== "") {
-        products[Number(editIndex)] = product;
-      } else {
-        products.push(product);
-      }
-
-      resetProductForm();
-      updateDashboard();
-      showPage("products");
-      alert("تم حفظ المنتج في النسخة التجريبية.");
-    };
-
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert("حجم الصورة يجب ألا يتجاوز 2 ميغابايت.");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => save(reader.result);
-      reader.readAsDataURL(file);
-    } else {
-      save("");
-    }
-  });
-
-  function editProduct(index) {
-    const product = products[index];
-
-    document.getElementById("editIndex").value = index;
-    document.getElementById("productName").value = product.name;
-    document.getElementById("productPrice").value = product.price;
-    document.getElementById("productCategory").value = product.category;
-    document.getElementById("productDescription").value = product.description;
-
-    document.getElementById("formTitle").textContent = "تعديل المنتج";
-    showPage("addProduct");
+});
+async function logout() {
+  if (!confirm("هل تريد تسجيل الخروج من حسابك؟")) return;
+  try { await api("/api/auth/logout", {method:"POST"}); } catch {}
+  location.href = "login.html";
+}
+async function initDashboard() {
+  try {
+    const auth = await api("/api/auth/me");
+    if (auth.user?.role !== "seller") { location.href = "login.html"; return; }
+    await Promise.all([loadStore(),loadProducts(),loadOrders(),loadNotifications()]);
+  } catch (e) {
+    location.href = "login.html";
   }
-
-  function deleteProduct(index) {
-    if (!confirm("هل تريد حذف هذا المنتج من التجربة؟")) return;
-    products.splice(index, 1);
-    updateDashboard();
-  }
-
-  function resetProductForm() {
-    document.getElementById("productForm").reset();
-    document.getElementById("editIndex").value = "";
-    document.getElementById("formTitle").textContent = "إضافة منتج جديد";
-  }
-
-  document.getElementById("settingsForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const name = document.getElementById("settingsProjectName").value.trim();
-
-    if (name) {
-      document.getElementById("projectName").textContent = name;
-      alert("تم تغيير الاسم في هذه التجربة.");
-    }
-  });
-
-  function logout() {
-    if (confirm("هل تريد العودة إلى الصفحة الرئيسية؟")) {
-      window.location.href = "index.html";
-    }
-  }
-
-  updateDashboard();
+}
+initDashboard();
 </script>
 
 </body>

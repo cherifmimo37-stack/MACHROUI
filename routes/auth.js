@@ -103,6 +103,7 @@ router.post("/register", async (req, res) => {
   let transactionStarted = false;
 
   try {
+    if (req.app.locals.categorySeed) await req.app.locals.categorySeed;
     client = await pool.connect();
 
     await client.query("BEGIN");

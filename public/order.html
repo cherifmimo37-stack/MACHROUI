@@ -284,67 +284,118 @@ footer{text-align:center;color:#999;padding:25px;font-size:13px}
 <footer>مشروعي © 2026 — منصة تجمع المشاريع الجزائرية</footer>
 
 <script>
-const wilayas = [
-"أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية",
-"بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة",
-"تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل",
-"سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة",
-"قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة",
-"وهران","البيض","إليزي","برج بوعريريج","بومرداس",
-"الطارف","تندوف","تيسمسيلت","الوادي","خنشلة",
-"سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة",
-"عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار",
-"أولاد جلال","بني عباس","عين صالح","عين قزام",
-"تقرت","جانت","المغير","المنيعة"
-];
-
 const params = new URLSearchParams(location.search);
-
 const product = {
-  name:params.get("product") || "كيكة الشوكولاتة",
-  store:params.get("store") || "حلويات السعادة",
-  price:Math.max(0,Number(params.get("price")) || 1800),
-  icon:params.get("icon") || "🎂"
+  id: params.get("product_id") || "",
+  name: params.get("product") || "المنتج",
+  store: params.get("store") || "المتجر",
+  price: Math.max(0, Number(params.get("price")) || 0),
+  image: params.get("image") || ""
 };
-
-const wilayaSelect=document.getElementById("wilaya");
-
-wilayas.forEach(name=>{
-  const option=document.createElement("option");
-  option.value=name;
-  option.textContent=name;
+const wilayas = ["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة","سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال","بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة"];
+const wilayaSelect = document.getElementById("wilaya");
+wilayas.forEach(name => {
+  const option = document.createElement("option");
+  option.value = name;
+  option.textContent = name;
   wilayaSelect.appendChild(option);
 });
+document.getElementById("productName").textContent = product.name;
+document.getElementById("storeName").textContent = product.store;
+document.getElementById("productIcon").textContent = "🛍️";
 
-document.getElementById("productName").textContent=product.name;
-document.getElementById("storeName").textContent=product.store;
-document.getElementById("productIcon").textContent=product.icon;
-
-function updateTotal(){
-  const quantity=Math.max(1,Math.min(99,
-    Number(document.getElementById("quantity").value)||1
-  ));
-  document.getElementById("quantity").value=quantity;
-
-  const total=product.price*quantity;
-  const format=value=>value.toLocaleString("fr-DZ")+" دج";
-
-  document.getElementById("unitPrice").textContent=format(product.price);
-  document.getElementById("total").textContent=format(total);
+function updateTotal() {
+  const field = document.getElementById("quantity");
+  const quantity = Math.max(1, Math.min(99, Number(field.value) || 1));
+  field.value = quantity;
+  const format = value => value.toLocaleString("fr-DZ") + " دج";
+  document.getElementById("unitPrice").textContent = format(product.price);
+  document.getElementById("total").textContent = format(product.price * quantity);
 }
+document.getElementById("quantity").addEventListener("input", updateTotal);
 
-document.getElementById("quantity").addEventListener("input",updateTotal);
-
-document.getElementById("orderForm").addEventListener("submit",function(event){
+async function loadProduct() {
+  submit.disabled = true;
+  submit.textContent = "جارٍ تحميل بيانات المنتج...";
+  if (!product.id) {
+    submit.disabled = true;
+    document.getElementById("storeNotice")?.remove();
+    document.getElementById("productName").textContent = "رابط المنتج غير مكتمل";
+    document.getElementById("storeName").textContent = "ارجع إلى المتجر واختر المنتج من جديد";
+    return;
+  }
+  try {
+    const response = await fetch("/api/catalog/products/" + encodeURIComponent(product.id));
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || "المنتج غير متوفر");
+    product.name = data.product.name;
+    product.store = data.product.store_name;
+    product.price = Number(data.product.price);
+    document.getElementById("productName").textContent = product.name;
+    document.getElementById("storeName").textContent = product.store;
+    document.getElementById("productIcon").textContent = "🛍️";
+    updateTotal();
+    if (data.product.stock_quantity !== null && Number(data.product.stock_quantity) < 1) {
+      submit.textContent = "المنتج غير متوفر حالياً";
+    } else {
+      submit.disabled = false;
+      submit.textContent = "تأكيد معلومات الطلب";
+    }
+  } catch (error) {
+    submit.disabled = true;
+    document.getElementById("productName").textContent = "تعذر تحميل المنتج";
+    document.getElementById("storeName").textContent = error.message;
+  }
+}
+const form = document.getElementById("orderForm");
+const submit = form.querySelector("button[type=submit]");
+form.addEventListener("submit", async event => {
   event.preventDefault();
-
-  alert(
-    "تم التحقق من معلوماتك بنجاح، لكن إرسال الطلب الحقيقي لم يُفعّل بعد.\n\n"+
-    "سنربط هذه الصفحة بنظام الطلبات وقاعدة البيانات في المرحلة القادمة."
-  );
+  if (!product.id) {
+    alert("رابط المنتج غير مكتمل. ارجع إلى المتجر واختر المنتج من جديد.");
+    return;
+  }
+  const payload = {
+    product_id: product.id,
+    quantity: Number(document.getElementById("quantity").value),
+    customer_name: document.getElementById("customerName").value.trim(),
+    customer_phone: document.getElementById("phone").value.trim(),
+    wilaya: document.getElementById("wilaya").value,
+    commune: document.getElementById("commune").value.trim(),
+    delivery_address: document.getElementById("address").value.trim(),
+    customer_notes: document.getElementById("notes").value.trim()
+  };
+  submit.disabled = true;
+  submit.textContent = "جارٍ إرسال الطلب...";
+  try {
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || "تعذر إرسال الطلب");
+    const tracking = new URLSearchParams({
+      order: data.order.order_number,
+      phone: payload.customer_phone
+    });
+    document.querySelector(".heading").innerHTML =
+      "<h1>تم استلام طلبك بنجاح ✓</h1><p>رقم طلبك: <strong>" +
+      data.order.order_number +
+      "</strong></p><p>المجموع: <strong>" + Number(data.order.total_amount).toLocaleString("fr-DZ") + " دج</strong></p><p>احتفظ برقم الطلب ورقم هاتفك لمتابعة الحالة.</p>" +
+      '<a class="submit" style="display:block;text-align:center;text-decoration:none" href="track-order.html?' +
+      tracking.toString() + '">متابعة الطلب</a>';
+    form.reset();
+  } catch (error) {
+    alert(error.message || "حدث خطأ غير متوقع");
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "تأكيد معلومات الطلب";
+  }
 });
-
 updateTotal();
+loadProduct();
 </script>
 
 </body>
