@@ -10,6 +10,7 @@ const { Pool } = require("pg");
 const authRoutes = require("./routes/auth");
 const catalogRoutes = require("./routes/catalog");
 const sellerRoutes = require("./routes/seller");
+const orderRoutes = require("./routes/orders");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -83,6 +84,36 @@ app.use("/api/catalog", catalogRoutes);
 
 // ربط لوحة التاجر وإدارة المنتجات
 app.use("/api/seller", sellerRoutes);
+
+// ربط نظام الطلبات والتتبع وإدارة حالات الطلب
+app.use("/api/orders", orderRoutes);
+
+// تهيئة التصنيفات الأساسية بشكل آمن دون حذف أو استبدال بيانات موجودة
+async function seedCategories() {
+  if (!pool) return;
+  const categories = [
+    ["food", "الحلويات والمأكولات"],
+    ["clothing", "الملابس والخياطة"],
+    ["beauty", "العطور والتجميل"],
+    ["gifts", "الهدايا والتغليف"],
+    ["crafts", "الصناعات التقليدية"],
+    ["electronics", "الإلكترونيات"],
+    ["home", "الأثاث والمنزل"],
+    ["services", "خدمات متنوعة"],
+    ["other", "أخرى"]
+  ];
+  try {
+    for (const [slug, name] of categories) {
+      await pool.query(
+        "INSERT INTO categories (slug,name,is_active) VALUES ($1,$2,TRUE) ON CONFLICT (slug) DO NOTHING",
+        [slug, name]
+      );
+    }
+  } catch (error) {
+    console.error("Category initialization failed:", error.message);
+  }
+}
+seedCategories();
 
 // فحص الخادم وقاعدة البيانات
 app.get("/api/health", async (req, res) => {
