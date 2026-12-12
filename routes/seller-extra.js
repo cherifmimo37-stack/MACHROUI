@@ -1,4 +1,5 @@
 const express = require("express");
+const crypto = require("crypto");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const router = express.Router();
 
@@ -8,7 +9,7 @@ router.use(requireRole("seller"));
 router.get("/store", async (req, res) => {
   try {
     const r = await req.app.locals.pool.query(
-      "SELECT s.id,s.name,s.slug,s.description,s.wilaya,s.commune,s.phone,s.logo_url,s.cover_url,s.store_status,c.name AS category FROM stores s LEFT JOIN categories c ON c.id=s.category_id WHERE s.owner_user_id=$1 LIMIT 1",
+      "SELECT s.id,s.name,s.slug,s.description,s.wilaya,s.commune,s.phone,s.logo_url,s.cover_url,s.theme_primary,s.theme_secondary,s.theme_accent,s.store_status,c.name AS category FROM stores s LEFT JOIN categories c ON c.id=s.category_id WHERE s.owner_user_id=$1 LIMIT 1",
       [req.user.id]
     );
     if (!r.rows.length) return res.status(404).json({ success:false, message:"لم يتم العثور على متجرك" });
@@ -23,20 +24,37 @@ router.patch("/store", async (req, res) => {
   const name = typeof req.body?.name === "string" ? req.body.name.trim().slice(0,150) : "";
   const description = typeof req.body?.description === "string" ? req.body.description.trim().slice(0,1500) : "";
   const phone = typeof req.body?.phone === "string" ? req.body.phone.trim().slice(0,20) : "";
-  if (name.length < 2) return res.status(400).json({ success:false, message:"اسم المشروع غير صحيح" });
+  const logoUrl = typeof req.body?.logo_url === "string" ? req.body.logo_url.trim() : "";
+  const coverUrl = typeof req.body?.cover_url === "string" ? req.body.cover_url.trim() : "";
+  const primary = req.body?.theme_primary ?? "#58317d";
+  const secondary = req.body?.theme_secondary ?? "#241437";
+  const accent = req.body?.theme_accent ?? "#d7b36a";
+  const validColor = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+  const validImage = value => !value || (value.length <= 1000 && value.startsWith("https://"));
+  if (name.length < 2 || !validColor(primary) || !validColor(secondary) || !validColor(accent) || !validImage(logoUrl) || !validImage(coverUrl)) return res.status(400).json({success:false,message:"تحقق من اسم المتجر والألوان وروابط الصور"});
   try {
-    const r = await req.app.locals.pool.query(
-      "UPDATE stores SET name=$1,description=$2,phone=$3,updated_at=NOW() WHERE owner_user_id=$4 RETURNING id,name,slug,description,wilaya,commune,phone,store_status",
-      [name,description,phone,req.user.id]
-    );
-    if (!r.rows.length) return res.status(404).json({ success:false, message:"لم يتم العثور على متجرك" });
-    return res.json({ success:true, message:"تم حفظ بيانات المتجر", store:r.rows[0] });
+    const r = await req.app.locals.pool.query("UPDATE stores SET name=$1,description=$2,phone=$3,logo_url=$4,cover_url=$5,theme_primary=$6,theme_secondary=$7,theme_accent=$8,updated_at=NOW() WHERE owner_user_id=$9 RETURNING id,name,slug,description,wilaya,commune,phone,logo_url,cover_url,theme_primary,theme_secondary,theme_accent,store_status",[name,description,phone,logoUrl,coverUrl,primary,secondary,accent,req.user.id]);
+    if (!r.rows.length) return res.status(404).json({success:false,message:"لم يتم العثور على متجرك"});
+    return res.json({success:true,message:"تم حفظ هوية المتجر بنجاح",store:r.rows[0]});
   } catch (e) {
-    console.error("Update store error:", e.message);
-    return res.status(500).json({ success:false, message:"تعذر حفظ بيانات المتجر" });
+    console.error("Update store error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر حفظ إعدادات المتجر"});
   }
 });
 
+/* Signed direct uploads: the API secret never leaves the server. */
+router.post("/media/sign",(req,res)=>{
+  const cloudName=process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey=process.env.CLOUDINARY_API_KEY;
+  const apiSecret=process.env.CLOUDINARY_API_SECRET;
+  if(!cloudName||!apiKey||!apiSecret) return res.status(503).json({success:false,message:"خدمة رفع الصور غير مهيأة بعد. يلزم إعداد تخزين الصور."});
+  const purpose=req.body?.purpose;
+  if(!["product","logo","cover"].includes(purpose)) return res.status(400).json({success:false,message:"نوع الصورة غير صحيح"});
+  const timestamp=Math.floor(Date.now()/1000);
+  const folder="machroui/"+req.user.id+"/"+(purpose==="product"?"products":"store");
+  const signature=crypto.createHash("sha1").update("folder="+folder+"&timestamp="+timestamp+apiSecret).digest("hex");
+  return res.json({success:true,cloud_name:cloudName,api_key:apiKey,timestamp,folder,signature,max_file_bytes:5242880});
+});
 router.get("/notifications", async (req, res) => {
   try {
     const r = await req.app.locals.pool.query(
