@@ -115,8 +115,14 @@ async function seedCategories() {
   try {
     await pool.query("ALTER TABLE stores ADD COLUMN IF NOT EXISTS theme_primary VARCHAR(7) NOT NULL DEFAULT '#58317d', ADD COLUMN IF NOT EXISTS theme_secondary VARCHAR(7) NOT NULL DEFAULT '#241437', ADD COLUMN IF NOT EXISTS theme_accent VARCHAR(7) NOT NULL DEFAULT '#d7b36a'");
     await pool.query("ALTER TABLE stores ADD COLUMN IF NOT EXISTS delivery_fee NUMERIC(12,2) NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS delivery_enabled BOOLEAN NOT NULL DEFAULT TRUE, ADD COLUMN IF NOT EXISTS pickup_enabled BOOLEAN NOT NULL DEFAULT TRUE");
-    await pool.query("ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_delivery_method_check");
-    await pool.query("ALTER TABLE orders ADD CONSTRAINT orders_delivery_method_check CHECK (delivery_method IN ('direct','company','pickup'))");
+    const ordersTable = await pool.query("SELECT to_regclass('public.orders') AS table_name");
+    if (ordersTable.rows[0]?.table_name) {
+      const deliveryConstraint = await pool.query("SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conrelid='public.orders'::regclass AND conname='orders_delivery_method_check'");
+      if (!deliveryConstraint.rows.length || !deliveryConstraint.rows[0].definition.includes("pickup")) {
+        await pool.query("ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_delivery_method_check");
+        await pool.query("ALTER TABLE orders ADD CONSTRAINT orders_delivery_method_check CHECK (delivery_method IN ('direct','company','pickup'))");
+      }
+    }
     for (const [slug, name] of categories) {
       await pool.query(
         "INSERT INTO categories (slug,name,is_active) VALUES ($1,$2,TRUE) ON CONFLICT (slug) DO NOTHING",
