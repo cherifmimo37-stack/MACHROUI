@@ -315,6 +315,8 @@ function updateTotal() {
 document.getElementById("quantity").addEventListener("input", updateTotal);
 
 async function loadProduct() {
+  submit.disabled = true;
+  submit.textContent = "جارٍ تحميل بيانات المنتج...";
   if (!product.id) {
     submit.disabled = true;
     document.getElementById("storeNotice")?.remove();
@@ -334,8 +336,10 @@ async function loadProduct() {
     document.getElementById("productIcon").textContent = "🛍️";
     updateTotal();
     if (data.product.stock_quantity !== null && Number(data.product.stock_quantity) < 1) {
-      submit.disabled = true;
       submit.textContent = "المنتج غير متوفر حالياً";
+    } else {
+      submit.disabled = false;
+      submit.textContent = "تأكيد معلومات الطلب";
     }
   } catch (error) {
     submit.disabled = true;
