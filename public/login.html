@@ -284,18 +284,17 @@
         return;
       }
 
-      if (!result.user || result.user.role !== "seller") {
+      if (!result.user || !["seller", "admin"].includes(result.user.role)) {
         await fetch("/api/auth/logout", {
           method: "POST",
           credentials: "same-origin"
         });
-
-        showMessage("هذا الحساب لا يملك صلاحية الدخول إلى لوحة التاجر.");
+        showMessage("هذا الحساب لا يملك صلاحية الدخول إلى لوحة الإدارة أو التاجر.");
         return;
       }
 
       showMessage("تم تسجيل الدخول بنجاح، جارٍ فتح لوحة التحكم...");
-      window.location.replace("dashboard.html");
+      window.location.replace(result.user.role === "admin" ? "admin.html" : "dashboard.html");
 
     } catch (error) {
       showMessage("تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.");
