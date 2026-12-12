@@ -15,11 +15,11 @@ function validateProduct(data) {
   const stock = data.stock_quantity === "" || data.stock_quantity === null || data.stock_quantity === undefined
     ? null : Number(data.stock_quantity);
   const category = typeof data.category === "string" ? data.category.trim().slice(0, 100) : "";
-  const imageUrl = typeof data.image_url === "string" ? data.image_url.trim().slice(0, 1000) : "";
+  const imageUrls = Array.isArray(data.image_urls) ? data.image_urls : (typeof data.image_url === "string" && data.image_url.trim() ? [data.image_url.trim()] : []);
   if (name.length < 2 || category.length < 2 || !Number.isFinite(price) || price < 0) return null;
   if (stock !== null && (!Number.isInteger(stock) || stock < 0)) return null;
-  if (imageUrl && !/^https:\/\//i.test(imageUrl)) return null;
-  return { name, description, price, stock, category, imageUrl };
+  if (imageUrls.length > 8 || imageUrls.some(u => typeof u !== "string" || u.length > 1000 || !u.startsWith("https://"))) return null;
+  return { name, description, price, stock, category, imageUrls };
 }
 async function sellerStore(pool, userId) {
   const r = await pool.query("SELECT id FROM stores WHERE owner_user_id=$1 LIMIT 1", [userId]);
@@ -34,7 +34,7 @@ router.get("/products", async (req, res) => {
     const store = await sellerStore(req.app.locals.pool, req.user.id);
     if (!store) return res.status(404).json({ success:false, message:"لم يتم العثور على متجرك" });
     const r = await req.app.locals.pool.query(
-      "SELECT p.id,p.name,p.description,p.price,p.stock_quantity,p.product_status,c.name AS category,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.store_id=$1 ORDER BY p.created_at DESC",
+      "SELECT p.id,p.name,p.description,p.price,p.stock_quantity,p.product_status,c.name AS category,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url, ARRAY(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order) AS image_urls FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.store_id=$1 ORDER BY p.created_at DESC",
       [store.id]
     );
     return res.json({ success:true, products:r.rows });
@@ -65,7 +65,7 @@ router.post("/products", async (req, res) => {
       "INSERT INTO products (store_id,category_id,name,description,price,stock_quantity,product_status) VALUES ($1,$2,$3,$4,$5,$6,'active') RETURNING id,name,description,price,stock_quantity,product_status",
       [store.id,cat.rows[0].id,product.name,product.description,product.price,product.stock]
     );
-    if (product.imageUrl) await client.query("INSERT INTO product_images (product_id,image_url,display_order) VALUES ($1,$2,0)", [r.rows[0].id,product.imageUrl]);
+    for (let i=0;i<product.imageUrls.length;i++) await client.query("INSERT INTO product_images (product_id,image_url,display_order) VALUES ($1,$2,$3)", [r.rows[0].id,product.imageUrls[i],i]);
     await client.query("COMMIT");
     return res.status(201).json({ success:true, message:"تمت إضافة المنتج", product:r.rows[0] });
   } catch (e) {
@@ -101,7 +101,7 @@ router.put("/products/:id", async (req, res) => {
       return res.status(404).json({ success:false, message:"المنتج غير موجود في متجرك" });
     }
     await client.query("DELETE FROM product_images WHERE product_id=$1", [req.params.id]);
-    if (product.imageUrl) await client.query("INSERT INTO product_images (product_id,image_url,display_order) VALUES ($1,$2,0)", [req.params.id,product.imageUrl]);
+    for (let i=0;i<product.imageUrls.length;i++) await client.query("INSERT INTO product_images (product_id,image_url,display_order) VALUES ($1,$2,$3)", [req.params.id,product.imageUrls[i],i]);
     await client.query("COMMIT");
     return res.json({ success:true, message:"تم تعديل المنتج", product:r.rows[0] });
   } catch (e) {
