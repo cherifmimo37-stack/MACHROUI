@@ -20,7 +20,7 @@ router.post("/setup", async (req, res) => {
   const configuredKey = process.env.ADMIN_SETUP_KEY;
   const suppliedKey = typeof req.body?.setup_key === "string" ? req.body.setup_key : "";
   if (!pool) return res.status(503).json({ success:false, message:"قاعدة البيانات غير متصلة" });
-  if (!configuredKey || !suppliedKey) return res.status(403).json({ success:false, message:"إعداد المدير غير مفعّل" });
+  if (!configuredKey || configuredKey.length < 32 || !suppliedKey) return res.status(403).json({ success:false, message:"إعداد المدير غير مفعّل" });
   const a = Buffer.from(configuredKey);
   const b = Buffer.from(suppliedKey);
   if (a.length !== b.length || !crypto.timingSafeEqual(a,b)) {
@@ -36,6 +36,7 @@ router.post("/setup", async (req, res) => {
   try {
     client = await pool.connect();
     await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(2026121201)");
     const count = await client.query("SELECT COUNT(*)::int AS total FROM users WHERE role='admin'");
     if (count.rows[0].total > 0) {
       await client.query("ROLLBACK");
