@@ -150,7 +150,12 @@ router.patch("/users/:id/status", async (req,res) => {
       [status,req.params.id]
     );
     if (!r.rows.length) return res.status(404).json({success:false,message:"الحساب غير موجود"});
-    if (status !== "active") await req.app.locals.pool.query("DELETE FROM user_sessions WHERE user_id=$1",[req.params.id]);
+    if (status !== "active") {
+      await req.app.locals.pool.query("DELETE FROM user_sessions WHERE user_id=$1",[req.params.id]);
+      if (r.rows[0].role === "seller") {
+        await req.app.locals.pool.query("UPDATE stores SET store_status='suspended',updated_at=NOW() WHERE owner_user_id=$1",[req.params.id]);
+      }
+    }
     return res.json({success:true,user:r.rows[0]});
   } catch(e) {
     console.error("Admin update user error:",e.message);
