@@ -400,6 +400,11 @@ textarea {resize:vertical;min-height:90px}
       <div id="recentOrders" class="empty">لا توجد طلبات حالياً.</div>
     </div>
 
+    <div class="panel">
+      <div class="panel-head"><h2>الإشعارات</h2><button class="btn btn-light" type="button" onclick="loadNotifications()">تحديث</button></div>
+      <div id="notificationList" class="empty">لا توجد إشعارات جديدة.</div>
+    </div>
+
   </section>
 
   <!-- المنتجات -->
@@ -641,6 +646,28 @@ async function loadOrders() {
   renderOrders();
   updateStats();
 }
+async function loadNotifications() {
+  try {
+    const data = await api("/api/seller/notifications");
+    const items = Array.isArray(data.notifications) ? data.notifications : [];
+    const node = document.getElementById("notificationList");
+    if (!items.length) { node.className = "empty"; node.textContent = "لا توجد إشعارات حالياً."; return; }
+    node.className = "";
+    node.innerHTML = items.map(n =>
+      '<article class="order-item" style="' + (n.is_read ? "" : "border-right:4px solid var(--gold)") + '">' +
+      '<strong>' + escapeHTML(n.title) + '</strong><p>' + escapeHTML(n.message) +
+      '</p><p>' + new Date(n.created_at).toLocaleString("ar-DZ") + '</p>' +
+      (!n.is_read ? '<button class="btn btn-light" type="button" onclick="markNotificationRead(\'' + n.id + '\')">تحديد كمقروء</button>' : '<span class="badge">مقروء</span>') +
+      '</article>'
+    ).join("");
+  } catch (e) {
+    document.getElementById("notificationList").textContent = e.message;
+  }
+}
+async function markNotificationRead(id) {
+  try { await api("/api/seller/notifications/" + encodeURIComponent(id) + "/read", {method:"PATCH"}); await loadNotifications(); }
+  catch (e) { alert(e.message); }
+}
 async function loadStore() {
   const data = await api("/api/seller/store");
   store = data.store;
@@ -738,7 +765,7 @@ async function initDashboard() {
   try {
     const auth = await api("/api/auth/me");
     if (auth.user?.role !== "seller") { location.href = "login.html"; return; }
-    await Promise.all([loadStore(),loadProducts(),loadOrders()]);
+    await Promise.all([loadStore(),loadProducts(),loadOrders(),loadNotifications()]);
   } catch (e) {
     location.href = "login.html";
   }
