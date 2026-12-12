@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#28143d">
+<title>إدارة مشروعي | MACHROUI</title>
+<style>
+:root{--dark:#28143d;--purple:#51277b;--gold:#d5aa55;--bg:#f7f4fa;--line:#ece5f1;--muted:#756b80}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:var(--bg);color:#241632}
+header{background:var(--dark);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header strong{font-size:22px}header span{color:#f0cf88}
+main{max-width:1200px;margin:28px auto;padding:0 18px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+h1,h2{color:var(--dark);margin-top:0}h1{font-size:25px}h2{font-size:18px}
+input,select{width:100%;padding:12px;border:1px solid #ded4e6;border-radius:9px;font:inherit;margin:5px 0 13px}
+button,.btn{border:0;border-radius:9px;background:var(--purple);color:white;padding:10px 15px;font:inherit;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.gold{background:var(--gold);color:#2e1b3d}.danger{background:#754b4b}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#faf8fc;border:1px solid var(--line);padding:16px;border-radius:12px}.stat b{display:block;font-size:25px;color:var(--purple)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tabs button.active{background:var(--gold);color:#28143d}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.item p{margin:4px 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:7px;flex-wrap:wrap}.hidden{display:none}.muted{color:var(--muted);font-size:13px}
+#message{padding:10px;background:#fff8e9;border-radius:9px;margin:10px 0;display:none}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.item{align-items:flex-start}.item .actions{width:100%}}
+</style>
+</head>
+<body>
+<header><strong>مشروعي <span>✦ إدارة المنصة</span></strong><button class="gold" id="logoutBtn">تسجيل الخروج</button></header>
+<main>
+<section class="panel hidden" id="setupPanel">
+<h1>إعداد المدير الأول</h1>
+<p class="muted">هذه الخطوة تظهر فقط قبل إنشاء أول حساب مدير. أدخل مفتاح الإعداد الذي وضعته في متغيرات Render.</p>
+<form id="setupForm">
+<label>مفتاح الإعداد السري</label><input id="setupKey" type="password" required autocomplete="off">
+<label>اسم المدير</label><input id="adminName" required minlength="3" maxlength="80">
+<label>رقم الهاتف</label><input id="adminPhone" required inputmode="tel" placeholder="0550123456">
+<label>كلمة المرور (12 حرفاً على الأقل)</label><input id="adminPassword" type="password" required minlength="12" maxlength="128">
+<button type="submit">إنشاء حساب المدير</button>
+</form>
+</section>
+
+<section id="adminPanel" class="hidden">
+<div class="panel"><h1>لوحة إدارة المنصة</h1><p class="muted">متابعة التجار والمتاجر والطلبات والحسابات.</p><div class="grid" id="stats"></div></div>
+<div class="panel">
+<div class="tabs">
+<button class="active" data-tab="stores">المتاجر</button>
+<button data-tab="orders">الطلبات</button>
+<button data-tab="users">الحسابات</button>
+</div>
+<div id="storesTab"></div><div id="ordersTab" class="hidden"></div><div id="usersTab" class="hidden"></div>
+</div>
+</section>
+<div id="message"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function api(url,options={}){
+ const r=await fetch(url,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||d.success===false)throw new Error(d.message||"تعذر تنفيذ العملية");
+ return d;
+}
+function message(t){$("message").textContent=t;$("message").style.display="block";}
+async function init(){
+ try{
+  const me=await api("/api/auth/me");
+  if(me.user?.role!=="admin"){location.href="login.html";return;}
+  $("adminPanel").classList.remove("hidden");
+  await loadAll();
+ }catch(e){
+  if(e.message.includes("إعداد المدير")){$("setupPanel").classList.remove("hidden");return;}
+  try{$("setupPanel").classList.remove("hidden");}catch{}
+ }
+}
+async function loadAll(){
+ const [overview,stores,orders,users]=await Promise.all([
+  api("/api/admin/overview"),api("/api/admin/stores"),api("/api/admin/orders"),api("/api/admin/users")
+ ]);
+ const o=overview.overview;
+ $("stats").innerHTML=[
+  ["التجار",o.sellers],["الزبائن",o.customers],["المتاجر النشطة",o.active_stores],
+  ["المنتجات",o.products],["إجمالي الطلبات",o.orders],["طلبات تنتظر الإجراء",o.pending_orders]
+ ].map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+x[0]+'</span></div>').join("");
+ renderStores(stores.stores);renderOrders(orders.orders);renderUsers(users.users);
+}
+function renderStores(items){
+ $("storesTab").innerHTML=items.length?items.map(s=>'<article class="item"><div><strong>'+esc(s.name)+'</strong><p>'+esc(s.full_name)+' · '+esc(s.phone)+'</p><p>'+esc(s.wilaya)+' · '+esc(s.category||"بدون تصنيف")+' · '+s.products_count+' منتج</p><p>الحالة: '+esc(s.store_status)+'</p></div><div class="actions">'+
+ '<button onclick="setStore(\''+s.id+'\',\'active\')">تفعيل</button><button class="danger" onclick="setStore(\''+s.id+'\',\'suspended\')">تعليق</button><button class="gold" onclick="setStore(\''+s.id+'\',\'closed\')">إغلاق</button></div></article>').join(""):'<p class="muted">لا توجد متاجر.</p>';
+}
+function renderOrders(items){
+ $("ordersTab").innerHTML=items.length?items.map(o=>'<article class="item"><div><strong>'+esc(o.order_number)+' · '+esc(o.store_name)+'</strong><p>'+esc(o.customer_name)+' · '+esc(o.customer_phone)+'</p><p>'+esc(o.wilaya)+' · '+esc(o.commune)+' · '+Number(o.total_amount).toLocaleString("fr-DZ")+' دج</p><p>الحالة: '+esc(o.status)+'</p></div><span class="muted">'+new Date(o.created_at).toLocaleString("ar-DZ")+'</span></article>').join(""):'<p class="muted">لا توجد طلبات.</p>';
+}
+function renderUsers(items){
+ $("usersTab").innerHTML=items.length?items.map(u=>'<article class="item"><div><strong>'+esc(u.full_name)+'</strong><p>'+esc(u.phone)+' · '+esc(u.role)+'</p><p>الحالة: '+esc(u.account_status)+'</p></div><div class="actions">'+
+ '<button onclick="setUser(\''+u.id+'\',\'active\')">تفعيل</button><button class="danger" onclick="setUser(\''+u.id+'\',\'suspended\')">تعليق</button></div></article>').join(""):'<p class="muted">لا توجد حسابات.</p>';
+}
+async function setStore(id,status){try{await api("/api/admin/stores/"+id+"/status",{method:"PATCH",body:JSON.stringify({status})});await loadAll();message("تم تحديث حالة المتجر.");}catch(e){message(e.message);}}
+async function setUser(id,status){try{await api("/api/admin/users/"+id+"/status",{method:"PATCH",body:JSON.stringify({status})});await loadAll();message("تم تحديث حالة الحساب.");}catch(e){message(e.message);}}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+ ["stores","orders","users"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));
+}));
+$("setupForm").addEventListener("submit",async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{await api("/api/admin/setup",{method:"POST",body:JSON.stringify({setup_key:$("setupKey").value,full_name:$("adminName").value.trim(),phone:$("adminPhone").value.trim(),password:$("adminPassword").value})});location.reload();}
+ catch(err){message(err.message);}finally{b.disabled=false;}
+});
+$("logoutBtn").addEventListener("click",async()=>{try{await api("/api/auth/logout",{method:"POST"});}catch{}location.href="login.html";});
+init();
+</script>
+</body>
+</html>
