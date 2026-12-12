@@ -69,8 +69,11 @@ async function init(){
   $("adminPanel").classList.remove("hidden");
   await loadAll();
  }catch(e){
-  if(e.message.includes("إعداد المدير")){$("setupPanel").classList.remove("hidden");return;}
-  try{$("setupPanel").classList.remove("hidden");}catch{}
+  try{
+   const status=await api("/api/admin/setup-status");
+   if(status.setup_available){$("setupPanel").classList.remove("hidden");}
+   else{location.href="login.html";}
+  }catch(err){message(err.message);}
  }
 }
 async function loadAll(){
