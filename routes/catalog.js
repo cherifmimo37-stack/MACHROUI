@@ -49,7 +49,7 @@ router.get("/stores", async (req, res) => {
          ON p.store_id = s.id
         AND p.product_status = 'active'
        WHERE s.store_status = 'active'
-         AND ($1 = '' OR s.name ILIKE '%' || $1 || '%')
+         AND ($1 = '' OR s.name ILIKE '%' || $1 || '%' OR EXISTS (SELECT 1 FROM products p2 WHERE p2.store_id=s.id AND p2.product_status='active' AND p2.name ILIKE '%' || $1 || '%'))
          AND ($2 = '' OR s.wilaya = $2)
          AND (
            $3 = ''
