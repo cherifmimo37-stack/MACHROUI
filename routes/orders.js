@@ -192,6 +192,30 @@ router.patch("/seller/:id/status", async (req, res) => {
       await client.query("ROLLBACK");
       return res.status(409).json({ success: false, message: "لا يمكن تغيير حالة الطلب من هذه المرحلة" });
     }
+    // خصم المخزون عند قبول الطلب، وإرجاعه إذا أُلغي بعد القبول
+    if (next === "accepted" || (next === "cancelled" && ["accepted","preparing","ready"].includes(current.status))) {
+      const items = await client.query("SELECT product_id,quantity FROM order_items WHERE order_id=$1", [id]);
+      for (const item of items.rows) {
+        if (!item.product_id) continue;
+        const product = await client.query("SELECT stock_quantity FROM products WHERE id=$1 FOR UPDATE", [item.product_id]);
+        if (!product.rows.length || product.rows[0].stock_quantity === null) continue;
+        if (next === "accepted") {
+          const changed = await client.query(
+            "UPDATE products SET stock_quantity=stock_quantity-$1,updated_at=NOW() WHERE id=$2 AND stock_quantity >= $1 RETURNING id",
+            [item.quantity,item.product_id]
+          );
+          if (!changed.rows.length) {
+            await client.query("ROLLBACK");
+            return res.status(409).json({ success:false, message:"المخزون الحالي لا يكفي لقبول هذا الطلب" });
+          }
+        } else {
+          await client.query(
+            "UPDATE products SET stock_quantity=stock_quantity+$1,updated_at=NOW() WHERE id=$2",
+            [item.quantity,item.product_id]
+          );
+        }
+      }
+    }
     await client.query("UPDATE orders SET status=$1,updated_at=NOW() WHERE id=$2", [next, id]);
     await client.query(
       "INSERT INTO order_status_history (order_id,old_status,new_status,changed_by,note) VALUES ($1,$2,$3,$4,$5)",
