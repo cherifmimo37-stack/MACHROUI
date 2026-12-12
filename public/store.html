@@ -130,7 +130,11 @@ async function loadStore() {
     const productsData = await productsResponse.json();
     if (!storeResponse.ok || !storeData.success) throw new Error(storeData.message || "المتجر غير موجود");
     if (!productsResponse.ok || !productsData.success) throw new Error(productsData.message || "تعذر تحميل المنتجات");
-    const store = storeData.store;\n    document.documentElement.style.setProperty("--store-primary",store.theme_primary||"#58317d");\n    document.documentElement.style.setProperty("--store-secondary",store.theme_secondary||"#241437");\n    document.documentElement.style.setProperty("--store-accent",store.theme_accent||"#d7b36a");\n    if(store.cover_url) document.querySelector(".cover").style.backgroundImage="linear-gradient(120deg,rgba(36,20,55,.88),rgba(88,49,125,.72)),url(\'"+store.cover_url.replace(/[\'"\\\\]/g,"")+"\')";
+    const store = storeData.store;
+    document.documentElement.style.setProperty("--store-primary",store.theme_primary||"#58317d");
+    document.documentElement.style.setProperty("--store-secondary",store.theme_secondary||"#241437");
+    document.documentElement.style.setProperty("--store-accent",store.theme_accent||"#d7b36a");
+    if(store.cover_url) document.querySelector(".cover").style.backgroundImage="linear-gradient(120deg,rgba(36,20,55,.88),rgba(88,49,125,.72)),url(\'"+store.cover_url.replace(/[\'"\\\\]/g,"")+"\')";
     document.title = store.name + " | مشروعي";
     document.getElementById("storeTitle").textContent = store.name;
     document.getElementById("storeDescription").textContent = store.description || "اكتشف منتجات هذا المتجر";
