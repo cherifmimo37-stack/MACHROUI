@@ -1,4 +1,3 @@
-
 {
   "name": "machroui",
   "version": "1.0.0",
@@ -6,7 +5,8 @@
   "description": "مشروعي - منصة دعم المشاريع الجزائرية",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node --check server.js && node --check routes/auth.js && node --check routes/catalog.js && node --check routes/seller.js && node --check routes/seller-extra.js && node --check routes/orders.js && node --check routes/admin.js && node --check middleware/auth.js && node --check utils/security.js && node --check utils/validation.js && node scripts/check-html.js"
   },
   "engines": {
     "node": ">=20"
