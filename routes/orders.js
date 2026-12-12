@@ -46,6 +46,8 @@ router.post("/", async (req, res) => {
   const commune=cleanText(req.body?.commune,70);
   const address=cleanText(req.body?.delivery_address,180);
   const notes=cleanText(req.body?.customer_notes,500);
+  const deliveryMethod=req.body?.delivery_method??"direct";
+  if(!["direct","pickup"].includes(deliveryMethod)) return res.status(400).json({success:false,message:"طريقة الاستلام غير صحيحة"});
   const rawItems=Array.isArray(req.body?.items)?req.body.items:[{product_id:req.body?.product_id,quantity:req.body?.quantity}];
 
   if(name.length<3||!phone||!wilaya||commune.length<2||address.length<5||rawItems.length<1||rawItems.length>30){
@@ -71,7 +73,7 @@ router.post("/", async (req, res) => {
     await client.query("BEGIN");
     const ids=Array.from(combined.keys());
     const result=await client.query(
-      "SELECT p.id,p.name,p.price,p.stock_quantity,s.id AS store_id,s.name AS store_name,s.owner_user_id,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id WHERE p.id=ANY($1::uuid[]) AND p.product_status='active' AND s.store_status='active' FOR UPDATE OF p,s",
+      "SELECT p.id,p.name,p.price,p.stock_quantity,s.id AS store_id,s.name AS store_name,s.owner_user_id,s.delivery_fee,s.delivery_enabled,s.pickup_enabled,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id WHERE p.id=ANY($1::uuid[]) AND p.product_status='active' AND s.store_status='active' FOR UPDATE OF p,s",
       [ids]
     );
     if(result.rows.length!==ids.length){
@@ -83,6 +85,10 @@ router.post("/", async (req, res) => {
       await client.query("ROLLBACK");
       return res.status(400).json({success:false,message:"السلة يجب أن تحتوي منتجات متجر واحد فقط. أتمم طلب كل متجر على حدة"});
     }
+    const store=result.rows[0];
+    if(deliveryMethod==="direct"&&!store.delivery_enabled){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"التوصيل غير متاح في هذا المتجر"});}
+    if(deliveryMethod==="pickup"&&!store.pickup_enabled){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"الاستلام من المتجر غير متاح"});}
+    const deliveryFee=deliveryMethod==="direct"?Number(store.delivery_fee||0):0;
     const items=[];
     let subtotal=0;
     for(const p of result.rows){
@@ -99,10 +105,10 @@ router.post("/", async (req, res) => {
     subtotal=Math.round(subtotal*100)/100;
     const number=orderNumber();
     const tracking=crypto.randomBytes(24).toString("hex");
-    const store=result.rows[0];
+    const totalAmount=Math.round((subtotal+deliveryFee)*100)/100;
     const inserted=await client.query(
-      "INSERT INTO orders(order_number,tracking_code,store_id,customer_user_id,customer_name,customer_phone,wilaya,commune,delivery_address,customer_notes,status,subtotal,delivery_fee,total_amount,delivery_method) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'new',$11,NULL,$11,'direct') RETURNING id,order_number,status,subtotal,total_amount,created_at",
-      [number,tracking,store.store_id,customer?.id||null,name,phone,wilaya,commune,address,notes,subtotal]
+      "INSERT INTO orders(order_number,tracking_code,store_id,customer_user_id,customer_name,customer_phone,wilaya,commune,delivery_address,customer_notes,status,subtotal,delivery_fee,total_amount,delivery_method) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'new',$11,$12,$13,$14) RETURNING id,order_number,status,subtotal,delivery_fee,total_amount,created_at",
+      [number,tracking,store.store_id,customer?.id||null,name,phone,wilaya,commune,address,notes,subtotal,deliveryFee,totalAmount,deliveryMethod]
     );
     const order=inserted.rows[0];
     for(const item of items){
@@ -122,7 +128,7 @@ router.post("/", async (req, res) => {
     await client.query("COMMIT");
     return res.status(201).json({success:true,message:"تم إرسال طلبك إلى صاحب المشروع بنجاح",order:{
       id:order.id,order_number:order.order_number,tracking_code:tracking,status:order.status,status_label:labels[order.status],
-      subtotal:order.subtotal,total_amount:order.total_amount,store_name:store.store_name,items,created_at:order.created_at
+      subtotal:order.subtotal,delivery_fee:order.delivery_fee,total_amount:order.total_amount,delivery_method:deliveryMethod,store_name:store.store_name,items,created_at:order.created_at
     }});
   }catch(error){
     if(client){try{await client.query("ROLLBACK");}catch{}}
@@ -163,7 +169,7 @@ router.use(requireRole("seller"));
 router.get("/seller/list", async (req, res) => {
   try {
     const r = await req.app.locals.pool.query(
-      "SELECT o.id,o.order_number,o.customer_name,o.customer_phone,o.wilaya,o.commune,o.delivery_address,o.customer_notes,o.status,o.subtotal,o.total_amount,o.created_at,COALESCE(json_agg(json_build_object('product_id',oi.product_id,'product_name',oi.product_name,'quantity',oi.quantity,'unit_price',oi.unit_price,'line_total',oi.line_total)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items FROM orders o JOIN stores s ON s.id=o.store_id LEFT JOIN order_items oi ON oi.order_id=o.id WHERE s.owner_user_id=$1 GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100",
+      "SELECT o.id,o.order_number,o.customer_name,o.customer_phone,o.wilaya,o.commune,o.delivery_address,o.customer_notes,o.status,o.subtotal,o.delivery_fee,o.delivery_method,o.total_amount,o.created_at,COALESCE(json_agg(json_build_object('product_id',oi.product_id,'product_name',oi.product_name,'quantity',oi.quantity,'unit_price',oi.unit_price,'line_total',oi.line_total)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items FROM orders o JOIN stores s ON s.id=o.store_id LEFT JOIN order_items oi ON oi.order_id=o.id WHERE s.owner_user_id=$1 GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100",
       [req.user.id]
     );
     return res.json({ success: true, orders: r.rows });

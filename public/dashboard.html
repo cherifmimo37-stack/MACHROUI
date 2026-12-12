@@ -237,6 +237,8 @@
                     placeholder="عرّف الزبائن بمشروعك"></textarea>
         </div>
 
+        <div class="field"><label for="settingsDeliveryFee">رسوم التوصيل (دج)</label><input id="settingsDeliveryFee" type="number" min="0" max="100000" step="1" value="0"></div>
+        <div class="field"><label>خيارات الاستلام</label><div style="display:flex;gap:15px;flex-wrap:wrap;padding:10px;background:#faf8fc;border-radius:10px"><label style="display:flex;align-items:center;gap:7px"><input id="settingsDeliveryEnabled" type="checkbox" checked style="width:auto"> توصيل للزبون</label><label style="display:flex;align-items:center;gap:7px"><input id="settingsPickupEnabled" type="checkbox" checked style="width:auto"> استلام من المتجر</label></div></div>
         <div class="field full"><label>شعار المتجر</label><div class="image-upload"><input id="storeLogoFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeLogoUrl" type="hidden"><div id="storeLogoPreview" class="image-previews"></div></div></div>
         <div class="field full"><label>غلاف المتجر</label><div class="image-upload"><input id="storeCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeCoverUrl" type="hidden"><div id="storeCoverPreview" class="image-previews"></div></div></div>
         <div class="field full"><label>ألوان هوية المتجر</label><div class="color-row"><div class="color-field"><label for="themePrimary">اللون الرئيسي</label><input id="themePrimary" type="color" value="#58317d"></div><div class="color-field"><label for="themeSecondary">لون الخلفية</label><input id="themeSecondary" type="color" value="#241437"></div><div class="color-field"><label for="themeAccent">لون التمييز</label><input id="themeAccent" type="color" value="#d7b36a"></div></div></div><button class="btn" type="submit">حفظ بيانات المشروع</button>
@@ -347,7 +349,7 @@ function renderOrders() {
       escapeHTML(o.customer_name) + ' · ' + escapeHTML(o.customer_phone) +
       '</p><p>المنتجات: ' + items + '</p><p>العنوان: ' +
       escapeHTML([o.commune,o.wilaya,o.delivery_address].filter(Boolean).join("، ")) +
-      '</p><p>المجموع: <b>' + money(o.total_amount) + '</b></p>' +
+      '</p><p>الاستلام: ' + (o.delivery_method === 'pickup' ? 'استلام من المتجر' : 'توصيل') + ' · رسوم التوصيل: ' + money(o.delivery_fee || 0) + '</p><p>المجموع: <b>' + money(o.total_amount) + '</b></p>' +
       (o.customer_notes ? '<p>ملاحظات: ' + escapeHTML(o.customer_notes) + '</p>' : '') +
       (options ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="status-' +
         o.id + '" style="max-width:220px"><option value="">تغيير حالة الطلب</option>' + options +
@@ -407,6 +409,9 @@ async function loadStore() {
   document.getElementById("themePrimary").value = store.theme_primary || "#58317d";
   document.getElementById("themeSecondary").value = store.theme_secondary || "#241437";
   document.getElementById("themeAccent").value = store.theme_accent || "#d7b36a";
+  document.getElementById("settingsDeliveryFee").value = store.delivery_fee ?? 0;
+  document.getElementById("settingsDeliveryEnabled").checked = store.delivery_enabled !== false;
+  document.getElementById("settingsPickupEnabled").checked = store.pickup_enabled !== false;
   renderStoreImagePreview("storeLogoPreview",store.logo_url);
   renderStoreImagePreview("storeCoverPreview",store.cover_url);
 }
@@ -491,7 +496,10 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
         cover_url:document.getElementById("storeCoverUrl").value,
         theme_primary:document.getElementById("themePrimary").value,
         theme_secondary:document.getElementById("themeSecondary").value,
-        theme_accent:document.getElementById("themeAccent").value
+        theme_accent:document.getElementById("themeAccent").value,
+        delivery_fee:Number(document.getElementById("settingsDeliveryFee").value),
+        delivery_enabled:document.getElementById("settingsDeliveryEnabled").checked,
+        pickup_enabled:document.getElementById("settingsPickupEnabled").checked
       })
     });
     store = data.store;
