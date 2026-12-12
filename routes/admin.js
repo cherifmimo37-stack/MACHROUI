@@ -62,6 +62,17 @@ router.post("/setup", async (req, res) => {
   } finally { if (client) client.release(); }
 });
 
+
+router.get("/setup-status", async (req,res) => {
+  try {
+    const r = await req.app.locals.pool.query("SELECT EXISTS(SELECT 1 FROM users WHERE role='admin') AS has_admin");
+    return res.json({success:true,setup_available:!r.rows[0].has_admin && Boolean(process.env.ADMIN_SETUP_KEY)});
+  } catch(e) {
+    console.error("Admin setup status error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر التحقق من إعداد الإدارة"});
+  }
+});
+
 router.use((req,res,next) => requireAuth(req.app.locals.pool)(req,res,next));
 router.use(requireRole("admin"));
 
