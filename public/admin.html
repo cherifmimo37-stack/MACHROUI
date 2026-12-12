@@ -64,16 +64,22 @@ async function api(url,options={}){
 function message(t){$("message").textContent=t;$("message").style.display="block";}
 async function init(){
  try{
-  const me=await api("/api/auth/me");
-  if(me.user?.role!=="admin"){location.href="login.html";return;}
-  $("adminPanel").classList.remove("hidden");
-  await loadAll();
- }catch(e){
+  // افحص إعداد المدير الأول قبل فحص الجلسة؛ فقد تكون هناك جلسة تاجر قديمة.
+  const status=await api("/api/admin/setup-status");
+  if(status.setup_available){
+   $("setupPanel").classList.remove("hidden");
+   return;
+  }
   try{
-   const status=await api("/api/admin/setup-status");
-   if(status.setup_available){$("setupPanel").classList.remove("hidden");}
-   else{location.href="login.html";}
-  }catch(err){message(err.message);}
+   const me=await api("/api/auth/me");
+   if(me.user?.role!=="admin"){location.href="login.html";return;}
+   $("adminPanel").classList.remove("hidden");
+   await loadAll();
+  }catch(e){
+   location.href="login.html";
+  }
+ }catch(e){
+  message(e.message);
  }
 }
 async function loadAll(){
