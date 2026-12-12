@@ -12,6 +12,7 @@ const catalogRoutes = require("./routes/catalog");
 const sellerRoutes = require("./routes/seller");
 const sellerExtraRoutes = require("./routes/seller-extra");
 const orderRoutes = require("./routes/orders");
+const adminRoutes = require("./routes/admin");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -89,6 +90,7 @@ app.use("/api/seller", sellerExtraRoutes);
 
 // ربط نظام الطلبات والتتبع وإدارة حالات الطلب
 app.use("/api/orders", orderRoutes);
+app.use("/api/admin", adminRoutes);
 
 // تهيئة التصنيفات الأساسية بشكل آمن دون حذف أو استبدال بيانات موجودة
 async function seedCategories() {
