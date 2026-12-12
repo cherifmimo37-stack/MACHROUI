@@ -55,8 +55,9 @@ router.post("/media/sign",(req,res)=>{
   if(!["product","logo","cover"].includes(purpose)) return res.status(400).json({success:false,message:"نوع الصورة غير صحيح"});
   const timestamp=Math.floor(Date.now()/1000);
   const folder="machroui/"+req.user.id+"/"+(purpose==="product"?"products":"store");
-  const signature=crypto.createHash("sha1").update("folder="+folder+"&timestamp="+timestamp+apiSecret).digest("hex");
-  return res.json({success:true,cloud_name:cloudName,api_key:apiKey,timestamp,folder,signature,max_file_bytes:5242880});
+  const allowedFormats="jpg,png,webp";
+  const signature=crypto.createHash("sha1").update("allowed_formats="+allowedFormats+"&folder="+folder+"&timestamp="+timestamp+apiSecret).digest("hex");
+  return res.json({success:true,cloud_name:cloudName,api_key:apiKey,timestamp,folder,signature,allowed_formats:allowedFormats,max_file_bytes:5242880});
 });
 router.get("/notifications", async (req, res) => {
   try {
