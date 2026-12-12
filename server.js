@@ -88,6 +88,9 @@ app.use("/api/catalog", catalogRoutes);
 app.use("/api/seller", sellerRoutes);
 app.use("/api/seller", sellerExtraRoutes);
 
+// حماية إضافية لإنشاء الطلبات وتتبعها من الإغراق
+app.use("/api/orders", rateLimit({ windowMs: 15 * 60 * 1000, limit: 40, standardHeaders: "draft-7", legacyHeaders: false }));
+
 // ربط نظام الطلبات والتتبع وإدارة حالات الطلب
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin/setup", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: "draft-7", legacyHeaders: false }));
