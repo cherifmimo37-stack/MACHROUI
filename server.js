@@ -111,6 +111,7 @@ async function seedCategories() {
     ["other", "أخرى"]
   ];
   try {
+    await pool.query("ALTER TABLE stores ADD COLUMN IF NOT EXISTS theme_primary VARCHAR(7) NOT NULL DEFAULT '#58317d', ADD COLUMN IF NOT EXISTS theme_secondary VARCHAR(7) NOT NULL DEFAULT '#241437', ADD COLUMN IF NOT EXISTS theme_accent VARCHAR(7) NOT NULL DEFAULT '#d7b36a'");
     for (const [slug, name] of categories) {
       await pool.query(
         "INSERT INTO categories (slug,name,is_active) VALUES ($1,$2,TRUE) ON CONFLICT (slug) DO NOTHING",
