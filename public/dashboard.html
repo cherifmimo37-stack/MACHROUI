@@ -513,9 +513,10 @@ async function uploadImageFile(file,purpose){
 }
 function renderProductImagePreviews(){
   const node=document.getElementById("productImagePreviews");if(!node)return;
-  node.innerHTML=productImageUrls.map((url,index)=>'<div class="image-preview"><img src="'+escapeHTML(url)+'" alt="صورة المنتج"><button type="button" aria-label="حذف الصورة" onclick="removeProductImage('+index+')">×</button></div>').join("");
+  node.innerHTML=productImageUrls.map((url,index)=>'<div class="image-preview"><img src="'+escapeHTML(url)+'" alt="صورة المنتج">'+(index===0?'<span class="badge" style="position:absolute;bottom:3px;right:3px">رئيسية</span>':'')+'<button type="button" aria-label="حذف الصورة" onclick="removeProductImage('+index+')">×</button><div style="position:absolute;bottom:3px;left:3px;display:flex;gap:2px"><button type="button" aria-label="تقديم الصورة" onclick="moveProductImage('+index+',-1)" '+(index===0?'disabled':'')+'>‹</button><button type="button" aria-label="تأخير الصورة" onclick="moveProductImage('+index+',1)" '+(index===productImageUrls.length-1?'disabled':'')+'>›</button></div></div>').join("");
 }
 function removeProductImage(index){productImageUrls.splice(index,1);renderProductImagePreviews();}
+function moveProductImage(index,direction){const target=index+direction;if(target<0||target>=productImageUrls.length)return;[productImageUrls[index],productImageUrls[target]]=[productImageUrls[target],productImageUrls[index]];renderProductImagePreviews();}
 function renderStoreImagePreview(id,url){
   const node=document.getElementById(id);if(!node)return;
   node.innerHTML=url?'<div class="image-preview"><img src="'+escapeHTML(url)+'" alt="معاينة"></div>':"";
