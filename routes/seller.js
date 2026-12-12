@@ -128,4 +128,25 @@ router.delete("/products/:id", async (req, res) => {
   }
 });
 
+
+router.patch("/products/:id/status", async (req, res) => {
+  const status = req.body?.status;
+  if (!uuid(req.params.id) || !["active","inactive"].includes(status)) {
+    return res.status(400).json({ success:false, message:"بيانات حالة المنتج غير صحيحة" });
+  }
+  try {
+    const store = await sellerStore(req.app.locals.pool, req.user.id);
+    if (!store) return res.status(404).json({ success:false, message:"لم يتم العثور على متجرك" });
+    const result = await req.app.locals.pool.query(
+      "UPDATE products SET product_status=$1,updated_at=NOW() WHERE id=$2 AND store_id=$3 RETURNING id,product_status",
+      [status,req.params.id,store.id]
+    );
+    if (!result.rows.length) return res.status(404).json({ success:false, message:"المنتج غير موجود في متجرك" });
+    return res.json({ success:true, message:status === "active" ? "تم نشر المنتج" : "تم إخفاء المنتج", product:result.rows[0] });
+  } catch (error) {
+    console.error("Product status update error:",error.message);
+    return res.status(500).json({ success:false, message:"تعذر تحديث حالة المنتج" });
+  }
+});
+
 module.exports = router;
