@@ -107,7 +107,12 @@ router.get("/stores/:slug", async (req, res) => {
          s.cover_url,
          s.theme_primary,
          s.theme_secondary,
-         s.theme_accent
+         s.theme_accent,
+         s.delivery_fee,
+         s.delivery_enabled,
+         s.pickup_enabled,
+         COALESCE((SELECT ROUND(AVG(rv.rating)::numeric,1) FROM reviews rv WHERE rv.store_id=s.id),0) AS average_rating,
+         (SELECT COUNT(*)::int FROM reviews rv WHERE rv.store_id=s.id) AS review_count
        FROM stores s
        LEFT JOIN categories c
          ON c.id = s.category_id
