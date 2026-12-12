@@ -214,4 +214,54 @@ router.get("/stores/:slug/products", async (req, res) => {
   }
 });
 
+
+// التصنيفات النشطة لاستخدامها في البحث والتسجيل
+router.get("/categories", async (req, res) => {
+  const pool = req.app.locals.pool;
+  if (!pool) return res.status(503).json({ success: false, message: "الخدمة غير متاحة حالياً" });
+  try {
+    const result = await pool.query(
+      "SELECT id,name,slug FROM categories WHERE is_active=TRUE ORDER BY name ASC"
+    );
+    return res.json({ success: true, categories: result.rows });
+  } catch (error) {
+    console.error("Categories listing error:", error.message);
+    return res.status(500).json({ success: false, message: "تعذر تحميل التصنيفات" });
+  }
+});
+
+// المنتجات المنشورة عبر جميع المتاجر
+router.get("/products", async (req, res) => {
+  const pool = req.app.locals.pool;
+  if (!pool) return res.status(503).json({ success: false, message: "الخدمة غير متاحة حالياً" });
+  try {
+    const search = String(req.query.search || "").trim().slice(0, 100);
+    const category = String(req.query.category || "").trim().slice(0, 60);
+    const wilaya = String(req.query.wilaya || "").trim().slice(0, 50);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 30);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    const result = await pool.query(
+      `SELECT p.id,p.name,p.description,p.price,p.stock_quantity,
+              s.name AS store_name,s.slug AS store_slug,s.wilaya,
+              c.name AS category,
+              (SELECT pi.image_url FROM product_images pi
+                WHERE pi.product_id=p.id ORDER BY pi.display_order ASC LIMIT 1) AS image_url
+         FROM products p
+         JOIN stores s ON s.id=p.store_id
+         LEFT JOIN categories c ON c.id=p.category_id
+        WHERE p.product_status='active' AND s.store_status='active'
+          AND ($1='' OR p.name ILIKE '%' || $1 || '%' OR s.name ILIKE '%' || $1 || '%')
+          AND ($2='' OR c.slug=$2 OR c.name=$2)
+          AND ($3='' OR s.wilaya=$3)
+        ORDER BY p.created_at DESC
+        LIMIT $4 OFFSET $5`,
+      [search, category, wilaya, limit, offset]
+    );
+    return res.json({ success: true, products: result.rows, pagination: { limit, offset, returned: result.rows.length } });
+  } catch (error) {
+    console.error("Catalog products error:", error.message);
+    return res.status(500).json({ success: false, message: "تعذر تحميل المنتجات حالياً" });
+  }
+});
+
 module.exports = router;
