@@ -445,6 +445,11 @@ textarea {resize:vertical;min-height:90px}
           </div>
 
           <div class="field">
+            <label for="productStock">الكمية المتوفرة (اختياري)</label>
+            <input id="productStock" type="number" min="0" step="1" placeholder="اتركه فارغاً إذا لم يكن المخزون محدداً">
+          </div>
+
+          <div class="field">
             <label for="productCategory">التصنيف *</label>
             <select id="productCategory" required>
               <option value="">اختر التصنيف</option>
@@ -683,6 +688,7 @@ async function editProduct(id) {
   document.getElementById("productName").value = p.name || "";
   document.getElementById("productPrice").value = p.price || "";
   document.getElementById("productCategory").value = p.category || "";
+  document.getElementById("productStock").value = p.stock_quantity ?? "";
   document.getElementById("productDescription").value = p.description || "";
   document.getElementById("productImage").value = p.image_url || "";
   document.getElementById("formTitle").textContent = "تعديل المنتج";
@@ -710,7 +716,7 @@ document.getElementById("productForm").addEventListener("submit", async event =>
     category:document.getElementById("productCategory").value,
     description:document.getElementById("productDescription").value.trim(),
     image_url:document.getElementById("productImage").value.trim(),
-    stock_quantity:null
+    stock_quantity:document.getElementById("productStock").value === "" ? null : Number(document.getElementById("productStock").value)
   };
   const button = event.submitter;
   if (button) { button.disabled = true; button.textContent = "جارٍ الحفظ..."; }
