@@ -110,7 +110,7 @@
 
       <div class="total-line">
         <span>التوصيل</span>
-        <strong>يُتفق عليه مباشرة</strong>
+        <strong id="deliveryFee">0 دج</strong>
       </div>
 
       <div class="total-line grand-total">
@@ -138,6 +138,7 @@ const product = {
   price: Math.max(0, Number(params.get("price")) || 0),
   image: params.get("image") || ""
 };
+let storeDelivery={delivery_fee:0,delivery_enabled:true,pickup_enabled:true};
 const wilayas = ["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة","سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال","بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة"];
 const wilayaSelect = document.getElementById("wilaya");
 wilayas.forEach(name => {
@@ -177,6 +178,12 @@ async function loadProduct() {
     product.name = data.product.name;
     product.store = data.product.store_name;
     product.price = Number(data.product.price);
+    storeDelivery={delivery_fee:Number(data.product.delivery_fee||0),delivery_enabled:data.product.delivery_enabled!==false,pickup_enabled:data.product.pickup_enabled!==false};
+    const deliverySelect=document.getElementById("deliveryMethod");deliverySelect.innerHTML="";
+    if(storeDelivery.delivery_enabled){const option=document.createElement("option");option.value="direct";option.textContent="التوصيل إلى العنوان · "+Number(storeDelivery.delivery_fee).toLocaleString("fr-DZ")+" دج";deliverySelect.appendChild(option);}
+    if(storeDelivery.pickup_enabled){const option=document.createElement("option");option.value="pickup";option.textContent="الاستلام من المتجر مجاناً";deliverySelect.appendChild(option);}
+    if(!deliverySelect.options.length){submit.disabled=true;submit.textContent="لا توجد طريقة استلام متاحة";return;}
+    deliverySelect.addEventListener("change",updateTotal);
     document.getElementById("productName").textContent = product.name;
     document.getElementById("storeName").textContent = product.store;
     document.getElementById("productIcon").textContent = "🛍️";
@@ -209,7 +216,8 @@ form.addEventListener("submit", async event => {
     wilaya: document.getElementById("wilaya").value,
     commune: document.getElementById("commune").value.trim(),
     delivery_address: document.getElementById("address").value.trim(),
-    customer_notes: document.getElementById("notes").value.trim()
+    customer_notes: document.getElementById("notes").value.trim(),
+    delivery_method: document.getElementById("deliveryMethod").value
   };
   submit.disabled = true;
   submit.textContent = "جارٍ إرسال الطلب...";
