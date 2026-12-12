@@ -38,84 +38,97 @@ function orderNumber() {
 // إنشاء طلب حقيقي: السعر والمخزون يؤخذان حصراً من قاعدة البيانات
 router.post("/", async (req, res) => {
   const pool = req.app.locals.pool;
-  if (!pool) return res.status(503).json({ success: false, message: "الخدمة غير متاحة حالياً" });
+  if (!pool) return res.status(503).json({success:false,message:"الخدمة غير متاحة حالياً"});
 
-  const name = cleanText(req.body?.customer_name, 80);
-  const phone = normalizePhone(req.body?.customer_phone);
-  const wilaya = cleanText(req.body?.wilaya, 50);
-  const commune = cleanText(req.body?.commune, 70);
-  const address = cleanText(req.body?.delivery_address, 180);
-  const notes = cleanText(req.body?.customer_notes, 500);
-  const productId = req.body?.product_id;
-  const quantity = Number(req.body?.quantity);
+  const name=cleanText(req.body?.customer_name,80);
+  const phone=normalizePhone(req.body?.customer_phone);
+  const wilaya=cleanText(req.body?.wilaya,50);
+  const commune=cleanText(req.body?.commune,70);
+  const address=cleanText(req.body?.delivery_address,180);
+  const notes=cleanText(req.body?.customer_notes,500);
+  const rawItems=Array.isArray(req.body?.items)?req.body.items:[{product_id:req.body?.product_id,quantity:req.body?.quantity}];
 
-  if (name.length < 3 || !phone || !wilaya || commune.length < 2 ||
-      address.length < 5 || !validUuid(productId) ||
-      !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
-    return res.status(400).json({ success: false, message: "يرجى التحقق من الاسم والهاتف والعنوان والمنتج والكمية" });
+  if(name.length<3||!phone||!wilaya||commune.length<2||address.length<5||rawItems.length<1||rawItems.length>30){
+    return res.status(400).json({success:false,message:"تحقق من بيانات الزبون والعنوان وأضف منتجات صالحة للسلة"});
+  }
+
+  const combined=new Map();
+  for(const item of rawItems){
+    const id=item?.product_id;
+    const quantity=Number(item?.quantity);
+    if(!validUuid(id)||!Number.isInteger(quantity)||quantity<1||quantity>99){
+      return res.status(400).json({success:false,message:"توجد بيانات منتج أو كمية غير صحيحة"});
+    }
+    const total=(combined.get(id)||0)+quantity;
+    if(total>99)return res.status(400).json({success:false,message:"الحد الأقصى لكل منتج هو 99 قطعة"});
+    combined.set(id,total);
   }
 
   let client;
-  try {
-    const customer = await optionalCustomer(pool, req);
-    client = await pool.connect();
+  try{
+    const customer=await optionalCustomer(pool,req);
+    client=await pool.connect();
     await client.query("BEGIN");
-
-    const pr = await client.query(
-      "SELECT p.id,p.name,p.price,p.stock_quantity,s.id AS store_id,s.name AS store_name,s.owner_user_id FROM products p JOIN stores s ON s.id=p.store_id WHERE p.id=$1 AND p.product_status='active' AND s.store_status='active' FOR SHARE OF p,s",
-      [productId]
+    const ids=Array.from(combined.keys());
+    const result=await client.query(
+      "SELECT p.id,p.name,p.price,p.stock_quantity,s.id AS store_id,s.name AS store_name,s.owner_user_id,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id WHERE p.id=ANY($1::uuid[]) AND p.product_status='active' AND s.store_status='active' FOR UPDATE OF p,s",
+      [ids]
     );
-    if (!pr.rows.length) {
+    if(result.rows.length!==ids.length){
       await client.query("ROLLBACK");
-      return res.status(404).json({ success: false, message: "المنتج غير متوفر حالياً" });
+      return res.status(409).json({success:false,message:"أحد المنتجات في السلة لم يعد متاحاً. حدّث السلة وحاول مجدداً"});
     }
-    const p = pr.rows[0];
-    if (p.stock_quantity !== null && p.stock_quantity < quantity) {
+    const storeIds=new Set(result.rows.map(p=>p.store_id));
+    if(storeIds.size!==1){
       await client.query("ROLLBACK");
-      return res.status(409).json({ success: false, message: "الكمية المطلوبة غير متوفرة في المخزون" });
+      return res.status(400).json({success:false,message:"السلة يجب أن تحتوي منتجات متجر واحد فقط. أتمم طلب كل متجر على حدة"});
     }
-
-    const subtotal = Math.round(Number(p.price) * quantity * 100) / 100;
-    const number = orderNumber();
-    const tracking = crypto.randomBytes(24).toString("hex");
-    const inserted = await client.query(
-      "INSERT INTO orders (order_number,tracking_code,store_id,customer_user_id,customer_name,customer_phone,wilaya,commune,delivery_address,customer_notes,status,subtotal,delivery_fee,total_amount,delivery_method) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'new',$11,NULL,$11,'direct') RETURNING id,order_number,status,subtotal,total_amount,created_at",
-      [number, tracking, p.store_id, customer?.id || null, name, phone, wilaya, commune, address, notes, subtotal]
+    const items=[];
+    let subtotal=0;
+    for(const p of result.rows){
+      const quantity=combined.get(p.id);
+      if(p.stock_quantity!==null&&Number(p.stock_quantity)<quantity){
+        await client.query("ROLLBACK");
+        return res.status(409).json({success:false,message:"الكمية غير كافية للمنتج: "+p.name});
+      }
+      const unitPrice=Number(p.price);
+      const lineTotal=Math.round(unitPrice*quantity*100)/100;
+      subtotal+=lineTotal;
+      items.push({product_id:p.id,product_name:p.name,product_image_url:p.image_url,unit_price:unitPrice,quantity,line_total:lineTotal});
+    }
+    subtotal=Math.round(subtotal*100)/100;
+    const number=orderNumber();
+    const tracking=crypto.randomBytes(24).toString("hex");
+    const store=result.rows[0];
+    const inserted=await client.query(
+      "INSERT INTO orders(order_number,tracking_code,store_id,customer_user_id,customer_name,customer_phone,wilaya,commune,delivery_address,customer_notes,status,subtotal,delivery_fee,total_amount,delivery_method) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'new',$11,NULL,$11,'direct') RETURNING id,order_number,status,subtotal,total_amount,created_at",
+      [number,tracking,store.store_id,customer?.id||null,name,phone,wilaya,commune,address,notes,subtotal]
     );
-    const order = inserted.rows[0];
-
+    const order=inserted.rows[0];
+    for(const item of items){
+      await client.query(
+        "INSERT INTO order_items(order_id,product_id,product_name,product_image_url,unit_price,quantity,line_total) VALUES($1,$2,$3,$4,$5,$6,$7)",
+        [order.id,item.product_id,item.product_name,item.product_image_url,item.unit_price,item.quantity,item.line_total]
+      );
+    }
     await client.query(
-      "INSERT INTO order_items (order_id,product_id,product_name,unit_price,quantity,line_total) VALUES ($1,$2,$3,$4,$5,$6)",
-      [order.id, p.id, p.name, Number(p.price), quantity, subtotal]
+      "INSERT INTO order_status_history(order_id,old_status,new_status,changed_by,note) VALUES($1,NULL,'new',$2,'تم إنشاء الطلب')",
+      [order.id,customer?.id||null]
     );
     await client.query(
-      "INSERT INTO order_status_history (order_id,old_status,new_status,changed_by,note) VALUES ($1,NULL,'new',$2,'تم إنشاء الطلب')",
-      [order.id, customer?.id || null]
-    );
-    await client.query(
-      "INSERT INTO notifications (user_id,title,message,notification_type,related_order_id) VALUES ($1,'طلب جديد',$2,'new_order',$3)",
-      [p.owner_user_id, "استقبل متجرك طلباً جديداً رقم " + number, order.id]
+      "INSERT INTO notifications(user_id,title,message,notification_type,related_order_id) VALUES($1,'طلب جديد',$2,'new_order',$3)",
+      [store.owner_user_id,"استقبل متجرك طلباً جديداً رقم "+number+" يتضمن "+items.length+" منتجاً",order.id]
     );
     await client.query("COMMIT");
-
-    return res.status(201).json({
-      success: true,
-      message: "تم إرسال طلبك إلى صاحب المشروع بنجاح",
-      order: {
-        id: order.id, order_number: order.order_number, tracking_code: tracking,
-        status: order.status, status_label: labels[order.status],
-        subtotal: order.subtotal, total_amount: order.total_amount,
-        product_name: p.name, store_name: p.store_name, quantity,
-        created_at: order.created_at
-      }
-    });
-  } catch (error) {
-    if (client) { try { await client.query("ROLLBACK"); } catch {} }
-    console.error("Create order error:", error.message);
-    return res.status(500).json({ success: false, message: "تعذر إرسال الطلب حالياً، يرجى المحاولة لاحقاً" });
-  } finally {
-    if (client) client.release();
-  }
+    return res.status(201).json({success:true,message:"تم إرسال طلبك إلى صاحب المشروع بنجاح",order:{
+      id:order.id,order_number:order.order_number,tracking_code:tracking,status:order.status,status_label:labels[order.status],
+      subtotal:order.subtotal,total_amount:order.total_amount,store_name:store.store_name,items,created_at:order.created_at
+    }});
+  }catch(error){
+    if(client){try{await client.query("ROLLBACK");}catch{}}
+    console.error("Create order error:",error.message);
+    return res.status(500).json({success:false,message:"تعذر إرسال الطلب حالياً، يرجى المحاولة لاحقاً"});
+  }finally{if(client)client.release();}
 });
 
 // التتبع يتطلب رقم الطلب ورقم الهاتف المسجل به
