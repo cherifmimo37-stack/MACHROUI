@@ -264,4 +264,24 @@ router.get("/products", async (req, res) => {
   }
 });
 
+
+router.get("/products/:id", async (req, res) => {
+  const pool = req.app.locals.pool;
+  if (!pool) return res.status(503).json({ success:false, message:"الخدمة غير متاحة حالياً" });
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.params.id)) {
+    return res.status(400).json({ success:false, message:"معرّف المنتج غير صحيح" });
+  }
+  try {
+    const result = await pool.query(
+      "SELECT p.id,p.name,p.description,p.price,p.stock_quantity,s.name AS store_name,s.slug AS store_slug,s.wilaya,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id WHERE p.id=$1 AND p.product_status='active' AND s.store_status='active' LIMIT 1",
+      [req.params.id]
+    );
+    if (!result.rows.length) return res.status(404).json({ success:false, message:"المنتج غير متوفر حالياً" });
+    return res.json({ success:true, product:result.rows[0] });
+  } catch (error) {
+    console.error("Product details error:",error.message);
+    return res.status(500).json({ success:false, message:"تعذر تحميل بيانات المنتج" });
+  }
+});
+
 module.exports = router;
