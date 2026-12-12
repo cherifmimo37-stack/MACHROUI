@@ -169,7 +169,7 @@ router.use(requireRole("seller"));
 router.get("/seller/list", async (req, res) => {
   try {
     const r = await req.app.locals.pool.query(
-      "SELECT o.id,o.order_number,o.customer_name,o.customer_phone,o.wilaya,o.commune,o.delivery_address,o.customer_notes,o.status,o.subtotal,o.total_amount,o.created_at,COALESCE(json_agg(json_build_object('product_id',oi.product_id,'product_name',oi.product_name,'quantity',oi.quantity,'unit_price',oi.unit_price,'line_total',oi.line_total)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items FROM orders o JOIN stores s ON s.id=o.store_id LEFT JOIN order_items oi ON oi.order_id=o.id WHERE s.owner_user_id=$1 GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100",
+      "SELECT o.id,o.order_number,o.customer_name,o.customer_phone,o.wilaya,o.commune,o.delivery_address,o.customer_notes,o.status,o.subtotal,o.delivery_fee,o.delivery_method,o.total_amount,o.created_at,COALESCE(json_agg(json_build_object('product_id',oi.product_id,'product_name',oi.product_name,'quantity',oi.quantity,'unit_price',oi.unit_price,'line_total',oi.line_total)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items FROM orders o JOIN stores s ON s.id=o.store_id LEFT JOIN order_items oi ON oi.order_id=o.id WHERE s.owner_user_id=$1 GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100",
       [req.user.id]
     );
     return res.json({ success: true, orders: r.rows });
