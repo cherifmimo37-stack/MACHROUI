@@ -348,6 +348,10 @@ textarea {resize:vertical;min-height:90px}
       <div class="avatar">🏪</div>
       <strong id="projectName">مشروعي</strong>
     </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      <a id="storePublicLink" class="btn btn-light" href="stores.html" target="_blank" rel="noopener">زيارة متجري</a>
+      <button id="copyStoreLink" class="btn btn-gold" type="button">نسخ رابط المتجر</button>
+    </div>
   </div>
 
   <!-- الرئيسية -->
@@ -677,6 +681,7 @@ async function loadStore() {
   const data = await api("/api/seller/store");
   store = data.store;
   document.getElementById("projectName").textContent = store.name;
+  document.getElementById("storePublicLink").href = "store.html?slug=" + encodeURIComponent(store.slug);
   document.getElementById("settingsProjectName").value = store.name || "";
   document.getElementById("settingsDescription").value = store.description || "";
 }
@@ -762,6 +767,16 @@ async function changeOrderStatus(id) {
     alert("تم تحديث حالة الطلب وإرسال إشعار للزبون إذا كان لديه حساب.");
   } catch (e) { alert(e.message); }
 }
+document.getElementById("copyStoreLink").addEventListener("click", async () => {
+  if (!store?.slug) { alert("تعذر تحديد رابط متجرك."); return; }
+  const link = location.origin + "/store.html?slug=" + encodeURIComponent(store.slug);
+  try {
+    await navigator.clipboard.writeText(link);
+    alert("تم نسخ رابط متجرك. يمكنك مشاركته مع زبائنك.");
+  } catch {
+    window.prompt("انسخ رابط متجرك:", link);
+  }
+});
 async function logout() {
   if (!confirm("هل تريد تسجيل الخروج من حسابك؟")) return;
   try { await api("/api/auth/logout", {method:"POST"}); } catch {}
