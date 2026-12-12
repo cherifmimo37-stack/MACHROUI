@@ -11,7 +11,8 @@ const {
 
 const {
   validateRegistration,
-  normalizePhone
+  normalizePhone,
+  cleanText
 } = require("../utils/validation");
 
 const { requireAuth } = require("../middleware/auth");
