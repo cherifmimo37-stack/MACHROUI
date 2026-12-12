@@ -41,6 +41,7 @@
     <div>🏪 <strong>اسم المشروع:</strong> <span id="storeInfoName">—</span></div>
     <div>📍 <strong>الموقع:</strong> <span id="storeInfoLocation">—</span></div>
     <div>📦 <strong>المنتجات:</strong> <span id="productCount">0</span></div>
+    <div>⭐ <strong>تقييم الزبائن:</strong> <span id="storeRating">—</span> (<span id="reviewCount">0</span>)</div>
   </section>
 
   <section>
@@ -52,6 +53,8 @@
     <div class="grid" id="products"></div>
     <div class="empty" id="empty">لم نجد منتجات مطابقة لبحثك.</div>
   </section>
+
+  <section style="margin-top:24px"><div class="products-head"><h2>آراء الزبائن</h2><span id="reviewSummary" class="tag">لا توجد تقييمات بعد</span></div><div id="storeReviews"></div></section>
 
   <div class="notice" id="storeNotice">يتم عرض المنتجات المتاحة من قاعدة بيانات مشروعي. يتم تأكيد الطلب مباشرة مع صاحب المشروع.</div>
 
@@ -140,6 +143,16 @@ function renderProducts() {
     });
   });
 }
+async function loadStoreReviews(){
+ const node=document.getElementById("storeReviews");if(!node)return;
+ try{
+  const response=await fetch("/api/catalog/stores/"+encodeURIComponent(slug)+"/reviews");
+  const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||"تعذر تحميل التقييمات");
+  document.getElementById("reviewSummary").textContent=Number(data.summary.average_rating||0).toFixed(1)+" / 5 · "+data.summary.review_count+" تقييم";
+  if(!data.reviews.length){node.innerHTML='<div class="empty" style="display:block">لم يترك الزبائن تقييمات لهذا المتجر بعد.</div>';return;}
+  node.innerHTML=data.reviews.map(r=>'<article class="info" style="display:block;margin:0 0 9px"><strong>'+escapeHTML(r.customer_name)+'</strong><div style="color:#b58a3d;font-size:14px">'+("★".repeat(Number(r.rating)))+("☆".repeat(5-Number(r.rating)))+'</div>'+(r.comment?'<p style="font-size:12px;color:var(--muted);margin:4px 0">'+escapeHTML(r.comment)+'</p>':'')+'<small style="color:var(--muted)">'+new Date(r.created_at).toLocaleDateString("ar-DZ")+'</small></article>').join("");
+ }catch(error){node.innerHTML='<div class="empty" style="display:block">'+escapeHTML(error.message)+'</div>';}
+}
 async function loadStore() {
   if (!slug) {
     document.getElementById("storeTitle").textContent = "رابط المتجر غير صحيح";
@@ -157,6 +170,8 @@ async function loadStore() {
     if (!storeResponse.ok || !storeData.success) throw new Error(storeData.message || "المتجر غير موجود");
     if (!productsResponse.ok || !productsData.success) throw new Error(productsData.message || "تعذر تحميل المنتجات");
     const store = storeData.store;
+    document.getElementById("storeRating").textContent=Number(store.average_rating||0).toFixed(1)+" / 5";
+    document.getElementById("reviewCount").textContent=store.review_count||0;
     document.documentElement.style.setProperty("--store-primary",store.theme_primary||"#58317d");
     document.documentElement.style.setProperty("--store-secondary",store.theme_secondary||"#241437");
     document.documentElement.style.setProperty("--store-accent",store.theme_accent||"#d7b36a");
