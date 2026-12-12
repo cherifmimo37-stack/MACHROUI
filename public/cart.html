@@ -28,10 +28,11 @@ main{max-width:1050px;margin:26px auto;padding:0 15px 40px}.heading{text-align:c
 <form id="checkout">
 <div class="field"><label for="customerName">الاسم الكامل *</label><input id="customerName" minlength="3" maxlength="80" required></div>
 <div class="field"><label for="phone">رقم الهاتف *</label><input id="phone" type="tel" maxlength="10" pattern="0[567][0-9]{8}" inputmode="numeric" required placeholder="05 أو 06 أو 07"></div>
+<div class="field"><label for="deliveryMethod">طريقة الاستلام *</label><select id="deliveryMethod" required><option value="direct">التوصيل إلى العنوان</option><option value="pickup">الاستلام من المتجر</option></select></div>
 <div class="row"><div class="field"><label for="wilaya">الولاية *</label><select id="wilaya" required><option value="">اختر الولاية</option></select></div><div class="field"><label for="commune">البلدية *</label><input id="commune" required minlength="2" maxlength="70"></div></div>
 <div class="field"><label for="address">العنوان بالتفصيل *</label><textarea id="address" required minlength="5" maxlength="180"></textarea></div>
 <div class="field"><label for="notes">ملاحظات إضافية</label><textarea id="notes" maxlength="500"></textarea></div>
-<div class="total"><span>عدد القطع</span><strong id="count">0</strong></div><div class="total grand"><span>المجموع</span><strong id="total">0 دج</strong></div>
+<div class="total"><span>عدد القطع</span><strong id="count">0</strong></div><div class="total"><span>قيمة المنتجات</span><strong id="subtotal">0 دج</strong></div><div class="total"><span>رسوم التوصيل</span><strong id="deliveryFee">0 دج</strong></div><div class="total grand"><span>الإجمالي النهائي</span><strong id="total">0 دج</strong></div>
 <div class="notice">الدفع والتوصيل يتم الاتفاق عليهما مباشرة مع صاحب المتجر. لا يتم تحصيل مبلغ إلكترونياً في هذه المرحلة.</div>
 <button id="submit" class="submit" type="submit">تأكيد الطلب</button><div id="message" class="message"></div>
 </form></aside></div>
@@ -40,7 +41,7 @@ main{max-width:1050px;margin:26px auto;padding:0 15px 40px}.heading{text-align:c
 const KEY="machroui_cart_v1";
 const wilayas=["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة","سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال","بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة"];
 const wilayaNode=document.getElementById("wilaya");wilayas.forEach(w=>{const o=document.createElement("option");o.value=w;o.textContent=w;wilayaNode.appendChild(o);});
-let cart=[];let storeSlug="";
+let cart=[];let storeSlug="";let storeOptions={delivery_fee:0,delivery_enabled:true,pickup_enabled:true};
 function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}}
 function save(){localStorage.setItem(KEY,JSON.stringify(cart));}
 function esc(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
@@ -68,24 +69,31 @@ async function refreshCart(){
    if(!r.ok||!d.success)continue;
    if(d.product.store_slug!==storeSlug)continue;
    fresh.push({...item,name:d.product.name,price:Number(d.product.price),image_url:d.product.image_url||item.image_url,store_name:d.product.store_name});
+   storeOptions={delivery_fee:Number(d.product.delivery_fee||0),delivery_enabled:d.product.delivery_enabled!==false,pickup_enabled:d.product.pickup_enabled!==false};
   }catch{}
  }
- cart=fresh;save();render();
+ cart=fresh;save();
+ const select=document.getElementById("deliveryMethod");select.innerHTML="";
+ if(storeOptions.delivery_enabled){const option=document.createElement("option");option.value="direct";option.textContent="التوصيل إلى العنوان · "+money(storeOptions.delivery_fee);select.appendChild(option);}
+ if(storeOptions.pickup_enabled){const option=document.createElement("option");option.value="pickup";option.textContent="الاستلام من المتجر مجاناً";select.appendChild(option);}
+ if(!select.options.length){alert("هذا المتجر لم يحدد خيارات الاستلام بعد.");}
+ select.addEventListener("change",render);render();
 }
 document.getElementById("checkout").addEventListener("submit",async event=>{
  event.preventDefault();if(!cart.length)return;
  const button=document.getElementById("submit"),message=document.getElementById("message");
  button.disabled=true;button.textContent="جارٍ إرسال الطلب...";
  try{
-  const payload={items:cart.map(x=>({product_id:x.product_id,quantity:x.quantity})),customer_name:document.getElementById("customerName").value.trim(),customer_phone:document.getElementById("phone").value.trim(),wilaya:wilayaNode.value,commune:document.getElementById("commune").value.trim(),delivery_address:document.getElementById("address").value.trim(),customer_notes:document.getElementById("notes").value.trim()};
+  const payload={items:cart.map(x=>({product_id:x.product_id,quantity:x.quantity})),customer_name:document.getElementById("customerName").value.trim(),customer_phone:document.getElementById("phone").value.trim(),wilaya:wilayaNode.value,commune:document.getElementById("commune").value.trim(),delivery_address:document.getElementById("address").value.trim(),customer_notes:document.getElementById("notes").value.trim(),delivery_method:document.getElementById("deliveryMethod").value};
   const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)});
   const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw new Error(d.message||"تعذر إرسال الطلب");
   localStorage.removeItem(KEY);cart=[];
-  message.style.display="block";message.innerHTML="تم استلام طلبك بنجاح!<br>رقم الطلب: <strong>"+esc(d.order.order_number)+"</strong><br>المجموع النهائي: <strong>"+money(d.order.total_amount)+"</strong><br><a href=\"track-order.html?order="+encodeURIComponent(d.order.order_number)+"&phone="+encodeURIComponent(payload.customer_phone)+"\">متابعة الطلب</a>";
+  message.style.display="block";message.innerHTML="تم استلام طلبك بنجاح!<br>رقم الطلب: <strong>"+esc(d.order.order_number)+"</strong><br>رسوم التوصيل: <strong>"+money(d.order.delivery_fee)+"</strong><br>المجموع النهائي: <strong>"+money(d.order.total_amount)+"</strong><br><a href=\"track-order.html?order="+encodeURIComponent(d.order.order_number)+"&phone="+encodeURIComponent(payload.customer_phone)+"\">متابعة الطلب</a>";
   render();
  }catch(error){alert(error.message);}
  finally{button.disabled=false;button.textContent="تأكيد الطلب";}
 });
 async function prefill(){try{const r=await fetch("/api/auth/me",{credentials:"same-origin"});const d=await r.json();if(r.ok&&d.user?.role==="customer"){document.getElementById("customerName").value=d.user.fullName||"";document.getElementById("phone").value=d.user.phone||"";}}catch{}}
+document.getElementById("deliveryMethod").addEventListener("change",render);
 refreshCart();prefill();
 </script></body></html>
