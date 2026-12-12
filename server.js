@@ -126,9 +126,9 @@ app.get("/api/health", async (req, res) => {
 
   if (pool) {
     try {
-      const check = await pool.query("SELECT to_regclass($public.users$) AS users, to_regclass($public.stores$) AS stores, to_regclass($public.products$) AS products, to_regclass($public.orders$) AS orders");
+      const check = await pool.query("SELECT to_regclass('public.users') AS users, to_regclass('public.user_sessions') AS user_sessions, to_regclass('public.categories') AS categories, to_regclass('public.stores') AS stores, to_regclass('public.products') AS products, to_regclass('public.product_images') AS product_images, to_regclass('public.orders') AS orders, to_regclass('public.order_items') AS order_items, to_regclass('public.order_status_history') AS order_status_history, to_regclass('public.notifications') AS notifications");
       const schema = check.rows[0];
-      database = schema.users && schema.stores && schema.products && schema.orders ? "connected" : "schema_missing";
+      database = Object.values(schema).every(Boolean) ? "connected" : "schema_missing";
     } catch (error) {
       console.error("Database health check failed:", error.message);
       database = "disconnected";
