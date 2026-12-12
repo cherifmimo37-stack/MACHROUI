@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#241437"><title>سلة التسوق | مشروعي</title>
+<style>
+:root{--dark:#241437;--purple:#58317d;--gold:#d7b36a;--bg:#f7f5f9;--line:#ebe5f0;--muted:#81788a}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:var(--bg);color:#2d2435;line-height:1.7}
+header{background:linear-gradient(110deg,#241437,#52306f);color:#fff;padding:14px clamp(15px,4vw,50px);display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-size:20px;font-weight:900}.brand span{color:var(--gold)}header a{color:#fff;text-decoration:none;border:1px solid #ffffff50;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:800}
+main{max-width:1050px;margin:26px auto;padding:0 15px 40px}.heading{text-align:center;margin-bottom:20px}.heading h1{color:var(--dark);font-size:25px;margin:0 0 5px}.heading p{color:var(--muted);font-size:12px;margin:0}
+.layout{display:grid;grid-template-columns:1.4fr .8fr;gap:16px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #24143706}.panel h2{font-size:16px;color:var(--dark);margin:0 0 14px}
+.cart-item{display:grid;grid-template-columns:82px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:10px}.cart-item img{width:82px;height:82px;object-fit:cover;border-radius:9px;background:#f1eaf7}.cart-item h3{font-size:13px;color:var(--dark);margin:0}.cart-item p{font-size:11px;color:var(--muted);margin:3px 0}.quantity{display:flex;align-items:center;gap:6px;margin-top:7px}.quantity button{border:1px solid var(--line);background:#f8f5fa;border-radius:7px;width:28px;height:28px;cursor:pointer;color:var(--purple);font-weight:900}.quantity span{min-width:20px;text-align:center;font-size:12px;font-weight:800}.remove{border:0;background:#faeeee;color:#a64b51;padding:7px 9px;border-radius:8px;font-size:10px;cursor:pointer}
+.field{margin-bottom:12px}.field label{display:block;font-size:12px;font-weight:800;color:var(--dark);margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #e4dce9;border-radius:9px;font:inherit;font-size:12px;outline:none;background:#fff}.field textarea{min-height:75px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.total{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.total strong{color:var(--dark)}.grand{border:0;font-size:16px;font-weight:900;color:var(--dark)}.grand strong{color:#98712f}
+.submit{width:100%;border:0;border-radius:10px;padding:13px;background:linear-gradient(120deg,#68418a,#482664);color:#fff;font:inherit;font-size:13px;font-weight:900;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}.notice{background:#fbf5e8;color:#806027;border-radius:10px;padding:11px;font-size:10px;margin:12px 0}.empty{background:#fff;border:1px dashed #ded5e7;border-radius:13px;padding:35px;text-align:center;color:var(--muted);font-size:12px}.message{display:none;padding:12px;margin-top:12px;border-radius:10px;background:#eaf5ee;color:#237a55;font-size:12px}
+@media(max-width:760px){main{margin:18px auto}.layout{grid-template-columns:1fr}.heading h1{font-size:22px}.panel{padding:14px}}
+@media(max-width:430px){.cart-item{grid-template-columns:64px 1fr;gap:9px}.cart-item img{width:64px;height:64px}.cart-item>button{grid-column:2;justify-self:start}.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand">مشروعي <span>| MACHROUI</span></div><a href="stores.html">متابعة التسوق ←</a></header>
+<main>
+<div class="heading"><h1>سلة التسوق 🛒</h1><p>راجع المنتجات والكميات قبل تأكيد طلبك.</p></div>
+<div id="successMessage" class="message" style="display:none"></div>
+<div id="empty" class="empty" style="display:none">سلتك فارغة حالياً. <br><br><a href="stores.html">اكتشف المتاجر والمنتجات</a></div>
+<div id="layout" class="layout" style="display:none">
+<section class="panel"><h2 id="storeHeading">منتجات السلة</h2><div id="items"></div></section>
+<aside class="panel"><h2>معلومات الطلب والتوصيل</h2>
+<form id="checkout">
+<div class="field"><label for="customerName">الاسم الكامل *</label><input id="customerName" minlength="3" maxlength="80" required></div>
+<div class="field"><label for="phone">رقم الهاتف *</label><input id="phone" type="tel" maxlength="10" pattern="0[567][0-9]{8}" inputmode="numeric" required placeholder="05 أو 06 أو 07"></div>
+<div class="row"><div class="field"><label for="wilaya">الولاية *</label><select id="wilaya" required><option value="">اختر الولاية</option></select></div><div class="field"><label for="commune">البلدية *</label><input id="commune" required minlength="2" maxlength="70"></div></div>
+<div class="field"><label for="address">العنوان بالتفصيل *</label><textarea id="address" required minlength="5" maxlength="180"></textarea></div>
+<div class="field"><label for="notes">ملاحظات إضافية</label><textarea id="notes" maxlength="500"></textarea></div>
+<div class="total"><span>عدد القطع</span><strong id="count">0</strong></div><div class="total grand"><span>المجموع</span><strong id="total">0 دج</strong></div>
+<div class="notice">الدفع والتوصيل يتم الاتفاق عليهما مباشرة مع صاحب المتجر. لا يتم تحصيل مبلغ إلكترونياً في هذه المرحلة.</div>
+<button id="submit" class="submit" type="submit">تأكيد الطلب</button><div id="message" class="message"></div>
+</form></aside></div>
+</main>
+<script>
+const KEY="machroui_cart_v1";
+const wilayas=["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة","سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال","بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة"];
+const wilayaNode=document.getElementById("wilaya");wilayas.forEach(w=>{const o=document.createElement("option");o.value=w;o.textContent=w;wilayaNode.appendChild(o);});
+let cart=[];let storeSlug="";
+function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}}
+function save(){localStorage.setItem(KEY,JSON.stringify(cart));}
+function esc(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function money(v){return Number(v||0).toLocaleString("fr-DZ")+" دج";}
+function render(){
+ const empty=document.getElementById("empty"),layout=document.getElementById("layout");
+ if(!cart.length){empty.style.display="block";layout.style.display="none";return;}
+ empty.style.display="none";layout.style.display="grid";
+ document.getElementById("storeHeading").textContent="متجر: "+(cart[0].store_name||"");
+ document.getElementById("items").innerHTML=cart.map((item,i)=>'<article class="cart-item">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="'+esc(item.name)+'">':'<div class="empty">🛍️</div>')+'<div><h3>'+esc(item.name)+'</h3><p>'+money(item.price)+' للقطعة</p><div class="quantity"><button type="button" onclick="changeQty('+i+',-1)">−</button><span>'+item.quantity+'</span><button type="button" onclick="changeQty('+i+',1)">+</button></div></div><button class="remove" type="button" onclick="removeItem('+i+')">إزالة</button></article>').join("");
+ const count=cart.reduce((s,x)=>s+x.quantity,0),total=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ document.getElementById("count").textContent=count;document.getElementById("total").textContent=money(total);
+}
+function changeQty(i,d){cart[i].quantity=Math.max(1,Math.min(99,cart[i].quantity+d));save();render();}
+function removeItem(i){cart.splice(i,1);save();render();}
+async function refreshCart(){
+ cart=read();
+ if(!cart.length){render();return;}
+ storeSlug=cart[0].store_slug;
+ const fresh=[];
+ for(const item of cart){
+  try{
+   const r=await fetch("/api/catalog/products/"+encodeURIComponent(item.product_id));
+   const d=await r.json();
+   if(!r.ok||!d.success)continue;
+   if(d.product.store_slug!==storeSlug)continue;
+   fresh.push({...item,name:d.product.name,price:Number(d.product.price),image_url:d.product.image_url||item.image_url,store_name:d.product.store_name});
+  }catch{}
+ }
+ cart=fresh;save();render();
+}
+document.getElementById("checkout").addEventListener("submit",async event=>{
+ event.preventDefault();if(!cart.length)return;
+ const button=document.getElementById("submit"),message=document.getElementById("message");
+ button.disabled=true;button.textContent="جارٍ إرسال الطلب...";
+ try{
+  const payload={items:cart.map(x=>({product_id:x.product_id,quantity:x.quantity})),customer_name:document.getElementById("customerName").value.trim(),customer_phone:document.getElementById("phone").value.trim(),wilaya:wilayaNode.value,commune:document.getElementById("commune").value.trim(),delivery_address:document.getElementById("address").value.trim(),customer_notes:document.getElementById("notes").value.trim()};
+  const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)});
+  const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw new Error(d.message||"تعذر إرسال الطلب");
+  localStorage.removeItem(KEY);cart=[];
+  message.style.display="block";message.innerHTML="تم استلام طلبك بنجاح!<br>رقم الطلب: <strong>"+esc(d.order.order_number)+"</strong><br>المجموع النهائي: <strong>"+money(d.order.total_amount)+"</strong><br><a href=\"track-order.html?order="+encodeURIComponent(d.order.order_number)+"&phone="+encodeURIComponent(payload.customer_phone)+"\">متابعة الطلب</a>";
+  render();
+ }catch(error){alert(error.message);}
+ finally{button.disabled=false;button.textContent="تأكيد الطلب";}
+});
+async function prefill(){try{const r=await fetch("/api/auth/me",{credentials:"same-origin"});const d=await r.json();if(r.ok&&d.user?.role==="customer"){document.getElementById("customerName").value=d.user.fullName||"";document.getElementById("phone").value=d.user.phone||"";}}catch{}}
+refreshCart();prefill();
+</script></body></html>
