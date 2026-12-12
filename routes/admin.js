@@ -146,7 +146,7 @@ router.patch("/users/:id/status", async (req,res) => {
   if (!["active","suspended","pending"].includes(status)) return res.status(400).json({success:false,message:"حالة الحساب غير صحيحة"});
   try {
     const r = await req.app.locals.pool.query(
-      "UPDATE users SET account_status=$1,updated_at=NOW() WHERE id=$2 AND role<>'admin' RETURNING id,full_name,account_status",
+      "UPDATE users SET account_status=$1,updated_at=NOW() WHERE id=$2 AND role<>'admin' RETURNING id,full_name,role,account_status",
       [status,req.params.id]
     );
     if (!r.rows.length) return res.status(404).json({success:false,message:"الحساب غير موجود"});
