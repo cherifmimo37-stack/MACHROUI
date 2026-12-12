@@ -314,6 +314,35 @@ function updateTotal() {
 }
 document.getElementById("quantity").addEventListener("input", updateTotal);
 
+async function loadProduct() {
+  if (!product.id) {
+    submit.disabled = true;
+    document.getElementById("storeNotice")?.remove();
+    document.getElementById("productName").textContent = "رابط المنتج غير مكتمل";
+    document.getElementById("storeName").textContent = "ارجع إلى المتجر واختر المنتج من جديد";
+    return;
+  }
+  try {
+    const response = await fetch("/api/catalog/products/" + encodeURIComponent(product.id));
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || "المنتج غير متوفر");
+    product.name = data.product.name;
+    product.store = data.product.store_name;
+    product.price = Number(data.product.price);
+    document.getElementById("productName").textContent = product.name;
+    document.getElementById("storeName").textContent = product.store;
+    document.getElementById("productIcon").textContent = "🛍️";
+    updateTotal();
+    if (data.product.stock_quantity !== null && Number(data.product.stock_quantity) < 1) {
+      submit.disabled = true;
+      submit.textContent = "المنتج غير متوفر حالياً";
+    }
+  } catch (error) {
+    submit.disabled = true;
+    document.getElementById("productName").textContent = "تعذر تحميل المنتج";
+    document.getElementById("storeName").textContent = error.message;
+  }
+}
 const form = document.getElementById("orderForm");
 const submit = form.querySelector("button[type=submit]");
 form.addEventListener("submit", async event => {
@@ -350,7 +379,7 @@ form.addEventListener("submit", async event => {
     document.querySelector(".heading").innerHTML =
       "<h1>تم استلام طلبك بنجاح ✓</h1><p>رقم طلبك: <strong>" +
       data.order.order_number +
-      "</strong></p><p>احتفظ برقم الطلب ورقم هاتفك لمتابعة الحالة.</p>" +
+      "</strong></p><p>المجموع: <strong>" + Number(data.order.total_amount).toLocaleString("fr-DZ") + " دج</strong></p><p>احتفظ برقم الطلب ورقم هاتفك لمتابعة الحالة.</p>" +
       '<a class="submit" style="display:block;text-align:center;text-decoration:none" href="track-order.html?' +
       tracking.toString() + '">متابعة الطلب</a>';
     form.reset();
@@ -362,6 +391,7 @@ form.addEventListener("submit", async event => {
   }
 });
 updateTotal();
+loadProduct();
 </script>
 
 </body>
