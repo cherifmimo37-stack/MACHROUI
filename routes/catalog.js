@@ -277,7 +277,7 @@ router.get("/products/:id", async (req, res) => {
   }
   try {
     const result = await pool.query(
-      "SELECT p.id,p.name,p.description,p.price,p.stock_quantity,s.name AS store_name,s.slug AS store_slug,s.wilaya,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id WHERE p.id=$1 AND p.product_status='active' AND s.store_status='active' LIMIT 1",
+      "SELECT p.id,p.name,p.description,p.price,p.stock_quantity,s.name AS store_name,s.slug AS store_slug,s.wilaya,s.delivery_fee,s.delivery_enabled,s.pickup_enabled,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id WHERE p.id=$1 AND p.product_status='active' AND s.store_status='active' LIMIT 1",
       [req.params.id]
     );
     if (!result.rows.length) return res.status(404).json({ success:false, message:"المنتج غير متوفر حالياً" });
