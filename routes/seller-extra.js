@@ -47,16 +47,21 @@ router.patch("/store", async (req, res) => {
 
 /* Signed direct uploads: the API secret never leaves the server. */
 router.post("/media/sign",(req,res)=>{
-  const cloudName=process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey=process.env.CLOUDINARY_API_KEY;
-  const apiSecret=process.env.CLOUDINARY_API_SECRET;
+  // Trim copied dashboard values to avoid invisible spaces/newlines breaking signatures.
+  const cloudName=String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
+  const apiKey=String(process.env.CLOUDINARY_API_KEY || "").trim();
+  const apiSecret=String(process.env.CLOUDINARY_API_SECRET || "").trim();
   if(!cloudName||!apiKey||!apiSecret) return res.status(503).json({success:false,message:"خدمة رفع الصور غير مهيأة بعد. يلزم إعداد تخزين الصور."});
   const purpose=req.body?.purpose;
   if(!["product","logo","cover"].includes(purpose)) return res.status(400).json({success:false,message:"نوع الصورة غير صحيح"});
   const timestamp=Math.floor(Date.now()/1000);
   const folder="machroui/"+req.user.id+"/"+(purpose==="product"?"products":"store");
   const allowedFormats="jpg,png,webp";
-  const signature=crypto.createHash("sha1").update("allowed_formats="+allowedFormats+"&folder="+folder+"&timestamp="+timestamp+apiSecret).digest("hex");
+  // Cloudinary signs every upload parameter except file, api_key, cloud_name and resource_type.
+  // Sort parameter names before building the canonical string.
+  const paramsToSign={allowed_formats:allowedFormats,folder,timestamp};
+  const stringToSign=Object.keys(paramsToSign).sort().map(key=>key+"="+paramsToSign[key]).join("&");
+  const signature=crypto.createHash("sha1").update(stringToSign+apiSecret,"utf8").digest("hex");
   return res.json({success:true,cloud_name:cloudName,api_key:apiKey,timestamp,folder,signature,allowed_formats:allowedFormats,max_file_bytes:5242880});
 });
 router.get("/notifications", async (req, res) => {
