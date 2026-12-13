@@ -16,6 +16,8 @@ const orderRoutes = require("./routes/orders");
 const adminRoutes = require("./routes/admin");
 
 const app = express();
+// Render runs behind one trusted reverse proxy.
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 10000;
 
 // الاتصال بقاعدة البيانات عند توفير DATABASE_URL
@@ -44,7 +46,7 @@ app.use(
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", "data:", "https:"],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", "https://api.cloudinary.com"],
         fontSrc: ["'self'", "data:", "https:"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
