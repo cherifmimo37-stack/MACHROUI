@@ -1,5 +1,4 @@
 const express = require("express");
-const { v2: cloudinary } = require("cloudinary");
 const multer = require("multer");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const router = express.Router();
@@ -83,31 +82,38 @@ router.post("/media/upload", (req, res) => {
         return res.status(400).json({ success:false, message:"ملف الصورة غير صالح أو نوعه لا يطابق محتواه." });
       }
 
-      const cloudName = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
-      const apiKey = String(process.env.CLOUDINARY_API_KEY || "").trim();
-      const apiSecret = String(process.env.CLOUDINARY_API_SECRET || "").trim();
-      if (!cloudName || !apiKey || !apiSecret) {
-        return res.status(503).json({ success:false, message:"خدمة رفع الصور غير مهيأة في الخادم." });
+      const privateKey = String(process.env.IMAGEKIT_PRIVATE_KEY || "").trim();
+      if (!privateKey) {
+        return res.status(503).json({ success:false, message:"خدمة رفع الصور غير مهيأة في الخادم. أضف IMAGEKIT_PRIVATE_KEY إلى إعدادات Render." });
       }
 
-      cloudinary.config({ cloud_name:cloudName, api_key:apiKey, api_secret:apiSecret, secure:true });
       const folder = "machroui/" + req.user.id + "/" + (purpose === "product" ? "products" : "store");
-      const uploaded = await new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream({
-          folder,
-          resource_type:"image",
-          allowed_formats:["jpg","png","webp"]
-        }, (error, result) => error ? reject(error) : resolve(result));
-        stream.end(req.file.buffer);
-      });
+      const extension = req.file.mimetype === "image/jpeg" ? "jpg" : (req.file.mimetype === "image/png" ? "png" : "webp");
+      const fileName = purpose + "-" + Date.now() + "-" + require("crypto").randomUUID() + "." + extension;
+      const form = new FormData();
+      form.append("file", new Blob([req.file.buffer], { type:req.file.mimetype }), fileName);
+      form.append("fileName", fileName);
+      form.append("folder", folder);
+      form.append("useUniqueFileName", "true");
 
-      if (!uploaded?.secure_url) {
-        return res.status(502).json({ success:false, message:"لم تُرجع خدمة الصور رابطاً صالحاً." });
+      const uploadResponse = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
+        method:"POST",
+        headers:{ Authorization:"Basic " + Buffer.from(privateKey + ":").toString("base64") },
+        body:form
+      });
+      const uploaded = await uploadResponse.json().catch(() => ({}));
+      if (!uploadResponse.ok) {
+        console.error("ImageKit upload failed:", uploadResponse.status, uploaded?.message || "Unknown error");
+        return res.status(502).json({ success:false, message:"رفضت خدمة ImageKit رفع الصورة. تحقق من Private Key وحدود الحساب." });
       }
-      return res.json({ success:true, url:uploaded.secure_url });
+      if (!uploaded?.url) {
+        console.error("ImageKit upload response did not include a URL.");
+        return res.status(502).json({ success:false, message:"لم تُرجع خدمة ImageKit رابطاً صالحاً." });
+      }
+      return res.json({ success:true, url:uploaded.url });
     } catch (error) {
-      console.error("Cloudinary server upload failed:", error.message);
-      return res.status(502).json({ success:false, message:"فشل رفع الصورة إلى خدمة التخزين. تحقق من إعدادات Cloudinary." });
+      console.error("ImageKit server upload failed:", error.message);
+      return res.status(502).json({ success:false, message:"تعذر رفع الصورة إلى ImageKit. حاول مجدداً." });
     }
   });
 });
