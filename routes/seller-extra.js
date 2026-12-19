@@ -1,5 +1,6 @@
 const express = require("express");
-const crypto = require("crypto");
+const { v2: cloudinary } = require("cloudinary");
+const multer = require("multer");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const router = express.Router();
 
@@ -45,24 +46,70 @@ router.patch("/store", async (req, res) => {
   }
 });
 
-/* Signed direct uploads: the API secret never leaves the server. */
-router.post("/media/sign",(req,res)=>{
-  // Trim copied dashboard values to avoid invisible spaces/newlines breaking signatures.
-  const cloudName=String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
-  const apiKey=String(process.env.CLOUDINARY_API_KEY || "").trim();
-  const apiSecret=String(process.env.CLOUDINARY_API_SECRET || "").trim();
-  if(!cloudName||!apiKey||!apiSecret) return res.status(503).json({success:false,message:"خدمة رفع الصور غير مهيأة بعد. يلزم إعداد تخزين الصور."});
-  const purpose=req.body?.purpose;
-  if(!["product","logo","cover"].includes(purpose)) return res.status(400).json({success:false,message:"نوع الصورة غير صحيح"});
-  const timestamp=Math.floor(Date.now()/1000);
-  const folder="machroui/"+req.user.id+"/"+(purpose==="product"?"products":"store");
-  const allowedFormats="jpg,png,webp";
-  // Cloudinary signs every upload parameter except file, api_key, cloud_name and resource_type.
-  // Sort parameter names before building the canonical string.
-  const paramsToSign={allowed_formats:allowedFormats,folder,timestamp};
-  const stringToSign=Object.keys(paramsToSign).sort().map(key=>key+"="+paramsToSign[key]).join("&");
-  const signature=crypto.createHash("sha1").update(stringToSign+apiSecret,"utf8").digest("hex");
-  return res.json({success:true,cloud_name:cloudName,api_key:apiKey,timestamp,folder,signature,allowed_formats:allowedFormats,max_file_bytes:5242880});
+/* Authenticated server-side image uploads. Secrets remain on Render. */
+const imageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.mimetype)) return cb(new Error("اختر صورة JPG أو PNG أو WEBP فقط."));
+    cb(null, true);
+  }
+});
+
+function hasValidImageHeader(file) {
+  const b = file.buffer;
+  if (!b || b.length < 12) return false;
+  const jpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  const png = b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  const webp = b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP";
+  return jpeg || png || webp;
+}
+
+router.post("/media/upload", (req, res) => {
+  imageUpload.single("file")(req, res, async (uploadError) => {
+    if (uploadError) {
+      const message = uploadError.code === "LIMIT_FILE_SIZE"
+        ? "حجم الصورة يتجاوز 5 ميغابايت."
+        : (uploadError.message || "تعذر استقبال الصورة.");
+      return res.status(400).json({ success:false, message });
+    }
+    try {
+      const purpose = req.body?.purpose;
+      if (!["product", "logo", "cover"].includes(purpose)) {
+        return res.status(400).json({ success:false, message:"نوع الصورة غير صحيح." });
+      }
+      if (!req.file || !hasValidImageHeader(req.file)) {
+        return res.status(400).json({ success:false, message:"ملف الصورة غير صالح أو نوعه لا يطابق محتواه." });
+      }
+
+      const cloudName = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
+      const apiKey = String(process.env.CLOUDINARY_API_KEY || "").trim();
+      const apiSecret = String(process.env.CLOUDINARY_API_SECRET || "").trim();
+      if (!cloudName || !apiKey || !apiSecret) {
+        return res.status(503).json({ success:false, message:"خدمة رفع الصور غير مهيأة في الخادم." });
+      }
+
+      cloudinary.config({ cloud_name:cloudName, api_key:apiKey, api_secret:apiSecret, secure:true });
+      const folder = "machroui/" + req.user.id + "/" + (purpose === "product" ? "products" : "store");
+      const uploaded = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream({
+          folder,
+          resource_type:"image",
+          allowed_formats:["jpg","png","webp"]
+        }, (error, result) => error ? reject(error) : resolve(result));
+        stream.end(req.file.buffer);
+      });
+
+      if (!uploaded?.secure_url) {
+        return res.status(502).json({ success:false, message:"لم تُرجع خدمة الصور رابطاً صالحاً." });
+      }
+      return res.json({ success:true, url:uploaded.secure_url });
+    } catch (error) {
+      console.error("Cloudinary server upload failed:", error.message);
+      return res.status(502).json({ success:false, message:"فشل رفع الصورة إلى خدمة التخزين. تحقق من إعدادات Cloudinary." });
+    }
+  });
 });
 router.get("/notifications", async (req, res) => {
   try {
