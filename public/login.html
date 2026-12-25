@@ -8,15 +8,37 @@
   <title>تسجيل الدخول | مشروعي</title>
 
   <style>
-
-:root{--dark:#241437;--purple:#58317d;--purple2:#75499a;--gold:#d7b36a;--bg:#f7f5f9;--line:#ebe5f0;--muted:#81788a}
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:radial-gradient(circle at 12% 15%,#e8def0,transparent 32%),linear-gradient(140deg,#f8f6fa,#f2edf6);color:#2d2435;min-height:100vh;display:flex;flex-direction:column}
-header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}.logo{max-width:1100px;margin:auto;font-size:21px;font-weight:900;color:var(--dark)}.logo span{color:#a17b3c}
-main{flex:1;display:grid;place-items:center;padding:28px 15px}.login-card{width:100%;max-width:440px;padding:30px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 55px #24143712}.heading{text-align:center;margin-bottom:24px}.heading .icon{width:62px;height:62px;margin:auto;border-radius:19px;background:#f1eaf7;display:grid;place-items:center;font-size:28px}.heading h1{color:var(--dark);font-size:24px;margin:12px 0 5px}.heading p{color:var(--muted);font-size:12px;margin:0}
-.field{margin-bottom:16px}label{display:block;color:var(--dark);font-size:12px;font-weight:800;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #e4dce9;border-radius:11px;outline:none;font:inherit;font-size:13px;background:#fff}input:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #75499a13}.password-wrap{position:relative}.password-wrap input{padding-left:48px}.show-password{position:absolute;left:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;cursor:pointer}
-.submit{width:100%;padding:13px;background:linear-gradient(120deg,#68418a,#482664);color:#fff;border:0;border-radius:11px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;margin-top:5px}.submit:hover{filter:brightness(1.07)}.submit:disabled{opacity:.6;cursor:wait}.links{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:18px;font-size:11px}.links a{color:var(--purple2);font-weight:900}.links .muted{color:var(--muted)}.message{display:none;padding:11px;margin-top:14px;border-radius:10px;background:#fbf5e8;color:#806027;font-size:11px;line-height:1.8}.back{display:block;text-align:center;margin-top:21px;color:var(--muted);text-decoration:none;font-size:11px}.back:hover{color:var(--purple)}footer{text-align:center;padding:16px;color:var(--muted);font-size:10px}
-@media(max-width:480px){.login-card{padding:24px 18px}.heading h1{font-size:21px}}
-
+:root{--navy:#102a43;--blue:#1769aa;--blue2:#2388cf;--gold:#e2b957;--ink:#17324d;--muted:#71839a;--line:#e5edf5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:Cairo,Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 12% 12%,#3c82b8 0,transparent 34%),radial-gradient(ellipse at 88% 82%,#174e78 0,transparent 38%),linear-gradient(135deg,#071b2e 0%,#103653 48%,#0b2942 100%);overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;border:1px solid #ffffff12;border-radius:50%;pointer-events:none}
+body:before{width:520px;height:520px;top:-260px;right:-170px;box-shadow:0 0 0 45px #ffffff08,0 0 0 95px #ffffff05}
+body:after{width:420px;height:420px;bottom:-260px;left:-140px;box-shadow:0 0 0 40px #ffffff08,0 0 0 85px #ffffff05}
+header{padding:18px 24px;background:#071b2e55;border-bottom:1px solid #ffffff18;backdrop-filter:blur(12px)}
+.logo{max-width:1120px;margin:auto;font-size:21px;font-weight:950;color:#fff;letter-spacing:.2px}.logo span{color:#f0c96f}
+main{flex:1;display:grid;place-items:center;padding:34px 18px;position:relative;z-index:1}
+.login-card{width:min(100%,900px);min-height:560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);direction:ltr;overflow:hidden;background:#fff;border:1px solid #ffffff55;border-radius:28px;box-shadow:0 32px 90px #020d1d70}
+.login-content{grid-column:2;direction:rtl;padding:48px clamp(24px,5vw,58px);display:flex;flex-direction:column;justify-content:center}
+.brand-panel{grid-column:1;direction:rtl;position:relative;isolation:isolate;overflow:hidden;padding:48px 38px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:radial-gradient(circle at 18% 20%,#ffffff2b,transparent 32%),linear-gradient(145deg,#1d75b4 0%,#124d7a 48%,#0b2c4a 100%)}
+.brand-panel:before{content:"";position:absolute;z-index:-1;width:340px;height:340px;border:1px solid #ffffff2c;border-radius:50%;top:120px;left:-150px;box-shadow:0 0 0 34px #ffffff0c,0 0 0 75px #ffffff09,0 0 0 118px #ffffff06}
+.brand-mark{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#dbeeff);color:#145b91;box-shadow:0 12px 30px #061c3470}
+.brand-mark svg{width:38px;height:38px}.brand-copy{max-width:340px}.brand-copy .eyebrow{font-size:11px;font-weight:900;letter-spacing:2px;color:#f5d78c}.brand-copy h2{font-size:30px;line-height:1.45;margin:12px 0}.brand-copy p{font-size:14px;line-height:2;color:#e1effa;margin:0}
+.brand-foot{display:flex;align-items:center;gap:9px;font-size:11px;color:#d5e8f6}.brand-foot span{width:7px;height:7px;border-radius:50%;background:#f1ca70;box-shadow:0 0 0 5px #f1ca7025}
+.heading{text-align:center;margin-bottom:30px}.heading .icon{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;background:linear-gradient(145deg,#eaf5ff,#dceeff);display:grid;place-items:center;color:#1769aa}.heading .icon svg{width:29px;height:29px}.heading h1{color:var(--navy);font-size:25px;margin:0 0 7px;font-weight:950}.heading p{color:var(--muted);font-size:12px;margin:0;line-height:1.8}
+.field{margin-bottom:19px}label{display:block;color:#25445f;font-size:12px;font-weight:900;margin-bottom:8px}
+input{width:100%;min-height:51px;padding:13px 15px;border:1px solid #dbe5ef;border-radius:13px;outline:0!important;font:inherit;font-size:14px;background:#f9fbfd;color:#17324d;transition:border-color .18s,background .18s,box-shadow .18s}
+input::placeholder{color:#9aa9b8}
+input:focus,input:focus-visible{outline:0!important;border-color:#c69b42!important;background:#fff;box-shadow:0 0 0 3px #e2b95722!important}
+.password-wrap{position:relative}.password-wrap input{padding-left:54px}
+.show-password{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:10px;background:transparent;color:#70869b;display:grid;place-items:center;cursor:pointer;box-shadow:none!important}
+.show-password:hover{background:#edf5fb;color:#1769aa}.show-password svg{width:20px;height:20px;display:block}
+.submit{width:100%;min-height:52px;padding:13px 18px;background:linear-gradient(110deg,#1d78b8,#12527f);color:#fff;border:0;border-radius:13px;font:inherit;font-size:14px;font-weight:950;cursor:pointer;margin-top:7px;box-shadow:0 10px 22px #1769aa2b;transition:transform .18s,filter .18s}.submit:hover{filter:brightness(1.08);transform:translateY(-1px)}.submit:disabled{opacity:.6;cursor:wait;transform:none}
+.links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px;font-size:11px;line-height:1.9}.links a{color:#1769aa;font-weight:900;text-decoration:none}.links a:hover{text-decoration:underline}.links .muted{color:#8494a4}.message{display:none;padding:11px 13px;margin-top:15px;border-radius:11px;background:#fff8e8;color:#806027;font-size:11px;line-height:1.8;border:1px solid #f1dfb6}
+.back{display:block;text-align:center;margin-top:22px;color:#73869a;text-decoration:none;font-size:11px}.back:hover{color:#1769aa}
+footer{position:relative;z-index:1;text-align:center;padding:16px;color:#c6d9e8;font-size:10px}
+button:focus-visible,a:focus-visible{outline:2px solid #e2b957!important;outline-offset:3px}
+@media(max-width:700px){header{padding:14px 18px}.login-card{max-width:460px;min-height:0;grid-template-columns:1fr;border-radius:23px}.login-content{grid-column:1;grid-row:2;padding:30px 23px 28px}.brand-panel{grid-column:1;grid-row:1;min-height:185px;padding:22px 24px;gap:18px}.brand-mark{width:48px;height:48px;border-radius:15px}.brand-mark svg{width:29px;height:29px}.brand-copy h2{font-size:21px;margin:6px 0}.brand-copy p{font-size:11px;line-height:1.7}.brand-copy .eyebrow{font-size:9px}.brand-foot{font-size:10px}.heading{margin-bottom:23px}.heading h1{font-size:22px}main{padding:24px 14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
 
 <link rel="stylesheet" href="/machroui-theme.css?v=20261226-premium2">
@@ -31,9 +53,10 @@ main{flex:1;display:grid;place-items:center;padding:28px 15px}.login-card{width:
 
 <main>
   <section class="login-card">
+    <div class="login-content">
 
     <div class="heading">
-      <div class="icon">🔐</div>
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></div>
       <h1>مرحباً بعودتك</h1>
       <p>سجّل الدخول لإدارة مشروعك وطلبات زبائنك</p>
     </div>
@@ -66,7 +89,7 @@ main{flex:1;display:grid;place-items:center;padding:28px 15px}.login-card{width:
             type="button"
             class="show-password"
             onclick="togglePassword()"
-          >👁</button>
+           aria-label="إظهار كلمة المرور" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button>
         </div>
       </div>
 
@@ -84,7 +107,12 @@ main{flex:1;display:grid;place-items:center;padding:28px 15px}.login-card{width:
     </div>
 
     <a href="index.html" class="back">← العودة إلى الصفحة الرئيسية</a>
-
+    </div>
+    <aside class="brand-panel" aria-label="عن منصة مشروعي">
+      <div class="brand-mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 15.5 24 7l16 8.5v17L24 41 8 32.5v-17Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="m16 24 5.2 5.2L33 17.5" stroke="#d39e36" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="brand-copy"><div class="eyebrow">MACHROUI • مشروعي</div><h2>مشروعك يستحق واجهة تليق بطموحك.</h2><p>ادخل إلى مساحتك الخاصة، تابع متجرك وطلبات زبائنك، وواصل تنمية مشروعك بكل سهولة.</p></div>
+      <div class="brand-foot"><span></span> منصة جزائرية لدعم أصحاب المشاريع</div>
+    </aside>
   </section>
 </main>
 
@@ -97,9 +125,13 @@ main{flex:1;display:grid;place-items:center;padding:28px 15px}.login-card{width:
   function togglePassword() {
     const input = document.getElementById("password");
     const button = document.querySelector(".show-password");
-
-    input.type = input.type === "password" ? "text" : "password";
-    button.textContent = input.type === "password" ? "👁" : "🙈";
+    const visible = input.type === "password";
+    input.type = visible ? "text" : "password";
+    button.setAttribute("aria-pressed", String(visible));
+    button.setAttribute("aria-label", visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+    button.innerHTML = visible
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3 3.5"/><path d="M6.2 6.3C3.8 7.8 2.5 12 2.5 12s3.4 6 9.5 6c1.3 0 2.5-.3 3.5-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>';
   }
 
   function showMessage(text) {

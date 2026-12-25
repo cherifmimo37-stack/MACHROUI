@@ -188,3 +188,12 @@ body .order{background:linear-gradient(120deg,var(--store-primary),var(--store-s
 body .price{color:var(--store-accent)}
 @media(max-width:700px){.seller-header{border-radius:17px}.seller-cover{min-height:215px;padding:19px 14px;display:block}.seller-header-content{align-items:flex-end;gap:11px;padding-top:35px}.seller-brand-avatar{width:65px;height:65px;flex-basis:65px;border-radius:18px}.seller-brand-avatar svg{width:35px;height:35px}.seller-heading-copy h1{font-size:21px}.seller-heading-copy p{font-size:10px}.seller-header-actions{margin:15px 0 0;max-width:none}.seller-header-actions .btn{flex:1;justify-content:center;min-height:40px;font-size:10px;padding:8px}.seller-store-status{top:10px;left:10px;font-size:9px}.seller-subbar{padding:9px 12px}.seller-subbar-note{display:none}.product-toolbar select{min-width:125px}.palette-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.upload-row{grid-template-columns:1fr}}
 @media(max-width:390px){.palette-presets{grid-template-columns:1fr}}
+
+
+/* Login page: replace global blue focus ring with a restrained gold focus state. */
+body:has(.login-card) input:focus,
+body:has(.login-card) input:focus-visible,
+body:has(.login-card) textarea:focus,
+body:has(.login-card) select:focus{outline:0!important;outline-offset:0!important;border-color:#c69b42!important;box-shadow:0 0 0 3px #e2b95722!important}
+body:has(.login-card) button:focus-visible,
+body:has(.login-card) a:focus-visible{outline:2px solid #e2b957!important;outline-offset:3px}
