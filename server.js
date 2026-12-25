@@ -209,11 +209,13 @@ app.use(
   })
 );
 
-// معالجة المسارات غير الموجودة
+// صفحة 404 مخصصة للزوار، مع إبقاء استجابات API بصيغة JSON.
 app.use((req, res) => {
-  return res.status(404).json({
-    success: false,
-    message: "المسار المطلوب غير موجود"
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({ success:false, message:"المسار المطلوب غير موجود" });
+  }
+  return res.status(404).sendFile(path.join(publicDirectory, "404.html"), error => {
+    if (error && !res.headersSent) res.status(404).type("text").send("الصفحة غير موجودة");
   });
 });
 
