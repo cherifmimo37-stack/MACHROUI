@@ -35,7 +35,7 @@ document.addEventListener("click",async function(event){
  try{
   if(action==="facebook"){
    const share="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
-   window.open(share,"_blank","noopener,noreferrer,width=640,height=520");
+   if(/Android/i.test(navigator.userAgent)){location.href=share;}else{window.open(share,"_blank","noopener,noreferrer,width=640,height=520");}
   }else{
    await copyText(url);
    const old=button.textContent;button.textContent="✓ تم نسخ الرابط";
