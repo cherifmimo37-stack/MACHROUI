@@ -74,6 +74,52 @@ router.get("/setup-status", async (req,res) => {
   }
 });
 
+// استعادة كلمة مرور المدير بمفتاح مؤقت يضبطه مالك المشروع في Render.
+// احذف ADMIN_PASSWORD_RESET_KEY من Render فور نجاح العملية لتعطيل هذا المسار.
+router.post("/password-reset", async (req, res) => {
+  const pool = req.app.locals.pool;
+  const configuredKey = process.env.ADMIN_PASSWORD_RESET_KEY;
+  const suppliedKey = typeof req.body?.reset_key === "string" ? req.body.reset_key : "";
+  if (!pool) return res.status(503).json({ success:false, message:"قاعدة البيانات غير متصلة" });
+  if (!configuredKey || configuredKey.length < 32 || !suppliedKey) {
+    return res.status(403).json({ success:false, message:"استعادة كلمة المرور غير مفعّلة" });
+  }
+  const expected = Buffer.from(configuredKey);
+  const supplied = Buffer.from(suppliedKey);
+  if (expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied)) {
+    return res.status(403).json({ success:false, message:"مفتاح الاستعادة غير صحيح" });
+  }
+  const phone = normalizePhone(req.body?.phone);
+  const password = req.body?.new_password;
+  if (!phone || typeof password !== "string" || password.length < 12 || password.length > 128) {
+    return res.status(400).json({ success:false, message:"أدخل رقم الهاتف المسجل وكلمة مرور جديدة من 12 حرفاً على الأقل" });
+  }
+  let client;
+  try {
+    client = await pool.connect();
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(2026122501)");
+    const hash = await hashPassword(password);
+    const updated = await client.query(
+      "UPDATE users SET password_hash=$1,updated_at=NOW() WHERE phone=$2 AND role='admin' AND account_status='active' RETURNING id",
+      [hash, phone]
+    );
+    if (!updated.rows.length) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ success:false, message:"لم يتم العثور على حساب مدير نشط بهذا الرقم" });
+    }
+    await client.query("DELETE FROM user_sessions WHERE user_id=$1", [updated.rows[0].id]);
+    await client.query("COMMIT");
+    return res.json({ success:true, message:"تم تغيير كلمة المرور. يمكنك الآن تسجيل الدخول بالكلمة الجديدة." });
+  } catch (e) {
+    if (client) { try { await client.query("ROLLBACK"); } catch {} }
+    console.error("Admin password reset error:", e.message);
+    return res.status(500).json({ success:false, message:"تعذر تغيير كلمة المرور حالياً" });
+  } finally {
+    if (client) client.release();
+  }
+});
+
 router.use((req,res,next) => requireAuth(req.app.locals.pool)(req,res,next));
 router.use(requireRole("admin"));
 
