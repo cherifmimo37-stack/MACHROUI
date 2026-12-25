@@ -35,8 +35,7 @@ router.patch("/store", async (req, res) => {
   const validColor = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
   const validImage = value => !value || (value.length <= 1000 && value.startsWith("https://"));
   if (name.length < 2 || !validColor(primary) || !validColor(secondary) || !validColor(accent) || !validImage(logoUrl) || !validImage(coverUrl) || !Number.isFinite(deliveryFee) || deliveryFee < 0 || deliveryFee > 100000 || (!deliveryEnabled && !pickupEnabled)) return res.status(400).json({success:false,message:"تحقق من اسم المتجر والألوان وروابط الصور"});
-  try {
-    const requestedSlug = typeof req.body?.slug === "string" ? req.body.slug.trim().toLowerCase() : "";
+  const requestedSlug = typeof req.body?.slug === "string" ? req.body.slug.trim().toLowerCase() : "";
   const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug) && requestedSlug.length >= 3 && requestedSlug.length <= 50;
   if (req.body?.slug !== undefined && !validSlug) return res.status(400).json({success:false,message:"رابط المتجر يجب أن يحتوي على 3 إلى 50 حرفاً إنجليزياً صغيراً أو أرقاماً، ويمكن استعمال الشرطة (-) بين الكلمات."});
   try {
