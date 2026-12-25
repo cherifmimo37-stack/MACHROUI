@@ -190,7 +190,7 @@ async function loadStore() {
     document.documentElement.style.setProperty("--store-primary",store.theme_primary||"#58317d");
     document.documentElement.style.setProperty("--store-secondary",store.theme_secondary||"#241437");
     document.documentElement.style.setProperty("--store-accent",store.theme_accent||"#d7b36a");
-    if(store.cover_url) document.querySelector(".cover").style.backgroundImage="linear-gradient(120deg,rgba(36,20,55,.88),rgba(88,49,125,.72)),url(\'"+store.cover_url.replace(/[\'"\\\\]/g,"")+"\')";
+    if(store.cover_url) document.querySelector(".cover").style.backgroundImage="linear-gradient(120deg,color-mix(in srgb,var(--store-secondary) 88%,transparent),color-mix(in srgb,var(--store-primary) 72%,transparent)),url(\'"+store.cover_url.replace(/[\'"\\\\]/g,"")+"\')";
     document.title = store.name + " | مشروعي";
     document.getElementById("storeTitle").textContent = store.name;
     document.getElementById("storeDescription").textContent = store.description || "اكتشف منتجات هذا المتجر";
