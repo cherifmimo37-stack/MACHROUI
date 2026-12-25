@@ -81,11 +81,11 @@ main{max-width:1320px;margin:0 auto;padding:28px clamp(14px,3vw,34px) 50px}
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let data={stores:[],orders:[],products:[],users:[]},toastTimer;
+let data={stores:[],orders:[],products:[],users:[]};
 const labels={active:"نشط",inactive:"مخفي",suspended:"معلّق",closed:"مغلق",pending:"قيد المراجعة",new:"جديد",awaiting_confirmation:"في انتظار التأكيد",accepted:"مقبول",preparing:"قيد التحضير",ready:"جاهز للتسليم",completed:"مكتمل",cancelled:"ملغى"};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function api(url,options={}){return fetch(url,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw new Error(d.message||"تعذر تنفيذ العملية");return d;});}
-function toast(text,error=false){const el=$("toast");el.textContent=text;el.classList.toggle("error",error);el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3500);}
+function toast(text,error=false){MACHROUI.notify(text,error?"error":undefined);}
 function pill(status){return '<span class="pill '+esc(status)+'">'+esc(labels[status]||status||"غير محدد")+'</span>';}
 function empty(text){return '<div class="empty"><b>⌕</b>'+esc(text)+'</div>';}
 async function init(){
