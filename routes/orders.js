@@ -273,6 +273,14 @@ router.delete("/seller/:id", async (req, res) => {
       await client.query("ROLLBACK");
       return res.status(404).json({ success:false, message:"الطلب غير موجود في متجرك" });
     }
+    const linked = await client.query(
+      "SELECT EXISTS(SELECT 1 FROM reviews WHERE order_id=$1) AS has_review, EXISTS(SELECT 1 FROM delivery_shipments WHERE order_id=$1) AS has_shipment",
+      [id]
+    );
+    if (linked.rows[0].has_review || linked.rows[0].has_shipment) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({success:false,message:"لا يمكن حذف هذا الطلب لأنه مرتبط بتقييم أو شحنة. احتفظ به في السجل بدلاً من حذفه."});
+    }
     await client.query("DELETE FROM notifications WHERE related_order_id=$1", [id]);
     await client.query("DELETE FROM order_status_history WHERE order_id=$1", [id]);
     await client.query("DELETE FROM order_items WHERE order_id=$1", [id]);
