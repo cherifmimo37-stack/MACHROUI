@@ -254,6 +254,15 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
         </div>
 
         <div class="field">
+          <label for="settingsStoreSlug">الرابط الخاص بالمتجر</label>
+          <div style="display:flex;align-items:center;gap:7px;direction:ltr;flex-wrap:wrap">
+            <span style="font-size:12px;color:#71839a;white-space:nowrap">machroui.onrender.com/s/</span>
+            <input id="settingsStoreSlug" maxlength="50" minlength="3" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off" required style="flex:1;min-width:130px;direction:ltr;text-align:left" placeholder="my-store">
+          </div>
+          <p class="upload-hint">استعمل حروفاً إنجليزية صغيرة وأرقاماً، ويمكنك الفصل بين الكلمات بشرطة (-). يجب أن يكون الرابط فريداً.</p>
+          <div id="settingsStoreLinkPreview" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#edf4ff;color:#155da9;font-size:12px;direction:ltr;text-align:left;overflow-wrap:anywhere"></div>
+        </div>
+        <div class="field">
           <label for="settingsDescription">نبذة عن المتجر</label>
           <textarea id="settingsDescription" maxlength="500"
                     placeholder="عرّف الزبائن بمشروعك"></textarea>
@@ -449,7 +458,9 @@ async function loadStore() {
   document.getElementById("settingsBrandName").textContent = store.name || "اسم متجرك يظهر هنا";
   if (store.logo_url) { document.getElementById("sellerHeaderLogo").innerHTML = '<img src="' + escapeHTML(store.logo_url) + '" alt="شعار المتجر">'; document.getElementById("settingsBrandLogo").innerHTML = '<img src="' + escapeHTML(store.logo_url) + '" alt="شعار المتجر">'; }
   if (store.cover_url) { document.getElementById("sellerHeaderCover").style.backgroundImage = 'linear-gradient(90deg,#0c274b99,#0c274b44),url("' + store.cover_url.replace(/['"\\]/g,"") + '")'; document.getElementById("settingsBrandCover").style.backgroundImage = 'linear-gradient(90deg,#102d5077,#102d5022),url("' + store.cover_url.replace(/['"\\]/g,"") + '")'; document.getElementById("settingsBrandCover").style.backgroundSize = "cover"; }
-  document.getElementById("storePublicLink").href = "store.html?slug=" + encodeURIComponent(store.slug);
+  document.getElementById("storePublicLink").href = "/s/" + encodeURIComponent(store.slug);
+  document.getElementById("settingsStoreSlug").value = store.slug || "";
+  updateStoreLinkPreview();
   document.getElementById("settingsProjectName").value = store.name || "";
   document.getElementById("settingsDescription").value = store.description || "";
   document.getElementById("storeLogoUrl").value = store.logo_url || "";
@@ -546,6 +557,7 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
       method:"PATCH",
       body:JSON.stringify({
         name:document.getElementById("settingsProjectName").value.trim(),
+        slug:document.getElementById("settingsStoreSlug").value.trim().toLowerCase(),
         description:document.getElementById("settingsDescription").value.trim(),
         phone:store?.phone || "",
         logo_url:document.getElementById("storeLogoUrl").value,
@@ -559,6 +571,9 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
       })
     });
     store = data.store;
+    document.getElementById("storePublicLink").href = "/s/" + encodeURIComponent(store.slug);
+    document.getElementById("settingsStoreSlug").value = store.slug || "";
+    updateStoreLinkPreview();
     document.getElementById("projectName").textContent = store.name;
     document.getElementById("settingsBrandName").textContent = store.name || "اسم متجرك يظهر هنا";
     document.getElementById("sellerHeaderDescription").textContent = store.description || "إدارة منتجاتك وطلبات زبائنك بهوية متجرك";
@@ -651,9 +666,15 @@ async function changeOrderStatus(id) {
     alert("تم تحديث حالة الطلب وإرسال إشعار للزبون إذا كان لديه حساب.");
   } catch (e) { alert(e.message); }
 }
+function updateStoreLinkPreview() {
+  const field = document.getElementById("settingsStoreSlug");
+  const preview = document.getElementById("settingsStoreLinkPreview");
+  if (field && preview) preview.textContent = location.origin + "/s/" + (field.value.trim().toLowerCase() || "your-store");
+}
+document.getElementById("settingsStoreSlug")?.addEventListener("input", updateStoreLinkPreview);
 document.getElementById("copyStoreLink").addEventListener("click", async () => {
   if (!store?.slug) { alert("تعذر تحديد رابط متجرك."); return; }
-  const link = location.origin + "/store.html?slug=" + encodeURIComponent(store.slug);
+  const link = location.origin + "/s/" + encodeURIComponent(store.slug);
   try {
     await navigator.clipboard.writeText(link);
     alert("تم نسخ رابط متجرك. يمكنك مشاركته مع زبائنك.");

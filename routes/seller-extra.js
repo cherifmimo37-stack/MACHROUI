@@ -35,12 +35,19 @@ router.patch("/store", async (req, res) => {
   const validColor = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
   const validImage = value => !value || (value.length <= 1000 && value.startsWith("https://"));
   if (name.length < 2 || !validColor(primary) || !validColor(secondary) || !validColor(accent) || !validImage(logoUrl) || !validImage(coverUrl) || !Number.isFinite(deliveryFee) || deliveryFee < 0 || deliveryFee > 100000 || (!deliveryEnabled && !pickupEnabled)) return res.status(400).json({success:false,message:"تحقق من اسم المتجر والألوان وروابط الصور"});
+  const requestedSlug = typeof req.body?.slug === "string" ? req.body.slug.trim().toLowerCase() : "";
+  const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug) && requestedSlug.length >= 3 && requestedSlug.length <= 50;
+  if (req.body?.slug !== undefined && !validSlug) return res.status(400).json({success:false,message:"رابط المتجر يجب أن يحتوي على 3 إلى 50 حرفاً إنجليزياً صغيراً أو أرقاماً، ويمكن استعمال الشرطة (-) بين الكلمات."});
   try {
-    const r = await req.app.locals.pool.query("UPDATE stores SET name=$1,description=$2,phone=$3,logo_url=$4,cover_url=$5,theme_primary=$6,theme_secondary=$7,theme_accent=$8,delivery_fee=$9,delivery_enabled=$10,pickup_enabled=$11,updated_at=NOW() WHERE owner_user_id=$12 RETURNING id,name,slug,description,wilaya,commune,phone,logo_url,cover_url,theme_primary,theme_secondary,theme_accent,delivery_fee,delivery_enabled,pickup_enabled,store_status",[name,description,phone,logoUrl,coverUrl,primary,secondary,accent,deliveryFee,deliveryEnabled,pickupEnabled,req.user.id]);
+    const r = await req.app.locals.pool.query(
+      "UPDATE stores SET name=$1,description=$2,phone=$3,logo_url=$4,cover_url=$5,theme_primary=$6,theme_secondary=$7,theme_accent=$8,delivery_fee=$9,delivery_enabled=$10,pickup_enabled=$11,slug=COALESCE(NULLIF($12,''),slug),updated_at=NOW() WHERE owner_user_id=$13 RETURNING id,name,slug,description,wilaya,commune,phone,logo_url,cover_url,theme_primary,theme_secondary,theme_accent,delivery_fee,delivery_enabled,pickup_enabled,store_status",
+      [name,description,phone,logoUrl,coverUrl,primary,secondary,accent,deliveryFee,deliveryEnabled,pickupEnabled,requestedSlug,req.user.id]
+    );
     if (!r.rows.length) return res.status(404).json({success:false,message:"لم يتم العثور على متجرك"});
     return res.json({success:true,message:"تم حفظ هوية المتجر بنجاح",store:r.rows[0]});
   } catch (e) {
     console.error("Update store error:",e.message);
+    if (e.code === "23505") return res.status(409).json({success:false,message:"هذا الرابط مستخدم من متجر آخر. اختر رابطاً مختلفاً."});
     return res.status(500).json({success:false,message:"تعذر حفظ إعدادات المتجر"});
   }
 });
