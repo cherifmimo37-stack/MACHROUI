@@ -502,7 +502,7 @@ async function loadHomeProducts(category = "") {
     productList.innerHTML = products.map(p => {
       const image = p.image_url
         ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + escapeHTML(p.name) + '" style="width:100%;height:100%;object-fit:cover">'
-        : "🛍️";
+        : '<img src="/product-placeholder.svg" alt="الصورة الافتراضية للمنتج" style="width:100%;height:100%;object-fit:cover">';
       const shareUrl = "/share/product/" + encodeURIComponent(p.id);
       return '<article class="product"><div class="product-picture">' + image +
         '</div><div class="product-info"><h3>' + escapeHTML(p.name) +
