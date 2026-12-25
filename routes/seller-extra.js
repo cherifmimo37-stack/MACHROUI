@@ -55,7 +55,7 @@ router.patch("/store", async (req, res) => {
 /* Authenticated server-side image uploads. Secrets remain on Render. */
 const imageUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => {
     const allowed = ["image/jpeg", "image/png", "image/webp"];
     if (!allowed.includes(file.mimetype)) return cb(new Error("اختر صورة JPG أو PNG أو WEBP فقط."));
@@ -72,11 +72,34 @@ function hasValidImageHeader(file) {
   return jpeg || png || webp;
 }
 
+// Verify ImageKit credentials without exposing keys or uploading a file.
+router.get("/media/status", async (req, res) => {
+  const privateKey = String(process.env.IMAGEKIT_PRIVATE_KEY || "").trim();
+  if (!privateKey) {
+    return res.status(503).json({ success:false, configured:false, message:"مفتاح ImageKit الخاص غير موجود في إعدادات Render." });
+  }
+  try {
+    const check = await fetch("https://api.imagekit.io/v1/files?limit=1", {
+      method:"GET",
+      headers:{ Authorization:"Basic " + Buffer.from(privateKey + ":").toString("base64") },
+      signal:AbortSignal.timeout(10000)
+    });
+    if (check.ok) return res.json({ success:true, configured:true, message:"الاتصال بـ ImageKit ناجح ومفتاح الرفع صالح." });
+    if (check.status === 401) return res.status(502).json({ success:false, configured:true, message:"ImageKit رفض المفتاح الخاص: المفتاح غير صحيح أو تم إلغاؤه. حدّث IMAGEKIT_PRIVATE_KEY في Render." });
+    if (check.status === 403) return res.status(502).json({ success:false, configured:true, message:"المفتاح لا يملك صلاحية الوصول إلى مكتبة الصور في ImageKit." });
+    console.error("ImageKit credential check failed:", check.status);
+    return res.status(502).json({ success:false, configured:true, message:"تعذر التحقق من ImageKit حالياً (HTTP " + check.status + ")." });
+  } catch (error) {
+    console.error("ImageKit credential check error:", error.message);
+    return res.status(502).json({ success:false, configured:true, message:"تعذر الاتصال بخدمة ImageKit. تحقق من الاتصال ثم أعد المحاولة." });
+  }
+});
+
 router.post("/media/upload", (req, res) => {
   imageUpload.single("file")(req, res, async (uploadError) => {
     if (uploadError) {
       const message = uploadError.code === "LIMIT_FILE_SIZE"
-        ? "حجم الصورة يتجاوز 5 ميغابايت."
+        ? "حجم الصورة يتجاوز 10 ميغابايت."
         : (uploadError.message || "تعذر استقبال الصورة.");
       return res.status(400).json({ success:false, message });
     }
@@ -106,12 +129,19 @@ router.post("/media/upload", (req, res) => {
       const uploadResponse = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
         method:"POST",
         headers:{ Authorization:"Basic " + Buffer.from(privateKey + ":").toString("base64") },
-        body:form
+        body:form,
+        signal:AbortSignal.timeout(45000)
       });
       const uploaded = await uploadResponse.json().catch(() => ({}));
       if (!uploadResponse.ok) {
-        console.error("ImageKit upload failed:", uploadResponse.status, uploaded?.message || "Unknown error");
-        return res.status(502).json({ success:false, message:"رفضت خدمة ImageKit رفع الصورة. تحقق من Private Key وحدود الحساب." });
+        const providerMessage = String(uploaded?.message || uploaded?.help || "").replace(/\\s+/g, " ").trim().slice(0, 220);
+        console.error("ImageKit upload failed:", uploadResponse.status, providerMessage || "No provider message");
+        let message = providerMessage || "لم تقبل خدمة ImageKit الصورة.";
+        if (uploadResponse.status === 401) message = "مفتاح ImageKit الخاص غير صحيح أو ملغى. افحص IMAGEKIT_PRIVATE_KEY في Render.";
+        else if (uploadResponse.status === 403) message = "مفتاح ImageKit لا يملك صلاحية رفع الصور.";
+        else if (uploadResponse.status === 429) message = "تم تجاوز حد طلبات ImageKit. انتظر قليلاً ثم أعد المحاولة.";
+        else if (uploadResponse.status >= 500) message = "خدمة ImageKit تواجه عطلاً مؤقتاً. أعد المحاولة لاحقاً.";
+        return res.status(502).json({ success:false, message:"فشل الرفع (ImageKit " + uploadResponse.status + "): " + message });
       }
       if (!uploaded?.url) {
         console.error("ImageKit upload response did not include a URL.");
@@ -120,7 +150,7 @@ router.post("/media/upload", (req, res) => {
       return res.json({ success:true, url:uploaded.url });
     } catch (error) {
       console.error("ImageKit server upload failed:", error.message);
-      return res.status(502).json({ success:false, message:"تعذر رفع الصورة إلى ImageKit. حاول مجدداً." });
+      return res.status(502).json({ success:false, message:error.name === "TimeoutError" ? "انتهت مهلة رفع الصورة. جرّب صورة أصغر أو اتصالاً أقوى." : "تعذر الاتصال بخدمة ImageKit: " + String(error.message || "خطأ غير معروف").slice(0,160) });
     }
   });
 });

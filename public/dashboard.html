@@ -214,7 +214,7 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
             </select>
           </div>
 
-          <div class="field full"><label for="productImages">صور المنتج (حتى 8 صور)</label><div class="image-upload"><input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="upload-hint">اختر الصور من الهاتف أو الكمبيوتر. JPG وPNG وWEBP، بحد أقصى 5 ميغابايت للصورة.</p><div id="productImagePreviews" class="image-previews"></div></div></div>
+          <div class="field full"><label for="productImages">صور المنتج (حتى 8 صور)</label><div class="image-upload"><input id="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="upload-hint">اختر الصور من الهاتف أو الكمبيوتر. JPG وPNG وWEBP، بحد أقصى 10 ميغابايت للصورة.</p><div id="productImagePreviews" class="image-previews"></div><button type="button" class="btn btn-light" id="testImageService" style="margin-top:10px">فحص خدمة رفع الصور</button></div></div>
 
           <div class="field full">
             <label for="productDescription">وصف المنتج</label>
@@ -609,8 +609,20 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
   finally { if (button) button.disabled = false; }
 });
 
+document.getElementById("testImageService")?.addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  button.disabled=true;button.textContent="جارٍ فحص خدمة الصور…";
+  try{
+    const response=await fetch("/api/seller/media/status",{credentials:"same-origin"});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.success)throw new Error(result.message||"تعذر فحص خدمة الصور.");
+    MACHROUI.notify(result.message);
+  }catch(error){MACHROUI.notify(error.message);}
+  finally{button.disabled=false;button.textContent="فحص خدمة رفع الصور";}
+});
+
 async function uploadImageFile(file,purpose){
-  if(!file || !["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>5*1024*1024) throw new Error("اختر صورة JPG أو PNG أو WEBP لا يتجاوز حجمها 5 ميغابايت.");
+  if(!file || !["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>10*1024*1024) throw new Error("اختر صورة JPG أو PNG أو WEBP لا يتجاوز حجمها 10 ميغابايت.");
   const form=new FormData();
   form.append("file",file);
   form.append("purpose",purpose);
