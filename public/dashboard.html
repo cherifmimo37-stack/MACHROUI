@@ -403,13 +403,15 @@ function renderProducts() {
   });
   document.getElementById("productResultsCount").textContent = visibleProducts.length + " منتج";
   list.innerHTML = visibleProducts.length ? visibleProducts.map(p => {
-    const image = p.image_url
-      ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + escapeHTML(p.name) + '">'
-      : '<div class="product-img" style="height:145px;display:grid;place-items:center;font-size:42px;background:#f1eaf7">🛍️</div>';
-    return '<article class="product-card">' + image + '<div class="info"><h3>' +
-      escapeHTML(p.name) + '</h3><p>' + escapeHTML(p.category || "بدون تصنيف") +
-      ' · ' + (p.product_status === "active" ? "منشور" : "مخفي") +
-      '</p>' + (p.stock_quantity === null || p.stock_quantity === undefined ? '': '<span class="stock-indicator '+(Number(p.stock_quantity)<=5?"low":"")+'">' + (Number(p.stock_quantity)<=5?"مخزون منخفض":"المخزون") + ': ' + Number(p.stock_quantity) + '</span>') + '<div class="price">' + money(p.price) + '</div>' +
+    const fallbackImage = "https://images.unsplash.com/photo-1772453609632-2f4aa857f56e?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=75&w=900";
+    const imageUrl = p.image_url || fallbackImage;
+    const image = '<div class="seller-product-media"><img src="' + escapeHTML(imageUrl) + '" alt="' + escapeHTML(p.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + fallbackImage + '\'"><span class="seller-product-status ' + (p.product_status === "active" ? "is-published" : "is-hidden") + '">' + (p.product_status === "active" ? "منشور" : "مخفي") + '</span><span class="seller-product-photo-label">' + (p.image_url ? "صورة المنتج" : "صورة توضيحية") + '</span></div>';
+    const stock = p.stock_quantity === null || p.stock_quantity === undefined
+      ? '<span class="seller-product-stock stock-untracked">المخزون غير محدد</span>'
+      : '<span class="seller-product-stock ' + (Number(p.stock_quantity) <= 5 ? "stock-low" : "stock-ok") + '">' + (Number(p.stock_quantity) <= 5 ? "مخزون منخفض" : "متوفر") + ' · ' + Number(p.stock_quantity) + ' قطعة</span>';
+    return '<article class="product-card seller-product-card">' + image + '<div class="info"><div class="seller-product-title-row"><h3>' +
+      escapeHTML(p.name) + '</h3></div><p class="seller-product-category">' + escapeHTML(p.category || "بدون تصنيف") +
+      '</p><div class="seller-product-meta">' + stock + '</div><div class="seller-product-price-row"><span>السعر</span><strong class="price">' + money(p.price) + '</strong></div>' +
       '<div class="product-actions">' +
       (store && store.slug && p.product_status === "active" ? '<button class="share-product" type="button" data-machroui-share="native" data-url="/share/product/' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name + " — " + store.name) + '"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>مشاركة</button>' : '') +
       '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')"><svg viewBox="0 0 24 24"><path d="m4 16-.8 4.8L8 20l11-11-4-4zM13.5 6.5l4 4"/></svg>تعديل</button>' +
