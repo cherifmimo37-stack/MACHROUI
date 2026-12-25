@@ -478,9 +478,11 @@ async function loadStore() {
   document.getElementById("settingsDescription").value = store.description || "";
   document.getElementById("storeLogoUrl").value = store.logo_url || "";
   document.getElementById("storeCoverUrl").value = store.cover_url || "";
-  document.getElementById("themePrimary").value = store.theme_primary || "#58317d";
-  document.getElementById("themeSecondary").value = store.theme_secondary || "#241437";
-  document.getElementById("themeAccent").value = store.theme_accent || "#d7b36a";
+  document.getElementById("themePrimary").value = store.theme_primary || "#1877f2";
+  document.getElementById("themeSecondary").value = store.theme_secondary || "#102d50";
+  document.getElementById("themeAccent").value = store.theme_accent || "#e0a800";
+  const currentPalette = [document.getElementById("themePrimary").value,document.getElementById("themeSecondary").value,document.getElementById("themeAccent").value].join("|");
+  document.querySelectorAll("[data-palette]").forEach(item=>item.classList.toggle("active",item.dataset.palette.toLowerCase()===currentPalette.toLowerCase()));
   document.getElementById("settingsDeliveryFee").value = store.delivery_fee ?? 0;
   document.getElementById("settingsDeliveryEnabled").checked = store.delivery_enabled !== false;
   document.getElementById("settingsPickupEnabled").checked = store.pickup_enabled !== false;
