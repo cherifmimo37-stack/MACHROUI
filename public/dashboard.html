@@ -336,7 +336,7 @@ function renderProducts() {
       escapeHTML(p.name) + '</h3><p>' + escapeHTML(p.category || "بدون تصنيف") +
       ' · ' + (p.product_status === "active" ? "منشور" : "مخفي") +
       '</p><div class="price">' + money(p.price) + '</div>' +
-+ '<div class="product-actions">' +
+      '<div class="product-actions">' +
       (store && store.slug && p.product_status === "active" ? '<button class="share-product" type="button" data-machroui-share="native" data-url="/share/product/' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name + " — " + store.name) + '"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>مشاركة</button>' : '') +
       '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')"><svg viewBox="0 0 24 24"><path d="m4 16-.8 4.8L8 20l11-11-4-4zM13.5 6.5l4 4"/></svg>تعديل</button>' +
       (p.product_status === "active"
