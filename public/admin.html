@@ -136,7 +136,7 @@ async function changeStatus(type,id,status){
  const collection=type==="store"?data.stores:type==="product"?data.products:data.users;
  const item=collection.find(x=>String(x.id)===String(id));if(!item)return;
  const isStore=type==="store",isProduct=type==="product",name=isStore?item.name:isProduct?item.name:item.full_name,action=labels[status]||status;
- if(!confirm("هل تريد فعلاً "+(isProduct?(status==="active"?"نشر":"إخفاء"):action)+" "+(isStore?"المتجر":isProduct?"المنتج":"الحساب")+" «"+name+"»؟"))return;
+ if(!await MACHROUI.confirm("هل تريد فعلاً "+(isProduct?(status==="active"?"نشر":"إخفاء"):action)+" "+(isStore?"المتجر":isProduct?"المنتج":"الحساب")+" «"+name+"»؟"))return;
  const endpoint=isStore?"/api/admin/stores/":isProduct?"/api/admin/products/":"/api/admin/users/";
  try{await api(endpoint+encodeURIComponent(id)+(isProduct?"/status":"/status"),{method:"PATCH",body:JSON.stringify({status})});await loadAll();toast(isProduct?(status==="active"?"تم نشر المنتج.":"تم إخفاء المنتج."):"تم تحديث الحالة بنجاح.");}
  catch(e){toast(e.message,true);}
@@ -149,9 +149,10 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;changeStatus(b.dataset.action,b.dataset.id,b.dataset.status);});
 $("refreshBtn").addEventListener("click",()=>loadAll().catch(()=>{}));
 $("setupForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api("/api/admin/setup",{method:"POST",body:JSON.stringify({setup_key:$("setupKey").value,full_name:$("adminName").value.trim(),phone:$("adminPhone").value.trim(),password:$("adminPassword").value})});location.reload();}catch(err){toast(err.message,true);}finally{b.disabled=false;}});
-$("logoutBtn").addEventListener("click",async()=>{if(!confirm("هل تريد تسجيل الخروج من لوحة الإدارة؟"))return;try{await api("/api/auth/logout",{method:"POST"});}catch{}location.href="login.html";});
+$("logoutBtn").addEventListener("click",async()=>{if(!await MACHROUI.confirm("هل تريد تسجيل الخروج من لوحة الإدارة؟"))return;try{await api("/api/auth/logout",{method:"POST"});}catch{}location.href="login.html";});
 init();
 </script>
 <script src="/machroui-enhancements.js?v=20261226-premium2" defer></script>
+<script src="/machroui-feedback.js?v=20261226"></script>
 </body>
 </html>
