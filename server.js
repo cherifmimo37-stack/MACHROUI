@@ -205,7 +205,7 @@ app.get("/s/:slug", async (req, res, next) => {
   try {
     const found = await pool.query("SELECT slug FROM stores WHERE slug=$1 AND store_status='active' LIMIT 1", [slug]);
     if (!found.rows.length) return res.status(404).sendFile(path.join(publicDirectory, "404.html"));
-    return res.redirect(301, "/store.html?slug=" + encodeURIComponent(slug));
+    return res.redirect(302, "/store.html?slug=" + encodeURIComponent(slug));
   } catch (error) {
     console.error("Short store link error:", error.message);
     return res.status(500).send("تعذر فتح المتجر حالياً");
