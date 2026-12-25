@@ -169,6 +169,34 @@ app.get("/api", (req, res) => {
   });
 });
 
+// Social preview endpoint: crawlers receive the product and store title before redirecting visitors.
+function shareEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
+}
+app.get("/share/product/:id", async (req, res) => {
+  const productId = req.params.id;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId) || !pool) return res.status(404).send("Product not found");
+  try {
+    const result = await pool.query(
+      "SELECT p.id,p.name,p.description,p.price,s.name AS store_name,s.slug,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id WHERE p.id=$1 AND p.product_status='active' AND s.store_status='active' LIMIT 1",
+      [productId]
+    );
+    if (!result.rows.length) return res.status(404).send("Product not found");
+    const product = result.rows[0];
+    const origin = req.protocol + "://" + req.get("host");
+    const destination = origin + "/store.html?slug=" + encodeURIComponent(product.slug) + "&product_id=" + encodeURIComponent(product.id);
+    const shareUrl = origin + "/share/product/" + encodeURIComponent(product.id);
+    const title = product.name + " — " + product.store_name;
+    const description = product.description || ("اكتشف " + product.name + " في متجر " + product.store_name + " على منصة مشروعي.");
+    const imageUrl = product.image_url || (origin + "/favicon.ico");
+    res.set("Cache-Control", "public, max-age=300");
+    return res.type("html").send("<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + shareEscape(title) + "</title><meta name=\"description\" content=\"" + shareEscape(description) + "\"><meta property=\"og:type\" content=\"product\"><meta property=\"og:locale\" content=\"ar_DZ\"><meta property=\"og:site_name\" content=\"مشروعي\"><meta property=\"og:title\" content=\"" + shareEscape(title) + "\"><meta property=\"og:description\" content=\"" + shareEscape(description) + "\"><meta property=\"og:image\" content=\"" + shareEscape(imageUrl) + "\"><meta property=\"og:url\" content=\"" + shareEscape(shareUrl) + "\"><meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"" + shareEscape(title) + "\"><meta name=\"twitter:description\" content=\"" + shareEscape(description) + "\"><meta name=\"twitter:image\" content=\"" + shareEscape(imageUrl) + "\"><meta http-equiv=\"refresh\" content=\"0;url=" + shareEscape(destination) + "\"></head><body><p>جارٍ فتح المنتج: <a href=\"" + shareEscape(destination) + "\">" + shareEscape(title) + "</a></p><script>location.replace(" + JSON.stringify(destination) + ");</script></body></html>");
+  } catch (error) {
+    console.error("Product share preview error:", error.message);
+    return res.status(500).send("Unable to open product");
+  }
+});
+
 // تقديم صفحات الموقع من مجلد public فقط
 const publicDirectory = path.join(__dirname, "public");
 
