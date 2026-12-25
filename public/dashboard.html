@@ -478,9 +478,9 @@ async function loadStore() {
   document.getElementById("settingsDescription").value = store.description || "";
   document.getElementById("storeLogoUrl").value = store.logo_url || "";
   document.getElementById("storeCoverUrl").value = store.cover_url || "";
-  document.getElementById("themePrimary").value = store.theme_primary || "#1877f2";
-  document.getElementById("themeSecondary").value = store.theme_secondary || "#102d50";
-  document.getElementById("themeAccent").value = store.theme_accent || "#e0a800";
+  document.getElementById("themePrimary").value = (store.theme_primary && store.theme_primary.toLowerCase() !== "#58317d" ? store.theme_primary : "#1877f2");
+  document.getElementById("themeSecondary").value = (store.theme_secondary && store.theme_secondary.toLowerCase() !== "#241437" ? store.theme_secondary : "#102d50");
+  document.getElementById("themeAccent").value = (store.theme_accent && store.theme_accent.toLowerCase() !== "#d7b36a" ? store.theme_accent : "#e0a800");
   const currentPalette = [document.getElementById("themePrimary").value,document.getElementById("themeSecondary").value,document.getElementById("themeAccent").value].join("|");
   document.querySelectorAll("[data-palette]").forEach(item=>item.classList.toggle("active",item.dataset.palette.toLowerCase()===currentPalette.toLowerCase()));
   document.getElementById("settingsDeliveryFee").value = store.delivery_fee ?? 0;
