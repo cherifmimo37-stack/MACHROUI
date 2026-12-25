@@ -128,11 +128,13 @@ function renderProducts() {
       store: document.getElementById("storeTitle").textContent,
       price: p.price || 0
     });
+    const shareParams = new URLSearchParams({slug: slug || "", product_id: p.id});
+    const shareUrl = "store.html?" + shareParams.toString();
     return '<article class="product"><div class="product-img">' + image +
       '</div>' + thumbs + '<div class="product-body"><h3>' + name + '</h3><p>' +
       description + '</p><div class="price">' + money(p.price) +
       '</div><button class="order" type="button" onclick="location.href=\'order.html?' +
-      query.toString() + '\'">اطلب الآن</button><button class="add-cart" type="button" data-id="' + escapeHTML(p.id) + '" data-name="' + name + '" data-price="' + Number(p.price) + '" data-image="' + escapeHTML(images[0] || "") + '">أضف إلى السلة</button><button class="save-favorite" type="button" data-id="' + escapeHTML(p.id) + '">♡ حفظ في المفضلة</button></div></article>';
+      query.toString() + '\'">اطلب الآن</button><button class="add-cart" type="button" data-id="' + escapeHTML(p.id) + '" data-name="' + name + '" data-price="' + Number(p.price) + '" data-image="' + escapeHTML(images[0] || "") + '">أضف إلى السلة</button><button class="save-favorite" type="button" data-id="' + escapeHTML(p.id) + '">♡ حفظ في المفضلة</button><div class="machroui-share-actions"><button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="' + escapeHTML(shareUrl) + '" data-title="' + name + '">نسخ الرابط</button><button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="' + escapeHTML(shareUrl) + '" data-title="' + name + '">فايسبوك</button></div></div></article>';
   }).join("");
   productsNode.querySelectorAll(".add-cart").forEach(button=>button.addEventListener("click",()=>addCartItem(button)));
   productsNode.querySelectorAll(".save-favorite").forEach(button=>button.addEventListener("click",()=>saveFavorite(button)));
