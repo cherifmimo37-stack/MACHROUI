@@ -98,6 +98,7 @@ app.use("/api/orders", rateLimit({ windowMs: 15 * 60 * 1000, limit: 40, standard
 // ربط نظام الطلبات والتتبع وإدارة حالات الطلب
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin/setup", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: "draft-7", legacyHeaders: false }));
+app.use("/api/admin/password-reset", rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: "draft-7", legacyHeaders: false }));
 app.use("/api/admin", adminRoutes);
 
 // تهيئة التصنيفات الأساسية بشكل آمن دون حذف أو استبدال بيانات موجودة
