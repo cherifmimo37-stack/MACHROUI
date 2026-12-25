@@ -65,8 +65,10 @@ router.post("/setup", async (req, res) => {
 
 
 router.get("/setup-status", async (req,res) => {
+  const pool = req.app.locals.pool;
+  if (!pool) return res.status(503).json({success:false,message:"قاعدة البيانات غير متصلة حالياً"});
   try {
-    const r = await req.app.locals.pool.query("SELECT EXISTS(SELECT 1 FROM users WHERE role='admin') AS has_admin");
+    const r = await pool.query("SELECT EXISTS(SELECT 1 FROM users WHERE role='admin') AS has_admin");
     return res.json({success:true,setup_available:!r.rows[0].has_admin && typeof process.env.ADMIN_SETUP_KEY === "string" && process.env.ADMIN_SETUP_KEY.length >= 32});
   } catch(e) {
     console.error("Admin setup status error:",e.message);
@@ -172,6 +174,36 @@ router.get("/orders", async (req,res) => {
   } catch(e) {
     console.error("Admin orders error:",e.message);
     return res.status(500).json({success:false,message:"تعذر تحميل الطلبات"});
+  }
+});
+
+
+router.get("/products", async (req,res) => {
+  try {
+    const r = await req.app.locals.pool.query(
+      "SELECT p.id,p.name,p.description,p.price,p.stock_quantity,p.product_status,p.created_at,s.name AS store_name,s.slug AS store_slug,u.full_name AS seller_name,c.name AS category,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.display_order LIMIT 1) AS image_url FROM products p JOIN stores s ON s.id=p.store_id JOIN users u ON u.id=s.owner_user_id LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC LIMIT 300"
+    );
+    return res.json({success:true,products:r.rows});
+  } catch(e) {
+    console.error("Admin products error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر تحميل المنتجات"});
+  }
+});
+
+router.patch("/products/:id/status", async (req,res) => {
+  const id=req.params.id,status=req.body?.status;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) || !["active","inactive"].includes(status))
+    return res.status(400).json({success:false,message:"بيانات المنتج أو الحالة غير صحيحة"});
+  try {
+    const r=await req.app.locals.pool.query(
+      "UPDATE products SET product_status=$1,updated_at=NOW() WHERE id=$2 RETURNING id,name,product_status",
+      [status,id]
+    );
+    if(!r.rows.length)return res.status(404).json({success:false,message:"المنتج غير موجود"});
+    return res.json({success:true,product:r.rows[0],message:status==="active"?"تم نشر المنتج":"تم إخفاء المنتج من المنصة"});
+  } catch(e) {
+    console.error("Admin product status error:",e.message);
+    return res.status(500).json({success:false,message:"تعذر تحديث حالة المنتج"});
   }
 });
 

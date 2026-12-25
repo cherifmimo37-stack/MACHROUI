@@ -44,13 +44,14 @@ router.post("/", async (req, res) => {
   const phone=normalizePhone(req.body?.customer_phone);
   const wilaya=cleanText(req.body?.wilaya,50);
   const commune=cleanText(req.body?.commune,70);
-  const address=cleanText(req.body?.delivery_address,180);
-  const notes=cleanText(req.body?.customer_notes,500);
   const deliveryMethod=req.body?.delivery_method??"direct";
   if(!["direct","pickup"].includes(deliveryMethod)) return res.status(400).json({success:false,message:"طريقة الاستلام غير صحيحة"});
+  const submittedAddress=cleanText(req.body?.delivery_address,180);
+  const address=deliveryMethod==="pickup"?(submittedAddress||"استلام من المتجر"):submittedAddress;
+  const notes=cleanText(req.body?.customer_notes,500);
   const rawItems=Array.isArray(req.body?.items)?req.body.items:[{product_id:req.body?.product_id,quantity:req.body?.quantity}];
 
-  if(name.length<3||!phone||!wilaya||commune.length<2||address.length<5||rawItems.length<1||rawItems.length>30){
+  if(name.length<3||!phone||!wilaya||commune.length<2||(deliveryMethod==="direct"&&address.length<5)||rawItems.length<1||rawItems.length>30){
     return res.status(400).json({success:false,message:"تحقق من بيانات الزبون والعنوان وأضف منتجات صالحة للسلة"});
   }
 
@@ -272,6 +273,14 @@ router.delete("/seller/:id", async (req, res) => {
     if (!owned.rows.length) {
       await client.query("ROLLBACK");
       return res.status(404).json({ success:false, message:"الطلب غير موجود في متجرك" });
+    }
+    const linked = await client.query(
+      "SELECT EXISTS(SELECT 1 FROM reviews WHERE order_id=$1) AS has_review, EXISTS(SELECT 1 FROM delivery_shipments WHERE order_id=$1) AS has_shipment",
+      [id]
+    );
+    if (linked.rows[0].has_review || linked.rows[0].has_shipment) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({success:false,message:"لا يمكن حذف هذا الطلب لأنه مرتبط بتقييم أو شحنة. احتفظ به في السجل بدلاً من حذفه."});
     }
     await client.query("DELETE FROM notifications WHERE related_order_id=$1", [id]);
     await client.query("DELETE FROM order_status_history WHERE order_id=$1", [id]);

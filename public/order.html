@@ -18,6 +18,7 @@
 </style>
 
 <link rel="stylesheet" href="/machroui-theme.css?v=20261226-premium2">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
 
@@ -163,8 +164,18 @@ function updateTotal() {
   const quantity = Math.max(1, Math.min(99, Number(field.value) || 1));
   field.value = quantity;
   const format = value => value.toLocaleString("fr-DZ") + " دج";
+  const method=document.getElementById("deliveryMethod").value;
+  const fee=method==="direct"&&storeDelivery.delivery_enabled?Number(storeDelivery.delivery_fee||0):0;
   document.getElementById("unitPrice").textContent = format(product.price);
-  document.getElementById("total").textContent = format(product.price * quantity);
+  document.getElementById("deliveryFee").textContent = format(fee);
+  document.getElementById("total").textContent = format(product.price * quantity + fee);
+  syncAddressRequirement();
+}
+function syncAddressRequirement(){
+  const field=document.getElementById("address"),label=document.querySelector('label[for="address"]');
+  const pickup=document.getElementById("deliveryMethod").value==="pickup";
+  field.required=!pickup;
+  if(label)label.textContent=pickup?"العنوان (اختياري عند الاستلام)":"العنوان بالتفصيل *";
 }
 document.getElementById("quantity").addEventListener("input", updateTotal);
 
@@ -190,10 +201,11 @@ async function loadProduct() {
     if(storeDelivery.delivery_enabled){const option=document.createElement("option");option.value="direct";option.textContent="التوصيل إلى العنوان · "+Number(storeDelivery.delivery_fee).toLocaleString("fr-DZ")+" دج";deliverySelect.appendChild(option);}
     if(storeDelivery.pickup_enabled){const option=document.createElement("option");option.value="pickup";option.textContent="الاستلام من المتجر مجاناً";deliverySelect.appendChild(option);}
     if(!deliverySelect.options.length){submit.disabled=true;submit.textContent="لا توجد طريقة استلام متاحة";return;}
-    deliverySelect.addEventListener("change",updateTotal);
+    deliverySelect.addEventListener("change",()=>{syncAddressRequirement();updateTotal();});
     document.getElementById("productName").textContent = product.name;
     document.getElementById("storeName").textContent = product.store;
     document.getElementById("productIcon").textContent = "🛍️";
+    syncAddressRequirement();
     updateTotal();
     if (data.product.stock_quantity !== null && Number(data.product.stock_quantity) < 1) {
       submit.textContent = "المنتج غير متوفر حالياً";
@@ -209,6 +221,7 @@ async function loadProduct() {
 }
 const form = document.getElementById("orderForm");
 const submit = form.querySelector("button[type=submit]");
+let orderSubmitted=false;
 form.addEventListener("submit", async event => {
   event.preventDefault();
   if (!product.id) {
@@ -247,12 +260,14 @@ form.addEventListener("submit", async event => {
       "</strong></p><p>المجموع: <strong>" + Number(data.order.total_amount).toLocaleString("fr-DZ") + " دج</strong></p><p>احتفظ برقم الطلب ورقم هاتفك لمتابعة الحالة.</p>" +
       '<a class="submit" style="display:block;text-align:center;text-decoration:none" href="track-order.html?' +
       tracking.toString() + '">متابعة الطلب</a>';
-    form.reset();
+    orderSubmitted=true;
+    form.hidden=true;
+    submit.disabled=true;
+    submit.textContent="تم إرسال الطلب";
   } catch (error) {
     alert(error.message || "حدث خطأ غير متوقع");
   } finally {
-    submit.disabled = false;
-    submit.textContent = "تأكيد معلومات الطلب";
+    if(!orderSubmitted){submit.disabled = false;submit.textContent = "تأكيد معلومات الطلب";}
   }
 });
 updateTotal();

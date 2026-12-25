@@ -188,7 +188,7 @@ app.get("/share/product/:id", async (req, res) => {
     const shareUrl = origin + "/share/product/" + encodeURIComponent(product.id);
     const title = product.name + " — " + product.store_name;
     const description = product.description || ("اكتشف " + product.name + " في متجر " + product.store_name + " على منصة مشروعي.");
-    const imageUrl = product.image_url || (origin + "/favicon.ico");
+    const imageUrl = product.image_url || (origin + "/favicon.svg");
     res.set("Cache-Control", "public, max-age=300");
     return res.type("html").send("<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + shareEscape(title) + "</title><meta name=\"description\" content=\"" + shareEscape(description) + "\"><meta property=\"og:type\" content=\"product\"><meta property=\"og:locale\" content=\"ar_DZ\"><meta property=\"og:site_name\" content=\"مشروعي\"><meta property=\"og:title\" content=\"" + shareEscape(title) + "\"><meta property=\"og:description\" content=\"" + shareEscape(description) + "\"><meta property=\"og:image\" content=\"" + shareEscape(imageUrl) + "\"><meta property=\"og:url\" content=\"" + shareEscape(shareUrl) + "\"><meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"" + shareEscape(title) + "\"><meta name=\"twitter:description\" content=\"" + shareEscape(description) + "\"><meta name=\"twitter:image\" content=\"" + shareEscape(imageUrl) + "\"><meta http-equiv=\"refresh\" content=\"0;url=" + shareEscape(destination) + "\"></head><body><p>جارٍ فتح المنتج: <a href=\"" + shareEscape(destination) + "\">" + shareEscape(title) + "</a></p><script>location.replace(" + JSON.stringify(destination) + ");</script></body></html>");
   } catch (error) {
@@ -209,11 +209,13 @@ app.use(
   })
 );
 
-// معالجة المسارات غير الموجودة
+// صفحة 404 مخصصة للزوار، مع إبقاء استجابات API بصيغة JSON.
 app.use((req, res) => {
-  return res.status(404).json({
-    success: false,
-    message: "المسار المطلوب غير موجود"
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({ success:false, message:"المسار المطلوب غير موجود" });
+  }
+  return res.status(404).sendFile(path.join(publicDirectory, "404.html"), error => {
+    if (error && !res.headersSent) res.status(404).type("text").send("الصفحة غير موجودة");
   });
 });
 

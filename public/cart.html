@@ -17,6 +17,7 @@ main{max-width:1050px;margin:26px auto;padding:0 15px 40px}.heading{text-align:c
 @media(max-width:430px){.cart-item{grid-template-columns:64px 1fr;gap:9px}.cart-item img{width:64px;height:64px}.cart-item>button{grid-column:2;justify-self:start}.row{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="/machroui-theme.css?v=20261226-premium2">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
 <header><div class="brand">مشروعي <span>| MACHROUI</span></div><a href="stores.html">متابعة التسوق ←</a></header>
@@ -54,8 +55,19 @@ function render(){
  empty.style.display="none";layout.style.display="grid";
  document.getElementById("storeHeading").textContent="متجر: "+(cart[0].store_name||"");
  document.getElementById("items").innerHTML=cart.map((item,i)=>'<article class="cart-item">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="'+esc(item.name)+'">':'<div class="empty">🛍️</div>')+'<div><h3>'+esc(item.name)+'</h3><p>'+money(item.price)+' للقطعة</p><div class="quantity"><button type="button" onclick="changeQty('+i+',-1)">−</button><span>'+item.quantity+'</span><button type="button" onclick="changeQty('+i+',1)">+</button></div></div><button class="remove" type="button" onclick="removeItem('+i+')">إزالة</button></article>').join("");
- const count=cart.reduce((s,x)=>s+x.quantity,0),total=cart.reduce((s,x)=>s+x.price*x.quantity,0);
- document.getElementById("count").textContent=count;document.getElementById("total").textContent=money(total);
+ const count=cart.reduce((s,x)=>s+x.quantity,0),subtotal=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ const method=document.getElementById("deliveryMethod").value,fee=method==="direct"&&storeOptions.delivery_enabled?Number(storeOptions.delivery_fee||0):0;
+ document.getElementById("count").textContent=count;
+ document.getElementById("subtotal").textContent=money(subtotal);
+ document.getElementById("deliveryFee").textContent=money(fee);
+ document.getElementById("total").textContent=money(subtotal+fee);
+ syncAddressRequirement();
+}
+function syncAddressRequirement(){
+ const field=document.getElementById("address"),label=document.querySelector('label[for="address"]');
+ const pickup=document.getElementById("deliveryMethod").value==="pickup";
+ field.required=!pickup;field.minLength=pickup?0:5;
+ if(label)label.textContent=pickup?"العنوان (اختياري عند الاستلام)":"العنوان بالتفصيل *";
 }
 function changeQty(i,d){cart[i].quantity=Math.max(1,Math.min(99,cart[i].quantity+d));save();render();}
 function removeItem(i){cart.splice(i,1);save();render();}
@@ -79,7 +91,7 @@ async function refreshCart(){
  if(storeOptions.delivery_enabled){const option=document.createElement("option");option.value="direct";option.textContent="التوصيل إلى العنوان · "+money(storeOptions.delivery_fee);select.appendChild(option);}
  if(storeOptions.pickup_enabled){const option=document.createElement("option");option.value="pickup";option.textContent="الاستلام من المتجر مجاناً";select.appendChild(option);}
  if(!select.options.length){alert("هذا المتجر لم يحدد خيارات الاستلام بعد.");}
- select.addEventListener("change",render);render();
+ select.addEventListener("change",()=>{syncAddressRequirement();render();});syncAddressRequirement();render();
 }
 document.getElementById("checkout").addEventListener("submit",async event=>{
  event.preventDefault();if(!cart.length)return;
@@ -96,7 +108,7 @@ document.getElementById("checkout").addEventListener("submit",async event=>{
  finally{button.disabled=false;button.textContent="تأكيد الطلب";}
 });
 async function prefill(){try{const r=await fetch("/api/auth/me",{credentials:"same-origin"});const d=await r.json();if(r.ok&&d.user?.role==="customer"){document.getElementById("customerName").value=d.user.fullName||"";document.getElementById("phone").value=d.user.phone||"";}}catch{}}
-document.getElementById("deliveryMethod").addEventListener("change",render);
+document.getElementById("deliveryMethod").addEventListener("change",()=>{syncAddressRequirement();render();});
 refreshCart();prefill();
 </script><script src="/machroui-enhancements.js?v=20261226-premium2" defer></script>
 </body></html>
