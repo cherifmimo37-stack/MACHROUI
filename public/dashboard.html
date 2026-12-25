@@ -336,14 +336,13 @@ function renderProducts() {
       escapeHTML(p.name) + '</h3><p>' + escapeHTML(p.category || "بدون تصنيف") +
       ' · ' + (p.product_status === "active" ? "منشور" : "مخفي") +
       '</p><div class="price">' + money(p.price) + '</div>' +
-      (store && store.slug && p.product_status === "active"
-        ? '<div class="machroui-share-actions"><button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="/share/product/' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name + " — " + store.name) + '"><svg class="machroui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4"/></svg>نسخ الرابط</button><button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="/share/product/' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name + " — " + store.name) + '"><svg class="machroui-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8z"/></svg>فايسبوك</button></div>'
-        : '') + '<div class="product-actions">' +
-      '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')">✎ تعديل</button>' +
++ '<div class="product-actions">' +
+      (store && store.slug && p.product_status === "active" ? '<button class="share-product" type="button" data-machroui-share="native" data-url="/share/product/' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name + " — " + store.name) + '"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>مشاركة</button>' : '') +
+      '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')"><svg viewBox="0 0 24 24"><path d="m4 16-.8 4.8L8 20l11-11-4-4zM13.5 6.5l4 4"/></svg>تعديل</button>' +
       (p.product_status === "active"
-        ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')">◉ إخفاء</button>'
-        : '<button class="btn btn-gold" type="button" onclick="setProductStatus(\'' + p.id + '\',\'active\')">↗ إعادة النشر</button>') +
-      '<button class="btn btn-danger" type="button" onclick="deleteProduct(\'' + p.id + '\')">⌫ حذف المنتج</button></div></div></article>';
+        ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg>إخفاء</button>'
+        : '<button class="btn btn-gold" type="button" onclick="setProductStatus(\'' + p.id + '\',\'active\')"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>إعادة النشر</button>') +
+      '<button class="btn btn-danger" type="button" onclick="deleteProduct(\'' + p.id + '\')"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>حذف المنتج</button></div></div></article>';
   }).join("");
   recent.innerHTML = products.slice(0,3).map(p =>
     '<div class="order-item"><strong>' + escapeHTML(p.name) + '</strong><p>' + money(p.price) + '</p></div>'
