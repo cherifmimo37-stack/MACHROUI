@@ -121,7 +121,7 @@ function renderProducts() {
     const description = escapeHTML(p.description || "تواصل مع صاحب المشروع لمعرفة التفاصيل");
     const images = Array.isArray(p.image_urls) && p.image_urls.length ? p.image_urls : (p.image_url ? [p.image_url] : []);
     const image = images.length
-      ? '<img class="main-product-image" src="' + escapeHTML(images[0]) + '" alt="' + name + '">'
+      ? '<img class="main-product-image" src="' + escapeHTML(images[0]) + '" alt="' + name + '" loading="lazy" onerror="this.onerror=null;this.src=\'/product-placeholder.svg\'">'
       : '<img class="main-product-image" src="/product-placeholder.svg" alt="الصورة الافتراضية للمنتج" loading="lazy">';
     const thumbs = images.length > 1 ? '<div class="gallery-thumbs">' + images.map((url,index) =>
       '<button class="gallery-thumb' + (index===0?' active':'') + '" type="button" data-image="' + escapeHTML(url) + '" aria-label="عرض صورة ' + (index+1) + '"><img src="' + escapeHTML(url) + '" alt=""></button>'
