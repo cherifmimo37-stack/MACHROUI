@@ -448,7 +448,7 @@ async function loadNotifications() {
 }
 async function markNotificationRead(id) {
   try { await api("/api/seller/notifications/" + encodeURIComponent(id) + "/read", {method:"PATCH"}); await loadNotifications(); }
-  catch (e) { alert(e.message); }
+  catch (e) { MACHROUI.notify(e.message); }
 }
 async function loadStore() {
   const data = await api("/api/seller/store");
@@ -495,24 +495,24 @@ async function editProduct(id) {
 }
 async function setProductStatus(id, status) {
   const question = status === "active" ? "هل تريد إعادة نشر هذا المنتج في متجرك؟" : "هل تريد إخفاء هذا المنتج من المتجر؟";
-  if (!confirm(question)) return;
+  if (!await MACHROUI.confirm(question)) return;
   try {
     await api("/api/seller/products/" + encodeURIComponent(id) + "/status", {
       method:"PATCH", body:JSON.stringify({status})
     });
     await loadProducts();
-    alert(status === "active" ? "تمت إعادة نشر المنتج." : "تم إخفاء المنتج.");
-  } catch (e) { alert(e.message); }
+    MACHROUI.notify(status === "active" ? "تمت إعادة نشر المنتج." : "تم إخفاء المنتج.");
+  } catch (e) { MACHROUI.notify(e.message); }
 }
 async function deleteProduct(id) {
   const product = products.find(item => item.id === id);
   if (!product) return;
-  if (!confirm("هل تريد حذف المنتج «" + product.name + "» نهائياً؟\nلن يظهر في متجرك. وستبقى تفاصيل الطلبات السابقة محفوظة.")) return;
+  if (!await MACHROUI.confirm("هل تريد حذف المنتج «" + product.name + "» نهائياً؟\nلن يظهر في متجرك. وستبقى تفاصيل الطلبات السابقة محفوظة.")) return;
   try {
     await api("/api/seller/products/" + encodeURIComponent(id), { method:"DELETE" });
     await loadProducts();
-    alert("تم حذف المنتج بنجاح.");
-  } catch (e) { alert(e.message); }
+    MACHROUI.notify("تم حذف المنتج بنجاح.");
+  } catch (e) { MACHROUI.notify(e.message); }
 }
 function resetProductForm() {
   document.getElementById("productForm").reset();
@@ -544,8 +544,8 @@ document.getElementById("productForm").addEventListener("submit", async event =>
     resetProductForm();
     await loadProducts();
     showPage("products");
-    alert("تم حفظ المنتج في قاعدة البيانات بنجاح.");
-  } catch (e) { alert(e.message); }
+    MACHROUI.notify("تم حفظ المنتج في قاعدة البيانات بنجاح.");
+  } catch (e) { MACHROUI.notify(e.message); }
   finally { if (button) { button.disabled = false; button.textContent = "حفظ المنتج"; } }
 });
 document.getElementById("settingsForm").addEventListener("submit", async event => {
@@ -580,8 +580,8 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
     if (store.logo_url) document.getElementById("sellerHeaderLogo").innerHTML = '<img src="' + escapeHTML(store.logo_url) + '" alt="شعار المتجر">';
     else document.getElementById("sellerHeaderLogo").innerHTML = '<svg viewBox="0 0 48 48"><path d="M7 20 11 8h26l4 12v20H7zM5 20h38M15 20v20m18-20v20M19 40V28h10v12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
     if (store.cover_url) { const image = 'linear-gradient(90deg,#0c274b99,#0c274b44),url("' + store.cover_url.replace(/['"\\]/g,"") + '")'; document.getElementById("sellerHeaderCover").style.backgroundImage = image; document.getElementById("settingsBrandCover").style.backgroundImage = image; document.getElementById("settingsBrandCover").style.backgroundSize = "cover"; } else { document.getElementById("sellerHeaderCover").style.backgroundImage = ""; document.getElementById("settingsBrandCover").style.backgroundImage = ""; updateBrandPreview(); }
-    alert("تم حفظ إعدادات متجرك بنجاح.");
-  } catch (e) { alert(e.message); }
+    MACHROUI.notify("تم حفظ إعدادات متجرك بنجاح.");
+  } catch (e) { MACHROUI.notify(e.message); }
   finally { if (button) button.disabled = false; }
 });
 
@@ -635,36 +635,36 @@ document.getElementById("removeStoreCover").addEventListener("click",()=>{
 });
 document.getElementById("productImages").addEventListener("change",async event=>{
   const files=Array.from(event.target.files||[]);event.target.value="";
-  if(productImageUrls.length+files.length>8){alert("يمكن إضافة 8 صور كحد أقصى للمنتج.");return;}
+  if(productImageUrls.length+files.length>8){MACHROUI.notify("يمكن إضافة 8 صور كحد أقصى للمنتج.");return;}
   try{for(const file of files){const url=await uploadImageFile(file,"product");productImageUrls.push(url);renderProductImagePreviews();}}
-  catch(error){alert(error.message);}
+  catch(error){MACHROUI.notify(error.message);}
 });
 document.getElementById("storeLogoFile").addEventListener("change",async event=>{
   const file=event.target.files?.[0];event.target.value="";if(!file)return;
   try{const url=await uploadImageFile(file,"logo");document.getElementById("storeLogoUrl").value=url;renderStoreImagePreview("storeLogoPreview",url);document.getElementById("sellerHeaderLogo").innerHTML='<img src="' + escapeHTML(url) + '" alt="شعار المتجر">';document.getElementById("settingsBrandLogo").innerHTML=document.getElementById("sellerHeaderLogo").innerHTML;}
-  catch(error){alert(error.message);}
+  catch(error){MACHROUI.notify(error.message);}
 });
 document.getElementById("storeCoverFile").addEventListener("change",async event=>{
   const file=event.target.files?.[0];event.target.value="";if(!file)return;
   try{const url=await uploadImageFile(file,"cover");document.getElementById("storeCoverUrl").value=url;renderStoreImagePreview("storeCoverPreview",url);const image='linear-gradient(90deg,#0c274b99,#0c274b44),url("'+url.replace(/['"\\]/g,"") + '")';document.getElementById("sellerHeaderCover").style.backgroundImage=image;document.getElementById("settingsBrandCover").style.backgroundImage=image;document.getElementById("settingsBrandCover").style.backgroundSize="cover";}
-  catch(error){alert(error.message);}
+  catch(error){MACHROUI.notify(error.message);}
 });
 
 async function deleteOrder(id, number) {
- if(!confirm("هل تريد حذف الطلب "+number+" نهائياً؟ لا يمكن التراجع عن هذا الإجراء."))return;
- try{await api("/api/orders/seller/"+encodeURIComponent(id),{method:"DELETE"});orders=orders.filter(o=>String(o.id)!==String(id));renderOrders();updateStats();alert("تم حذف الطلب بنجاح.");}
- catch(e){alert(e.message||"تعذر حذف الطلب.");}
+ if(!await MACHROUI.confirm("هل تريد حذف الطلب "+number+" نهائياً؟ لا يمكن التراجع عن هذا الإجراء."))return;
+ try{await api("/api/orders/seller/"+encodeURIComponent(id),{method:"DELETE"});orders=orders.filter(o=>String(o.id)!==String(id));renderOrders();updateStats();MACHROUI.notify("تم حذف الطلب بنجاح.");}
+ catch(e){MACHROUI.notify(e.message||"تعذر حذف الطلب.");}
 }
 async function changeOrderStatus(id) {
   const select = document.getElementById("status-" + id);
-  if (!select || !select.value) { alert("اختر الحالة الجديدة أولاً."); return; }
+  if (!select || !select.value) { MACHROUI.notify("اختر الحالة الجديدة أولاً."); return; }
   try {
     await api("/api/orders/seller/" + encodeURIComponent(id) + "/status", {
       method:"PATCH", body:JSON.stringify({status:select.value})
     });
     await loadOrders();
-    alert("تم تحديث حالة الطلب وإرسال إشعار للزبون إذا كان لديه حساب.");
-  } catch (e) { alert(e.message); }
+    MACHROUI.notify("تم تحديث حالة الطلب وإرسال إشعار للزبون إذا كان لديه حساب.");
+  } catch (e) { MACHROUI.notify(e.message); }
 }
 function updateStoreLinkPreview() {
   const field = document.getElementById("settingsStoreSlug");
@@ -673,17 +673,17 @@ function updateStoreLinkPreview() {
 }
 document.getElementById("settingsStoreSlug")?.addEventListener("input", updateStoreLinkPreview);
 document.getElementById("copyStoreLink").addEventListener("click", async () => {
-  if (!store?.slug) { alert("تعذر تحديد رابط متجرك."); return; }
+  if (!store?.slug) { MACHROUI.notify("تعذر تحديد رابط متجرك."); return; }
   const link = location.origin + "/s/" + encodeURIComponent(store.slug);
   try {
     await navigator.clipboard.writeText(link);
-    alert("تم نسخ رابط متجرك. يمكنك مشاركته مع زبائنك.");
+    MACHROUI.notify("تم نسخ رابط متجرك. يمكنك مشاركته مع زبائنك.");
   } catch {
-    window.prompt("انسخ رابط متجرك:", link);
+    await MACHROUI.prompt("انسخ رابط متجرك:", link);
   }
 });
 async function logout() {
-  if (!confirm("هل تريد تسجيل الخروج من حسابك؟")) return;
+  if (!await MACHROUI.confirm("هل تريد تسجيل الخروج من حسابك؟")) return;
   try { await api("/api/auth/logout", {method:"POST"}); } catch {}
   location.href = "login.html";
 }
@@ -700,5 +700,6 @@ initDashboard();
 </script>
 
 <script src="/machroui-enhancements.js?v=20261227-sellerpro" defer></script>
+<script src="/machroui-feedback.js?v=20261226"></script>
 </body>
 </html>
