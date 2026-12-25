@@ -11,6 +11,7 @@ async function addBottomNavigation(){
  if(document.querySelector(".machroui-bottom-nav")) return;
  // Customer shopping shortcuts must not appear in a seller session.
  if(await isSeller()) return;
+ if(document.querySelector(".machroui-bottom-nav")) return;
  const links=[
   ["index.html",'<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',"الرئيسية"],
   ["stores.html",'<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v10h14V10M4 4h16l2 6H2zM9 20v-6h6v6"/></svg>',"المتاجر"],
