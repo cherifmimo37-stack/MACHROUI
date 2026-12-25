@@ -225,6 +225,17 @@ body .price{color:var(--store-accent)}
 .store-template-card.active .template-check{opacity:1;transform:scale(1)}
 .template-hint{margin:4px 0 0;color:#74879c;font-size:11px;line-height:1.8}
 @media(max-width:700px){.store-template-grid{grid-template-columns:1fr}.store-template-card{min-height:84px}.store-template-art{width:82px;flex-basis:82px}}
+
+.store-brand-preview.template-boutique{flex-direction:column;justify-content:center;background:#fbf1f6}
+.store-brand-preview.template-boutique .store-brand-preview-cover{min-height:88px;flex:0 0 88px;justify-content:center;text-align:center;border-radius:13px;background:linear-gradient(120deg,#3a1835,#9b477a)!important}
+.store-brand-preview.template-boutique .store-brand-preview-logo{border-radius:50%;border-color:#f2c6a4}
+.store-brand-preview.template-catalog .store-brand-preview-cover{background:linear-gradient(120deg,#123f3b,#287a68)!important;border-radius:8px}
+.store-brand-preview.template-luxury{background:#191b25;border-color:#4b402c}
+.store-brand-preview.template-luxury .store-brand-preview-cover{background:linear-gradient(120deg,#191b25,#594528)!important;border:1px solid #b28a3c;border-radius:8px;color:#e7d6a2}
+.store-brand-preview.template-luxury .store-brand-preview-logo{background:#242630;border-color:#b28a3c;color:#e7d6a2}
+.store-brand-preview.template-minimal{background:#f5f7fa;border-radius:8px}
+.store-brand-preview.template-minimal .store-brand-preview-cover{background:linear-gradient(120deg,#26364b,#526a8d)!important;border-radius:7px}
+
 /* Public store: Boutique */
 body.template-boutique .cover{min-height:300px;flex-direction:column;justify-content:center;text-align:center;gap:13px;border-radius:0 0 38px 38px;background-image:radial-gradient(circle at 50% 0,#ffffff30,transparent 42%),linear-gradient(130deg,var(--store-secondary),var(--store-primary))}
 body.template-boutique .store-icon{width:88px;height:88px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff80}
