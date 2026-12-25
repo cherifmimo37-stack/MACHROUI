@@ -271,6 +271,29 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
         <div class="field"><label for="settingsDeliveryFee">رسوم التوصيل (دج)</label><input id="settingsDeliveryFee" type="number" min="0" max="100000" step="1" value="0"></div>
         <div class="field"><label>خيارات الاستلام</label><div style="display:flex;gap:15px;flex-wrap:wrap;padding:10px;background:#faf8fc;border-radius:10px"><label style="display:flex;align-items:center;gap:7px"><input id="settingsDeliveryEnabled" type="checkbox" checked style="width:auto"> توصيل للزبون</label><label style="display:flex;align-items:center;gap:7px"><input id="settingsPickupEnabled" type="checkbox" checked style="width:auto"> استلام من المتجر</label></div></div>
         <div class="settings-intro"><strong>هوية متجرك هي واجهتك أمام الزبائن.</strong> اختر ألواناً تناسب نشاطك، وأضف شعاراً وغلافاً مميزين. ستظهر التغييرات في واجهة متجرك العامة.</div>
+        <div class="field full">
+          <label>قوالب تصميم المتجر</label>
+          <p class="upload-hint">اختر طريقة عرض تناسب منتجاتك. القالب يغيّر شكل واجهة المتجر، ويمكنك تغيير الألوان لاحقاً.</p>
+          <div class="store-template-grid">
+            <button type="button" class="store-template-card" data-store-template="boutique">
+              <span class="store-template-art art-boutique"><i></i><b></b><em></em></span>
+              <span class="store-template-copy"><strong>بوتيك أنيق</strong><small>للموضة والملابس والإكسسوارات</small></span><span class="template-check">✓</span>
+            </button>
+            <button type="button" class="store-template-card" data-store-template="catalog">
+              <span class="store-template-art art-catalog"><i></i><b></b><em></em></span>
+              <span class="store-template-copy"><strong>كتالوج المنتجات</strong><small>للمتاجر المتنوعة والمنتجات اليومية</small></span><span class="template-check">✓</span>
+            </button>
+            <button type="button" class="store-template-card" data-store-template="luxury">
+              <span class="store-template-art art-luxury"><i></i><b></b><em></em></span>
+              <span class="store-template-copy"><strong>فخامة ورفاهية</strong><small>للعطور والهدايا والمنتجات الراقية</small></span><span class="template-check">✓</span>
+            </button>
+            <button type="button" class="store-template-card" data-store-template="minimal">
+              <span class="store-template-art art-minimal"><i></i><b></b><em></em></span>
+              <span class="store-template-copy"><strong>بسيط وعصري</strong><small>تصميم هادئ يركّز على المنتج</small></span><span class="template-check">✓</span>
+            </button>
+          </div>
+          <p class="template-hint" id="storeTemplateHint">اختر قالباً لمعاينة الشكل ثم احفظ إعدادات المتجر لتطبيقه.</p>
+        </div>
         <div class="field full"><label>معاينة الهوية</label><div class="store-brand-preview"><div class="store-brand-preview-logo" id="settingsBrandLogo"><svg viewBox="0 0 48 48"><path d="M7 20 11 8h26l4 12v20H7zM5 20h38M15 20v20m18-20v20M19 40V28h10v12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><div class="store-brand-preview-cover" id="settingsBrandCover"><span id="settingsBrandName">اسم متجرك يظهر هنا</span></div></div></div>
         <div class="upload-row">
           <div class="upload-card"><h3>شعار المتجر</h3><p class="upload-hint">صورة مربعة واضحة تمثل علامتك التجارية.</p><input id="storeLogoFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeLogoUrl" type="hidden"><div id="storeLogoPreview" class="image-previews"></div><button type="button" class="btn btn-light" id="removeStoreLogo">إزالة الشعار</button></div>
@@ -470,6 +493,7 @@ async function loadStore() {
   document.getElementById("themeAccent").value = (store.theme_accent && store.theme_accent.toLowerCase() !== "#d7b36a" ? store.theme_accent : "#e0a800");
   const currentPalette = [document.getElementById("themePrimary").value,document.getElementById("themeSecondary").value,document.getElementById("themeAccent").value].join("|");
   document.querySelectorAll("[data-palette]").forEach(item=>item.classList.toggle("active",item.dataset.palette.toLowerCase()===currentPalette.toLowerCase()));
+  markStoreTemplate(detectStoreTemplate());
   document.getElementById("settingsDeliveryFee").value = store.delivery_fee ?? 0;
   document.getElementById("settingsDeliveryEnabled").checked = store.delivery_enabled !== false;
   document.getElementById("settingsPickupEnabled").checked = store.pickup_enabled !== false;
@@ -605,6 +629,28 @@ function renderStoreImagePreview(id,url){
   const node=document.getElementById(id);if(!node)return;
   node.innerHTML=url?'<div class="image-preview"><img src="'+escapeHTML(url)+'" alt="معاينة"></div>':'<span class="upload-hint">لم تتم إضافة صورة بعد — سيظهر التصميم الافتراضي.</span>';
 }
+const storeTemplatePalettes={
+ boutique:["#9b477a","#3a1835","#f2c6a4"],
+ catalog:["#287a68","#123f3b","#e5b85c"],
+ luxury:["#b28a3c","#191b25","#e7d6a2"],
+ minimal:["#526a8d","#26364b","#d5dee8"]
+};
+function markStoreTemplate(key){
+ document.querySelectorAll("[data-store-template]").forEach(button=>button.classList.toggle("active",button.dataset.storeTemplate===key));
+ const hint=document.getElementById("storeTemplateHint");
+ if(hint)hint.textContent=key?("القالب المختار: "+({boutique:"بوتيك أنيق",catalog:"كتالوج المنتجات",luxury:"فخامة ورفاهية",minimal:"بسيط وعصري"}[key])+". احفظ الإعدادات لتطبيقه على واجهة متجرك."):"الألوان الحالية مخصصة؛ اختر قالباً جاهزاً أو تابع تخصيص الألوان.";
+}
+function detectStoreTemplate(){
+ const colors=["themePrimary","themeSecondary","themeAccent"].map(id=>document.getElementById(id).value.toLowerCase());
+ return Object.keys(storeTemplatePalettes).find(key=>storeTemplatePalettes[key].every((color,index)=>color===colors[index]))||"";
+}
+document.querySelectorAll("[data-store-template]").forEach(button=>button.addEventListener("click",()=>{
+ const key=button.dataset.storeTemplate,palette=storeTemplatePalettes[key];if(!palette)return;
+ ["themePrimary","themeSecondary","themeAccent"].forEach((id,index)=>document.getElementById(id).value=palette[index]);
+ document.querySelectorAll("[data-palette]").forEach(item=>item.classList.remove("active"));
+ markStoreTemplate(key);updateBrandPreview();
+}));
+
 function updateBrandPreview(){
  const primary=document.getElementById("themePrimary").value,secondary=document.getElementById("themeSecondary").value,accent=document.getElementById("themeAccent").value;
  const coverUrl=document.getElementById("storeCoverUrl").value;
@@ -617,7 +663,7 @@ function updateBrandPreview(){
  document.getElementById("settingsBrandName").textContent=document.getElementById("settingsProjectName").value||"اسم متجرك يظهر هنا";
 }
 document.getElementById("settingsProjectName").addEventListener("input",updateBrandPreview);
-["themePrimary","themeSecondary","themeAccent"].forEach(id=>document.getElementById(id).addEventListener("input",updateBrandPreview));
+["themePrimary","themeSecondary","themeAccent"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{markStoreTemplate("");updateBrandPreview();}));
 document.querySelectorAll("[data-palette]").forEach(button=>button.addEventListener("click",()=>{
  const [primary,secondary,accent]=button.dataset.palette.split("|");
  document.getElementById("themePrimary").value=primary;document.getElementById("themeSecondary").value=secondary;document.getElementById("themeAccent").value=accent;
