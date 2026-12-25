@@ -257,9 +257,24 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
 
         <div class="field"><label for="settingsDeliveryFee">رسوم التوصيل (دج)</label><input id="settingsDeliveryFee" type="number" min="0" max="100000" step="1" value="0"></div>
         <div class="field"><label>خيارات الاستلام</label><div style="display:flex;gap:15px;flex-wrap:wrap;padding:10px;background:#faf8fc;border-radius:10px"><label style="display:flex;align-items:center;gap:7px"><input id="settingsDeliveryEnabled" type="checkbox" checked style="width:auto"> توصيل للزبون</label><label style="display:flex;align-items:center;gap:7px"><input id="settingsPickupEnabled" type="checkbox" checked style="width:auto"> استلام من المتجر</label></div></div>
-        <div class="field full"><label>شعار المتجر</label><div class="image-upload"><input id="storeLogoFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeLogoUrl" type="hidden"><div id="storeLogoPreview" class="image-previews"></div></div></div>
-        <div class="field full"><label>غلاف المتجر</label><div class="image-upload"><input id="storeCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeCoverUrl" type="hidden"><div id="storeCoverPreview" class="image-previews"></div></div></div>
-        <div class="field full"><label>ألوان هوية المتجر</label><div class="color-row"><div class="color-field"><label for="themePrimary">اللون الرئيسي</label><input id="themePrimary" type="color" value="#58317d"></div><div class="color-field"><label for="themeSecondary">لون الخلفية</label><input id="themeSecondary" type="color" value="#241437"></div><div class="color-field"><label for="themeAccent">لون التمييز</label><input id="themeAccent" type="color" value="#d7b36a"></div></div></div><button class="btn" type="submit">حفظ إعدادات المتجر</button>
+        <div class="settings-intro"><strong>هوية متجرك هي واجهتك أمام الزبائن.</strong> اختر ألواناً تناسب نشاطك، وأضف شعاراً وغلافاً مميزين. ستظهر التغييرات في واجهة متجرك العامة.</div>
+        <div class="field full"><label>معاينة الهوية</label><div class="store-brand-preview"><div class="store-brand-preview-logo" id="settingsBrandLogo"><svg viewBox="0 0 48 48"><path d="M7 20 11 8h26l4 12v20H7zM5 20h38M15 20v20m18-20v20M19 40V28h10v12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><div class="store-brand-preview-cover" id="settingsBrandCover"><span id="settingsBrandName">اسم متجرك يظهر هنا</span></div></div></div>
+        <div class="upload-row">
+          <div class="upload-card"><h3>شعار المتجر</h3><p class="upload-hint">صورة مربعة واضحة تمثل علامتك التجارية.</p><input id="storeLogoFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeLogoUrl" type="hidden"><div id="storeLogoPreview" class="image-previews"></div><button type="button" class="btn btn-light" id="removeStoreLogo">إزالة الشعار</button></div>
+          <div class="upload-card"><h3>غلاف المتجر</h3><p class="upload-hint">صورة عريضة مثل غلاف صفحات فيسبوك.</p><input id="storeCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeCoverUrl" type="hidden"><div id="storeCoverPreview" class="image-previews"></div><button type="button" class="btn btn-light" id="removeStoreCover">إزالة الغلاف</button></div>
+        </div>
+        <div class="field full"><label>قوالب ألوان جاهزة</label><p class="upload-hint">اختر هوية جاهزة بنقرة واحدة، ويمكنك تعديل كل لون بعدها.</p>
+          <div class="palette-presets">
+            <button type="button" class="palette-preset" data-palette="#1877f2|#102d50|#e0a800"><span class="palette-dots"><i style="background:#1877f2"></i><i style="background:#102d50"></i><i style="background:#e0a800"></i></span>أزرق وذهبي</button>
+            <button type="button" class="palette-preset" data-palette="#16856b|#10483f|#e8bd45"><span class="palette-dots"><i style="background:#16856b"></i><i style="background:#10483f"></i><i style="background:#e8bd45"></i></span>أخضر طبيعي</button>
+            <button type="button" class="palette-preset" data-palette="#8b4bd8|#32164f|#f0a6ca"><span class="palette-dots"><i style="background:#8b4bd8"></i><i style="background:#32164f"></i><i style="background:#f0a6ca"></i></span>بنفسجي أنيق</button>
+            <button type="button" class="palette-preset" data-palette="#d85b36|#642b25|#f2c078"><span class="palette-dots"><i style="background:#d85b36"></i><i style="background:#642b25"></i><i style="background:#f2c078"></i></span>برتقالي دافئ</button>
+            <button type="button" class="palette-preset" data-palette="#147d9b|#103d58|#66d1cf"><span class="palette-dots"><i style="background:#147d9b"></i><i style="background:#103d58"></i><i style="background:#66d1cf"></i></span>تركواز عصري</button>
+            <button type="button" class="palette-preset" data-palette="#bd4774|#57233f|#f1b6a8"><span class="palette-dots"><i style="background:#bd4774"></i><i style="background:#57233f"></i><i style="background:#f1b6a8"></i></span>وردي راقٍ</button>
+          </div>
+        </div>
+        <div class="field full"><label>تخصيص الألوان</label><div class="color-row"><div class="color-field"><label for="themePrimary">اللون الرئيسي</label><input id="themePrimary" type="color" value="#1877f2"></div><div class="color-field"><label for="themeSecondary">لون الغلاف والخلفية</label><input id="themeSecondary" type="color" value="#102d50"></div><div class="color-field"><label for="themeAccent">لون التمييز والأسعار</label><input id="themeAccent" type="color" value="#e0a800"></div></div></div>
+        <button class="btn" type="submit"><svg style="width:17px;height:17px;vertical-align:middle" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-7h10v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> حفظ إعدادات المتجر</button>
       </form>
     </div>
   </section>
@@ -421,6 +436,10 @@ async function loadStore() {
   const data = await api("/api/seller/store");
   store = data.store;
   document.getElementById("projectName").textContent = store.name;
+  document.getElementById("sellerHeaderDescription").textContent = store.description || "إدارة منتجاتك وطلبات زبائنك بهوية متجرك";
+  document.getElementById("settingsBrandName").textContent = store.name || "اسم متجرك يظهر هنا";
+  if (store.logo_url) { document.getElementById("sellerHeaderLogo").innerHTML = '<img src="' + escapeHTML(store.logo_url) + '" alt="شعار المتجر">'; document.getElementById("settingsBrandLogo").innerHTML = '<img src="' + escapeHTML(store.logo_url) + '" alt="شعار المتجر">'; }
+  if (store.cover_url) { document.getElementById("sellerHeaderCover").style.backgroundImage = 'linear-gradient(90deg,#0c274b99,#0c274b44),url("' + store.cover_url.replace(/['"\\]/g,"") + '")'; document.getElementById("settingsBrandCover").style.backgroundImage = 'linear-gradient(90deg,#102d5077,#102d5022),url("' + store.cover_url.replace(/['"\\]/g,"") + '")'; document.getElementById("settingsBrandCover").style.backgroundSize = "cover"; }
   document.getElementById("storePublicLink").href = "store.html?slug=" + encodeURIComponent(store.slug);
   document.getElementById("settingsProjectName").value = store.name || "";
   document.getElementById("settingsDescription").value = store.description || "";
@@ -434,6 +453,7 @@ async function loadStore() {
   document.getElementById("settingsPickupEnabled").checked = store.pickup_enabled !== false;
   renderStoreImagePreview("storeLogoPreview",store.logo_url);
   renderStoreImagePreview("storeCoverPreview",store.cover_url);
+  updateBrandPreview();
 }
 async function editProduct(id) {
   const p = products.find(item => item.id === id);
@@ -526,6 +546,11 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
     });
     store = data.store;
     document.getElementById("projectName").textContent = store.name;
+    document.getElementById("settingsBrandName").textContent = store.name || "اسم متجرك يظهر هنا";
+    document.getElementById("sellerHeaderDescription").textContent = store.description || "إدارة منتجاتك وطلبات زبائنك بهوية متجرك";
+    if (store.logo_url) document.getElementById("sellerHeaderLogo").innerHTML = '<img src="' + escapeHTML(store.logo_url) + '" alt="شعار المتجر">';
+    else document.getElementById("sellerHeaderLogo").innerHTML = '<svg viewBox="0 0 48 48"><path d="M7 20 11 8h26l4 12v20H7zM5 20h38M15 20v20m18-20v20M19 40V28h10v12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+    if (store.cover_url) { const image = 'linear-gradient(90deg,#0c274b99,#0c274b44),url("' + store.cover_url.replace(/['"\\]/g,"") + '")'; document.getElementById("sellerHeaderCover").style.backgroundImage = image; document.getElementById("settingsBrandCover").style.backgroundImage = image; document.getElementById("settingsBrandCover").style.backgroundSize = "cover"; } else { document.getElementById("sellerHeaderCover").style.backgroundImage = ""; document.getElementById("settingsBrandCover").style.backgroundImage = ""; updateBrandPreview(); }
     alert("تم حفظ إعدادات متجرك بنجاح.");
   } catch (e) { alert(e.message); }
   finally { if (button) button.disabled = false; }
