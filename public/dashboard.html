@@ -639,7 +639,6 @@ function detectStoreTemplate(){
 document.querySelectorAll("[data-store-template]").forEach(button=>button.addEventListener("click",()=>{
  const key=button.dataset.storeTemplate,palette=storeTemplatePalettes[key];if(!palette)return;
  ["themePrimary","themeSecondary","themeAccent"].forEach((id,index)=>document.getElementById(id).value=palette[index]);
- document.querySelectorAll("[data-palette]").forEach(item=>item.classList.remove("active"));
  markStoreTemplate(key);updateBrandPreview();
 }));
 
