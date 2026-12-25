@@ -35,7 +35,7 @@
 .image-upload{border:1px dashed #cfc2dc;background:#faf8fc;padding:14px;border-radius:12px}.image-upload input[type=file]{padding:8px;background:white}.image-previews{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}.image-preview{width:92px;height:92px;position:relative;border-radius:10px;overflow:hidden;border:1px solid #e4dce9;background:#f1eaf7}.image-preview img{width:100%;height:100%;object-fit:cover}.image-preview button{position:absolute;top:4px;left:4px;border:0;border-radius:50%;background:#a64b51;color:white;width:23px;height:23px;cursor:pointer}.color-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.color-field{background:#faf8fc;border:1px solid var(--border);padding:12px;border-radius:12px}.color-field input[type=color]{height:42px;padding:3px}.upload-hint{font-size:11px;color:var(--muted);margin:7px 0 0}
 </style>
 
-<link rel="stylesheet" href="/machroui-theme.css?v=20261225-premium">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/machroui-theme.css?v=20261226-premium2">
 </head>
 
 <body>
@@ -321,13 +321,13 @@ function renderProducts() {
       ' · ' + (p.product_status === "active" ? "منشور" : "مخفي") +
       '</p><div class="price">' + money(p.price) + '</div>' +
       (store && store.slug && p.product_status === "active"
-        ? '<div class="machroui-share-actions"><button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="store.html?slug=' + encodeURIComponent(store.slug) + '&product_id=' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name) + '">نسخ الرابط</button><button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="store.html?slug=' + encodeURIComponent(store.slug) + '&product_id=' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name) + '">فايسبوك</button></div>'
+        ? '<div class="machroui-share-actions"><button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="/share/product/' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name + " — " + store.name) + '"><svg class="machroui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4"/></svg>نسخ الرابط</button><button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="/share/product/' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name + " — " + store.name) + '"><svg class="machroui-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8z"/></svg>فايسبوك</button></div>'
         : '') + '<div class="product-actions">' +
-      '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')">تعديل</button>' +
+      '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')">✎ تعديل</button>' +
       (p.product_status === "active"
-        ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')">إخفاء</button>'
-        : '<button class="btn btn-gold" type="button" onclick="setProductStatus(\'' + p.id + '\',\'active\')">إعادة النشر</button>') +
-      '</div></div></article>';
+        ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')">◉ إخفاء</button>'
+        : '<button class="btn btn-gold" type="button" onclick="setProductStatus(\'' + p.id + '\',\'active\')">↗ إعادة النشر</button>') +
+      '<button class="btn btn-danger" type="button" onclick="deleteProduct(\'' + p.id + '\')">⌫ حذف المنتج</button></div></div></article>';
   }).join("");
   recent.innerHTML = products.slice(0,3).map(p =>
     '<div class="order-item"><strong>' + escapeHTML(p.name) + '</strong><p>' + money(p.price) + '</p></div>'
@@ -446,12 +446,14 @@ async function setProductStatus(id, status) {
     alert(status === "active" ? "تمت إعادة نشر المنتج." : "تم إخفاء المنتج.");
   } catch (e) { alert(e.message); }
 }
-async function hideProduct(id) {
-  if (!confirm("سيتم إخفاء المنتج من المتجر دون حذف سجلّه. هل تريد المتابعة؟")) return;
+async function deleteProduct(id) {
+  const product = products.find(item => item.id === id);
+  if (!product) return;
+  if (!confirm("هل تريد حذف المنتج «" + product.name + "» نهائياً؟\nلن يظهر في متجرك. وستبقى تفاصيل الطلبات السابقة محفوظة.")) return;
   try {
     await api("/api/seller/products/" + encodeURIComponent(id), { method:"DELETE" });
     await loadProducts();
-    alert("تم إخفاء المنتج بنجاح.");
+    alert("تم حذف المنتج بنجاح.");
   } catch (e) { alert(e.message); }
 }
 function resetProductForm() {
@@ -589,6 +591,6 @@ async function initDashboard() {
 initDashboard();
 </script>
 
-<script src="/machroui-enhancements.js?v=20261225-premium" defer></script>
+<script src="/machroui-enhancements.js?v=20261226-premium2" defer></script>
 </body>
 </html>

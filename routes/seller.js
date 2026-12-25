@@ -113,21 +113,26 @@ router.put("/products/:id", async (req, res) => {
 
 router.delete("/products/:id", async (req, res) => {
   if (!uuid(req.params.id)) return res.status(400).json({ success:false, message:"معرّف المنتج غير صحيح" });
+  const pool = req.app.locals.pool;
+  let client;
   try {
-    const store = await sellerStore(req.app.locals.pool, req.user.id);
-    if (!store) return res.status(404).json({ success:false, message:"لم يتم العثور على متجرك" });
-    const r = await req.app.locals.pool.query(
-      "UPDATE products SET product_status='inactive',updated_at=NOW() WHERE id=$1 AND store_id=$2 RETURNING id",
+    client = await pool.connect();
+    await client.query("BEGIN");
+    const store = await sellerStore(client, req.user.id);
+    if (!store) { await client.query("ROLLBACK"); return res.status(404).json({ success:false, message:"لم يتم العثور على متجرك" }); }
+    const result = await client.query(
+      "DELETE FROM products WHERE id=$1 AND store_id=$2 RETURNING id,name",
       [req.params.id,store.id]
     );
-    if (!r.rows.length) return res.status(404).json({ success:false, message:"المنتج غير موجود في متجرك" });
-    return res.json({ success:true, message:"تم إخفاء المنتج من المتجر" });
+    if (!result.rows.length) { await client.query("ROLLBACK"); return res.status(404).json({ success:false, message:"المنتج غير موجود في متجرك" }); }
+    await client.query("COMMIT");
+    return res.json({ success:true, message:"تم حذف المنتج. تفاصيل الطلبات السابقة محفوظة.", product:result.rows[0] });
   } catch (e) {
-    console.error("Hide product error:", e.message);
-    return res.status(500).json({ success:false, message:"تعذر إخفاء المنتج" });
-  }
+    if (client) { try { await client.query("ROLLBACK"); } catch {} }
+    console.error("Delete product error:", e.message);
+    return res.status(500).json({ success:false, message:"تعذر حذف المنتج" });
+  } finally { if (client) client.release(); }
 });
-
 
 router.patch("/products/:id/status", async (req, res) => {
   const status = req.body?.status;
