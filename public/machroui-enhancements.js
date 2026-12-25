@@ -13,10 +13,10 @@ async function addBottomNavigation(){
  if(await isSeller()) return;
  if(document.querySelector(".machroui-bottom-nav")) return;
  const links=[
-  ["index.html",'<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',"الرئيسية"],
-  ["stores.html",'<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v10h14V10M4 4h16l2 6H2zM9 20v-6h6v6"/></svg>',"المتاجر"],
-  ["cart.html",'<svg viewBox="0 0 24 24"><path d="M3 3h2l2.2 11.5a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>',"السلة"],
-  ["login.html",'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',"حسابي"]
+  ["index.html",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg>',"الرئيسية"],
+  ["stores.html",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18l-1.6-6H4.6z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/><path d="M3 10c0 2 3 3 4.5 1.2C9 13 12 13 12 10c0 3 3 3 4.5 1.2C18 13 21 12 21 10"/></svg>',"المتاجر"],
+  ["cart.html",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>',"السلة"],
+  ["login.html",'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/><path d="M18 5.5h3m-1.5-1.5v3"/></svg>',"حسابي"]
  ];
  const nav=document.createElement("nav");
  nav.className="machroui-bottom-nav";
