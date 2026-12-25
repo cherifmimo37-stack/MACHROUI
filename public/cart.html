@@ -90,7 +90,7 @@ async function refreshCart(){
  const select=document.getElementById("deliveryMethod");select.innerHTML="";
  if(storeOptions.delivery_enabled){const option=document.createElement("option");option.value="direct";option.textContent="التوصيل إلى العنوان · "+money(storeOptions.delivery_fee);select.appendChild(option);}
  if(storeOptions.pickup_enabled){const option=document.createElement("option");option.value="pickup";option.textContent="الاستلام من المتجر مجاناً";select.appendChild(option);}
- if(!select.options.length){alert("هذا المتجر لم يحدد خيارات الاستلام بعد.");}
+ if(!select.options.length){MACHROUI.notify("هذا المتجر لم يحدد خيارات الاستلام بعد.");}
  select.addEventListener("change",()=>{syncAddressRequirement();render();});syncAddressRequirement();render();
 }
 document.getElementById("checkout").addEventListener("submit",async event=>{
@@ -104,11 +104,12 @@ document.getElementById("checkout").addEventListener("submit",async event=>{
   localStorage.removeItem(KEY);cart=[];
   message.style.display="block";message.innerHTML="تم استلام طلبك بنجاح!<br>رقم الطلب: <strong>"+esc(d.order.order_number)+"</strong><br>رسوم التوصيل: <strong>"+money(d.order.delivery_fee)+"</strong><br>المجموع النهائي: <strong>"+money(d.order.total_amount)+"</strong><br><a href=\"track-order.html?order="+encodeURIComponent(d.order.order_number)+"&phone="+encodeURIComponent(payload.customer_phone)+"\">متابعة الطلب</a>";
   render();
- }catch(error){alert(error.message);}
+ }catch(error){MACHROUI.notify(error.message);}
  finally{button.disabled=false;button.textContent="تأكيد الطلب";}
 });
 async function prefill(){try{const r=await fetch("/api/auth/me",{credentials:"same-origin"});const d=await r.json();if(r.ok&&d.user?.role==="customer"){document.getElementById("customerName").value=d.user.fullName||"";document.getElementById("phone").value=d.user.phone||"";}}catch{}}
 document.getElementById("deliveryMethod").addEventListener("change",()=>{syncAddressRequirement();render();});
 refreshCart();prefill();
 </script><script src="/machroui-enhancements.js?v=20261226-premium2" defer></script>
+<script src="/machroui-feedback.js?v=20261226"></script>
 </body></html>
