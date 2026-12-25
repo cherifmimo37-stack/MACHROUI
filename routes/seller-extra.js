@@ -78,20 +78,56 @@ router.get("/media/status", async (req, res) => {
   if (!privateKey) {
     return res.status(503).json({ success:false, configured:false, message:"مفتاح ImageKit الخاص غير موجود في إعدادات Render." });
   }
+  const auth = "Basic " + Buffer.from(privateKey + ":").toString("base64");
+  let testFileId = null;
   try {
-    const check = await fetch("https://api.imagekit.io/v1/files?limit=1", {
-      method:"GET",
-      headers:{ Authorization:"Basic " + Buffer.from(privateKey + ":").toString("base64") },
+    // Test the exact server-side upload permission used by product/logo/cover uploads.
+    // The old GET /v1/files check tested library listing permission, not upload permission.
+    const pixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S9sAAAAASUVORK5CYII=", "base64");
+    const fileName = "machroui-upload-check-" + require("crypto").randomUUID() + ".png";
+    const form = new FormData();
+    form.append("file", new Blob([pixel], { type:"image/png" }), fileName);
+    form.append("fileName", fileName);
+    form.append("folder", "machroui/_system_checks");
+    form.append("useUniqueFileName", "true");
+    const check = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
+      method:"POST",
+      headers:{ Authorization:auth },
+      body:form,
+      signal:AbortSignal.timeout(20000)
+    });
+    const data = await check.json().catch(() => ({}));
+    if (!check.ok) {
+      const detail = String(data?.message || data?.help || "").replace(/\\s+/g, " ").trim().slice(0, 240);
+      const requestId = check.headers.get("x-ik-requestId") || "";
+      console.error("ImageKit upload permission test failed:", check.status, detail || "No provider message", requestId);
+      if (check.status === 401) return res.status(502).json({ success:false, configured:true, message:"ImageKit رفض المفتاح (401): المفتاح الخاص غير صحيح أو ملغى. راجع IMAGEKIT_PRIVATE_KEY في Render." });
+      if (check.status === 403) {
+        const extra = detail ? " تفاصيل ImageKit: " + detail : "";
+        return res.status(502).json({ success:false, configured:true, message:"ImageKit رفض عملية الرفع (403). الأسباب المحتملة: المفتاح المقيّد لا يملك Media management → Read and write، أو المفتاح منتهي/الحساب معطّل/سعة التخزين ممتلئة." + extra + (requestId ? " رقم الطلب: " + requestId : "") });
+      }
+      return res.status(502).json({ success:false, configured:true, message:"فشل اختبار الرفع من ImageKit (HTTP " + check.status + "). " + (detail || "أعد المحاولة لاحقاً.") });
+    }
+    testFileId = data?.fileId || null;
+    if (!testFileId) {
+      console.error("ImageKit test upload succeeded without fileId.");
+      return res.status(502).json({ success:false, configured:true, message:"ImageKit قبل الرفع التجريبي لكنه لم يُرجع معرّف الملف لتنظيفه. تحقق من مجلد machroui/_system_checks." });
+    }
+    // Remove the tiny test image so the check does not leave junk in the customer's library.
+    const cleanup = await fetch("https://api.imagekit.io/v1/files/" + encodeURIComponent(testFileId), {
+      method:"DELETE",
+      headers:{ Authorization:auth },
       signal:AbortSignal.timeout(10000)
     });
-    if (check.ok) return res.json({ success:true, configured:true, message:"الاتصال بـ ImageKit ناجح ومفتاح الرفع صالح." });
-    if (check.status === 401) return res.status(502).json({ success:false, configured:true, message:"ImageKit رفض المفتاح الخاص: المفتاح غير صحيح أو تم إلغاؤه. حدّث IMAGEKIT_PRIVATE_KEY في Render." });
-    if (check.status === 403) return res.status(502).json({ success:false, configured:true, message:"المفتاح لا يملك صلاحية الوصول إلى مكتبة الصور في ImageKit." });
-    console.error("ImageKit credential check failed:", check.status);
-    return res.status(502).json({ success:false, configured:true, message:"تعذر التحقق من ImageKit حالياً (HTTP " + check.status + ")." });
+    if (!cleanup.ok) {
+      const cleanupBody = await cleanup.json().catch(() => ({}));
+      console.error("ImageKit test file cleanup failed:", cleanup.status, cleanupBody?.message || "");
+      return res.json({ success:true, configured:true, cleanupWarning:true, message:"نجح اختبار رفع صورة حقيقية إلى ImageKit. لكن تعذر حذف صورة الاختبار تلقائياً؛ احذف الملف machroui-upload-check من مجلد machroui/_system_checks." });
+    }
+    return res.json({ success:true, configured:true, message:"ممتاز! نجح رفع صورة اختبار حقيقية إلى ImageKit ثم حذفها. صلاحية الرفع تعمل." });
   } catch (error) {
-    console.error("ImageKit credential check error:", error.message);
-    return res.status(502).json({ success:false, configured:true, message:"تعذر الاتصال بخدمة ImageKit. تحقق من الاتصال ثم أعد المحاولة." });
+    console.error("ImageKit upload permission test error:", error.message);
+    return res.status(502).json({ success:false, configured:true, message:error.name === "TimeoutError" ? "انتهت مهلة اختبار الرفع إلى ImageKit. أعد المحاولة." : "تعذر الاتصال بخدمة ImageKit: " + String(error.message || "خطأ غير معروف").slice(0,160) });
   }
 });
 
@@ -138,7 +174,7 @@ router.post("/media/upload", (req, res) => {
         console.error("ImageKit upload failed:", uploadResponse.status, providerMessage || "No provider message");
         let message = providerMessage || "لم تقبل خدمة ImageKit الصورة.";
         if (uploadResponse.status === 401) message = "مفتاح ImageKit الخاص غير صحيح أو ملغى. افحص IMAGEKIT_PRIVATE_KEY في Render.";
-        else if (uploadResponse.status === 403) message = "مفتاح ImageKit لا يملك صلاحية رفع الصور.";
+        else if (uploadResponse.status === 403) message = "رفض ImageKit رفع الصورة (403). تحقق من صلاحية Media management → Read and write للمفتاح المقيّد، ومن حالة الحساب وحد التخزين. " + (providerMessage || "لا توجد تفاصيل إضافية من الخدمة.");
         else if (uploadResponse.status === 429) message = "تم تجاوز حد طلبات ImageKit. انتظر قليلاً ثم أعد المحاولة.";
         else if (uploadResponse.status >= 500) message = "خدمة ImageKit تواجه عطلاً مؤقتاً. أعد المحاولة لاحقاً.";
         return res.status(502).json({ success:false, message:"فشل الرفع (ImageKit " + uploadResponse.status + "): " + message });
