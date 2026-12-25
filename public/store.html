@@ -31,7 +31,7 @@
 <body>
 
 <header class="store-customer-header">
-  <div id="storeCustomerActions" class="store-customer-actions">
+  <div id="storeCustomerActions" class="store-customer-actions" hidden>
     <a href="cart.html"><svg class="machroui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.2 11.5a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>السلة <b id="cartCount">0</b></a>
     <a href="stores.html"><svg class="machroui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7 7-7-7 7-7"/></svg>رجوع للمتاجر</a>
   </div>
@@ -209,8 +209,10 @@ async function loadStore() {
   }
 }
 async function configureStoreAudience(){
- try{const response=await fetch("/api/auth/me",{credentials:"same-origin"});const data=await response.json();if(data.user?.role==="seller"){const actions=document.getElementById("storeCustomerActions");if(actions)actions.hidden=true;}}
+ const actions=document.getElementById("storeCustomerActions");
+ try{const response=await fetch("/api/auth/me",{credentials:"same-origin"});const data=await response.json();if(data.user?.role==="seller")return;}
  catch(_){/* anonymous visitors are customers */}
+ if(actions)actions.hidden=false;
 }
 configureStoreAudience();
 searchNode.addEventListener("input", renderProducts);
