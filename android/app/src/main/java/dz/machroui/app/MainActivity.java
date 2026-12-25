@@ -1,6 +1,7 @@
 package dz.machroui.app;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,6 +19,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        getWindow().setStatusBarColor(Color.parseColor("#0F766E"));
+        getWindow().setNavigationBarColor(Color.parseColor("#102A43"));
         webView = new WebView(this);
         setContentView(webView);
         WebSettings settings = webView.getSettings();
