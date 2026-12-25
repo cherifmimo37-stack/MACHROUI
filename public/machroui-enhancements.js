@@ -54,7 +54,7 @@ document.addEventListener("click",async function(event){
    const old=button.innerHTML;button.innerHTML='<span aria-hidden="true">✓</span> تم نسخ الرابط';
    setTimeout(()=>{button.innerHTML=old;},1600);
   }
- }catch(error){alert(error.message||"تعذر تنفيذ المشاركة");}
+ }catch(error){MACHROUI.notify(error.message||"تعذر تنفيذ المشاركة");}
 });
 document.addEventListener("DOMContentLoaded",()=>{addBottomNavigation();});
 if(document.readyState!=="loading")addBottomNavigation();
