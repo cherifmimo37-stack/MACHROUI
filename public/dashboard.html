@@ -33,9 +33,24 @@
 
 
 .image-upload{border:1px dashed #cfc2dc;background:#faf8fc;padding:14px;border-radius:12px}.image-upload input[type=file]{padding:8px;background:white}.image-previews{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}.image-preview{width:92px;height:92px;position:relative;border-radius:10px;overflow:hidden;border:1px solid #e4dce9;background:#f1eaf7}.image-preview img{width:100%;height:100%;object-fit:cover}.image-preview button{position:absolute;top:4px;left:4px;border:0;border-radius:50%;background:#a64b51;color:white;width:23px;height:23px;cursor:pointer}.color-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.color-field{background:#faf8fc;border:1px solid var(--border);padding:12px;border-radius:12px}.color-field input[type=color]{height:42px;padding:3px}.upload-hint{font-size:11px;color:var(--muted);margin:7px 0 0}
+
+/* Seller dashboard professional workspace */
+:root{--seller-ink:#142d49;--seller-muted:#6c7e93;--seller-line:#e2eaf3;--seller-card:#fff;--seller-blue:#176fe5;--seller-gold:#e5b52d}
+body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f6fb;color:var(--seller-ink)}
+.layout{grid-template-columns:270px minmax(0,1fr);gap:0}
+.sidebar{background:linear-gradient(170deg,#102b4b 0%,#174c82 56%,#126c9a 100%);padding:22px 15px;box-shadow:8px 0 30px #0b315019}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px;text-align:right;border:0;border-bottom:1px solid #ffffff25;padding:8px 4px 23px}.brand-mark{width:47px;height:47px;border-radius:15px;background:linear-gradient(145deg,#f7d76a,#e2a900);display:grid;place-items:center;color:#183654;box-shadow:0 8px 22px #061c3638}.brand-mark svg{width:29px;height:29px}.brand-title{font-size:17px;line-height:1.3}.brand-title small{display:block;color:#b9d6f2;font-size:9px;letter-spacing:1.6px;margin-top:4px;direction:ltr;text-align:right}
+.menu{margin-top:20px;gap:8px}.menu button{display:flex;align-items:center;gap:12px;min-height:48px;padding:11px 13px;border-radius:13px;color:#e4f0fb;font-size:13px}.menu button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 19px}.menu button.active,.menu button:hover{background:linear-gradient(100deg,#ffffff25,#ffffff0d);border-color:#ffffff1c;color:#ffe08a;box-shadow:inset -3px 0 #f0c54a}.menu .logout{margin-top:25px;color:#ffd5d5}
+.main{max-width:1600px;padding:22px clamp(14px,2.5vw,34px)}
+.seller-header{margin-bottom:24px;border-radius:23px;overflow:hidden;background:#fff;border:1px solid #dce6f1;box-shadow:0 12px 34px #183d6410}.seller-cover{min-height:205px;position:relative;display:flex;align-items:flex-end;padding:25px 28px;gap:18px;color:#fff;background:radial-gradient(circle at 15% 15%,#ffffff35,transparent 26%),radial-gradient(circle at 90% 80%,#5ac1d433,transparent 32%),linear-gradient(120deg,#102b4b,#176fe5 60%,#1a9aa5);background-position:center;background-size:cover}.seller-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0c274b66,#0c274b20 60%,#0c274b66);pointer-events:none}.seller-cover-shade{position:absolute;inset:0;background-image:radial-gradient(#ffffff20 1px,transparent 1px);background-size:20px 20px;opacity:.45}.seller-header-content,.seller-header-actions,.seller-store-status{position:relative;z-index:1}.seller-header-content{display:flex;align-items:center;gap:17px;min-width:0}.seller-brand-avatar{width:86px;height:86px;border-radius:24px;background:linear-gradient(145deg,#fff,#eaf3ff);border:4px solid #ffffffa8;display:grid;place-items:center;color:#176fe5;box-shadow:0 12px 28px #071e3b45;overflow:hidden;flex:0 0 86px}.seller-brand-avatar svg{width:46px;height:46px}.seller-brand-avatar img{width:100%;height:100%;object-fit:cover}.seller-kicker{font-size:11px;font-weight:800;color:#ffdf83}.seller-heading-copy h1{margin:3px 0;font-size:clamp(22px,3vw,31px);color:#fff;font-weight:900}.seller-heading-copy p{margin:0;color:#e3efff;font-size:12px}.seller-header-actions{margin-right:auto;display:flex;gap:9px;flex-wrap:wrap}.seller-header-actions .btn{display:inline-flex;align-items:center;gap:8px;min-height:43px;border-radius:12px;padding:10px 14px;font-size:12px}.seller-header-actions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.btn-header-light{background:#ffffffed;color:#174a80;border:1px solid #ffffff}.btn-header-gold{background:linear-gradient(135deg,#ffe18a,#e6b32e);color:#3c300f;border:1px solid #f7d56b}.seller-store-status{position:absolute;top:16px;left:19px;background:#09284b80;border:1px solid #ffffff35;border-radius:30px;padding:6px 11px;font-size:10px;color:#e8f7ff}.seller-store-status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#58e1a4;margin-left:5px;box-shadow:0 0 0 4px #58e1a422}.seller-subbar{min-height:52px;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}.seller-account{display:flex;align-items:center;gap:9px;font-size:12px}.seller-account strong{color:#143b62;font-size:13px}.seller-account span:last-child{color:#7b8da1}.seller-account-dot{width:8px;height:8px;border-radius:50%;background:#e0b32c}.seller-subbar-note{font-size:11px;color:#8796a8}
+.topbar{display:none}.welcome{background:linear-gradient(115deg,#12365c,#176fe5 65%,#138e9a);border:1px solid #ffffff30;box-shadow:0 14px 30px #15549b22}.stats{gap:14px}.stat{position:relative;overflow:hidden;border:1px solid #e1e9f3;border-radius:17px;padding:17px;box-shadow:0 8px 24px #163e6609}.stat:after{content:'';position:absolute;left:-16px;top:-20px;width:70px;height:70px;border-radius:50%;background:#e9f2ff}.stat .symbol{position:relative;z-index:1;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#eaf3ff;color:#176fe5}.stat h3{color:#154a80;font-size:25px}.stat p{color:#71839a;font-weight:700}.panel{border:1px solid #e0e8f2;border-radius:18px;box-shadow:0 8px 25px #153e6509;padding:21px}.panel h2{font-size:17px}.panel-head{margin-bottom:17px}.btn{min-height:42px;padding:10px 15px;border-radius:11px;font-size:12px;box-shadow:0 4px 12px #145ca21c}.btn:hover{transform:translateY(-1px)}.btn-light{background:#edf4ff;color:#155da9;border:1px solid #d3e3f8}.btn-gold{background:linear-gradient(135deg,#ffdf7d,#e7b52e);color:#49390b}.form-grid{gap:16px}.field label{font-size:13px}.image-upload{border:1px dashed #b8cce2;background:#f7faff;border-radius:15px}.color-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.color-field{background:#f6f9fe;border-color:#dce7f4}.product-list{gap:15px}.product-card{border:1px solid #dfe8f2;border-radius:17px;box-shadow:0 8px 24px #143d650b;transition:transform .2s,box-shadow .2s}.product-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #143d6519}.product-card>img,.product-card>.product-img{height:175px!important;object-fit:cover}.product-card .info{padding:15px}.product-card h3{font-size:15px;font-weight:900}.product-card p{font-size:11px}.product-card .price{font-size:17px;color:#a87500}.product-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}.product-actions button{min-width:0;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;font-size:12px;font-weight:850}.product-actions .share-product{grid-column:1/-1;background:#e9f4ff!important;color:#1763b1!important;border:1px solid #c9e0fb!important}.product-actions .btn-danger{grid-column:1/-1}.product-actions svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.settings-intro{padding:17px 18px;border-radius:15px;background:linear-gradient(120deg,#eaf3ff,#fff9e8);border:1px solid #dce8f5;color:#315675;margin-bottom:17px;font-size:12px}.palette-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}.palette-preset{border:1px solid #dce5ef;background:#fff;border-radius:13px;padding:10px;cursor:pointer;text-align:right;display:flex;align-items:center;gap:9px;min-height:48px;color:#28445f;font-size:12px;font-weight:800}.palette-preset.active{border-color:#176fe5;box-shadow:0 0 0 3px #176fe51a;background:#f4f9ff}.palette-dots{display:flex;direction:ltr;gap:3px}.palette-dots i{width:14px;height:14px;border-radius:50%;border:1px solid #0001}.store-brand-preview{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid #dce6f2;border-radius:15px;background:#f8fbff;margin:12px 0 18px}.store-brand-preview-cover{height:76px;flex:1;border-radius:12px;background:linear-gradient(120deg,#102d50,#1877f2);display:flex;align-items:center;padding:12px;color:#fff;font-weight:900;overflow:hidden}.store-brand-preview-logo{width:66px;height:66px;border-radius:17px;background:#fff;border:3px solid #fff;box-shadow:0 4px 12px #163e6520;display:grid;place-items:center;color:#176fe5;flex:0 0 66px}.store-brand-preview-logo svg{width:34px;height:34px}.upload-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload-card{background:#f7faff;border:1px solid #dce7f4;border-radius:15px;padding:13px}.upload-card h3{font-size:13px;margin:0 0 7px;color:#19456e}.upload-card .upload-hint{line-height:1.7}
+@media(max-width:1050px){.layout{grid-template-columns:225px minmax(0,1fr)}.seller-header-actions{max-width:280px}.seller-header{margin-bottom:18px}}
+@media(max-width:700px){.layout{display:flex;flex-direction:column}.sidebar{position:sticky;top:0;z-index:20;height:auto;padding:7px 9px}.brand{display:none}.menu{display:flex;gap:5px;margin:0;overflow-x:auto;padding:2px 0}.menu button{width:auto;flex:0 0 auto;padding:8px 10px;min-height:42px;font-size:11px;white-space:nowrap;gap:6px}.menu button svg{width:16px;height:16px}.menu .logout{margin:0}.main{padding:12px}.seller-header{border-radius:17px}.seller-cover{min-height:215px;padding:19px 14px;display:block}.seller-header-content{align-items:flex-end;gap:11px;padding-top:35px}.seller-brand-avatar{width:65px;height:65px;flex-basis:65px;border-radius:18px}.seller-brand-avatar svg{width:35px;height:35px}.seller-heading-copy h1{font-size:21px}.seller-heading-copy p{font-size:10px}.seller-kicker{font-size:9px}.seller-header-actions{margin:15px 0 0;max-width:none}.seller-header-actions .btn{flex:1;justify-content:center;min-height:40px;font-size:10px;padding:8px}.seller-store-status{top:10px;left:10px;font-size:9px}.seller-subbar{padding:9px 12px}.seller-subbar-note{display:none}.seller-account{font-size:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat h3{font-size:21px}.panel{padding:14px}.product-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-card>img,.product-card>.product-img{height:125px!important}.product-card .info{padding:10px}.product-card h3{font-size:12px}.product-actions{gap:6px}.product-actions button{font-size:10px;padding:8px 5px;min-height:38px}.palette-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.upload-row{grid-template-columns:1fr}.color-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.color-field{padding:8px}.color-field label{font-size:10px}}
+@media(max-width:390px){.product-list{grid-template-columns:1fr}.seller-header-actions .btn{font-size:9px}.palette-presets{grid-template-columns:1fr}}
 </style>
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/machroui-theme.css?v=20261226-premium2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/machroui-theme.css?v=20261227-sellerpro">
 </head>
 
 <body>
@@ -43,34 +58,35 @@
 <div class="layout">
 
 <aside class="sidebar">
-  <div class="brand">مشروعي <span>| MACHROUI</span></div>
+  <div class="brand"><span class="brand-mark"><svg viewBox="0 0 48 48"><path d="M7 20 11 8h26l4 12v20H7zM5 20h38M15 20v20m18-20v20M19 40V28h10v12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="brand-title">مساحة التاجر<small>MACHROUI SELLER</small></span></div>
 
   <nav class="menu">
-    <button class="active" onclick="showPage('home',this)">🏠 الرئيسية</button>
-    <button onclick="showPage('products',this)">📦 منتجاتي</button>
-    <button onclick="showPage('addProduct',this)">➕ إضافة منتج</button>
-    <button onclick="showPage('orders',this)">🛒 الطلبات</button>
-    <button onclick="showPage('settings',this)">⚙️ إعدادات المشروع</button>
-    <button class="logout" onclick="logout()">🚪 تسجيل الخروج</button>
+    <button class="active" onclick="showPage('home',this)"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg> الرئيسية</button>
+    <button onclick="showPage('products',this)"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zM3 8v9l9 5 9-5V8M12 13v9"/></svg> منتجاتي</button>
+    <button onclick="showPage('addProduct',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg> إضافة منتج</button>
+    <button onclick="showPage('orders',this)"><svg viewBox="0 0 24 24"><path d="M3 4h2l2 12h11l3-9H6M9 20h.01M18 20h.01"/></svg> الطلبات</button>
+    <button onclick="showPage('settings',this)"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h3l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.5 2.6-1.4 1.1a8 8 0 0 1 0 2z"/></svg> إعدادات المتجر</button>
+    <button class="logout" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg> تسجيل الخروج</button>
   </nav>
 </aside>
 
 <main class="main">
 
-  <div class="topbar">
-    <div>
-      <h1 id="pageTitle">لوحة التحكم</h1>
-      <p>إدارة مشروعك ومنتجاتك وطلبات زبائنك</p>
+  <header class="seller-header">
+    <div class="seller-cover" id="sellerHeaderCover">
+      <div class="seller-cover-shade"></div>
+      <div class="seller-header-content">
+        <div class="seller-brand-avatar" id="sellerHeaderLogo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 20 11 8h26l4 12v20H7z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 20h38M15 20v20m18-20v20M19 40V28h10v12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        <div class="seller-heading-copy"><span class="seller-kicker">مساحة إدارة متجرك</span><h1 id="pageTitle">لوحة التحكم</h1><p id="sellerHeaderDescription">إدارة منتجاتك وطلبات زبائنك بهوية متجرك</p></div>
+      </div>
+      <div class="seller-header-actions">
+        <a id="storePublicLink" class="btn btn-header-light" href="stores.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>معاينة المتجر</a>
+        <button id="copyStoreLink" class="btn btn-header-gold" type="button"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>نسخ رابط المتجر</button>
+      </div>
+      <span class="seller-store-status"><i></i> متجرك على الإنترنت</span>
     </div>
-    <div class="profile">
-      <div class="avatar">🏪</div>
-      <strong id="projectName">مشروعي</strong>
-    </div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap">
-      <a id="storePublicLink" class="btn btn-light" href="stores.html" target="_blank" rel="noopener">زيارة متجري</a>
-      <button id="copyStoreLink" class="btn btn-gold" type="button">نسخ رابط المتجر</button>
-    </div>
-  </div>
+    <div class="seller-subbar"><div class="seller-account"><span class="seller-account-dot"></span><strong id="projectName">متجري</strong><span>لوحة صاحب المتجر</span></div><span class="seller-subbar-note">كل ما تحتاجه لإدارة مشروعك في مكان واحد</span></div>
+  </header>
 
   <!-- الرئيسية -->
   <section class="page active" id="home">
@@ -221,7 +237,7 @@
   <section class="page" id="settings">
     <div class="panel">
       <div class="panel-head">
-        <h2>إعدادات المشروع</h2>
+        <h2>إعدادات المتجر</h2>
       </div>
 
       
@@ -243,7 +259,7 @@
         <div class="field"><label>خيارات الاستلام</label><div style="display:flex;gap:15px;flex-wrap:wrap;padding:10px;background:#faf8fc;border-radius:10px"><label style="display:flex;align-items:center;gap:7px"><input id="settingsDeliveryEnabled" type="checkbox" checked style="width:auto"> توصيل للزبون</label><label style="display:flex;align-items:center;gap:7px"><input id="settingsPickupEnabled" type="checkbox" checked style="width:auto"> استلام من المتجر</label></div></div>
         <div class="field full"><label>شعار المتجر</label><div class="image-upload"><input id="storeLogoFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeLogoUrl" type="hidden"><div id="storeLogoPreview" class="image-previews"></div></div></div>
         <div class="field full"><label>غلاف المتجر</label><div class="image-upload"><input id="storeCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="storeCoverUrl" type="hidden"><div id="storeCoverPreview" class="image-previews"></div></div></div>
-        <div class="field full"><label>ألوان هوية المتجر</label><div class="color-row"><div class="color-field"><label for="themePrimary">اللون الرئيسي</label><input id="themePrimary" type="color" value="#58317d"></div><div class="color-field"><label for="themeSecondary">لون الخلفية</label><input id="themeSecondary" type="color" value="#241437"></div><div class="color-field"><label for="themeAccent">لون التمييز</label><input id="themeAccent" type="color" value="#d7b36a"></div></div></div><button class="btn" type="submit">حفظ بيانات المشروع</button>
+        <div class="field full"><label>ألوان هوية المتجر</label><div class="color-row"><div class="color-field"><label for="themePrimary">اللون الرئيسي</label><input id="themePrimary" type="color" value="#58317d"></div><div class="color-field"><label for="themeSecondary">لون الخلفية</label><input id="themeSecondary" type="color" value="#241437"></div><div class="color-field"><label for="themeAccent">لون التمييز</label><input id="themeAccent" type="color" value="#d7b36a"></div></div></div><button class="btn" type="submit">حفظ إعدادات المتجر</button>
       </form>
     </div>
   </section>
@@ -293,7 +309,7 @@ function showPage(id, button) {
   document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === id));
   document.querySelectorAll(".menu button").forEach(btn => btn.classList.remove("active"));
   if (button) button.classList.add("active");
-  const titles = {home:"لوحة التحكم",products:"منتجاتي",addProduct:"إضافة منتج",orders:"الطلبات",settings:"إعدادات المشروع"};
+  const titles = {home:"لوحة التحكم",products:"منتجاتي",addProduct:"إضافة منتج",orders:"الطلبات",settings:"إعدادات المتجر"};
   document.getElementById("pageTitle").textContent = titles[id] || "مشروعي";
   if (id === "orders") loadOrders();
 }
@@ -511,7 +527,7 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
     });
     store = data.store;
     document.getElementById("projectName").textContent = store.name;
-    alert("تم حفظ بيانات مشروعك بنجاح.");
+    alert("تم حفظ إعدادات متجرك بنجاح.");
   } catch (e) { alert(e.message); }
   finally { if (button) button.disabled = false; }
 });
@@ -591,6 +607,6 @@ async function initDashboard() {
 initDashboard();
 </script>
 
-<script src="/machroui-enhancements.js?v=20261226-premium2" defer></script>
+<script src="/machroui-enhancements.js?v=20261227-sellerpro" defer></script>
 </body>
 </html>
