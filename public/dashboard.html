@@ -574,8 +574,33 @@ function removeProductImage(index){productImageUrls.splice(index,1);renderProduc
 function moveProductImage(index,direction){const target=index+direction;if(target<0||target>=productImageUrls.length)return;[productImageUrls[index],productImageUrls[target]]=[productImageUrls[target],productImageUrls[index]];renderProductImagePreviews();}
 function renderStoreImagePreview(id,url){
   const node=document.getElementById(id);if(!node)return;
-  node.innerHTML=url?'<div class="image-preview"><img src="'+escapeHTML(url)+'" alt="معاينة"></div>':"";
+  node.innerHTML=url?'<div class="image-preview"><img src="'+escapeHTML(url)+'" alt="معاينة"></div>':'<span class="upload-hint">لم تتم إضافة صورة بعد — سيظهر التصميم الافتراضي.</span>';
 }
+function updateBrandPreview(){
+ const primary=document.getElementById("themePrimary").value,secondary=document.getElementById("themeSecondary").value,accent=document.getElementById("themeAccent").value;
+ const cover=document.getElementById("settingsBrandCover");
+ if(!cover.style.backgroundImage.includes("url(")) cover.style.backgroundImage='linear-gradient(120deg,'+secondary+','+primary+')';
+ cover.style.backgroundColor=secondary;cover.style.borderBottom="4px solid "+accent;
+ document.getElementById("settingsBrandLogo").style.color=primary;
+ document.getElementById("settingsBrandName").textContent=document.getElementById("settingsProjectName").value||"اسم متجرك يظهر هنا";
+}
+document.getElementById("settingsProjectName").addEventListener("input",updateBrandPreview);
+["themePrimary","themeSecondary","themeAccent"].forEach(id=>document.getElementById(id).addEventListener("input",updateBrandPreview));
+document.querySelectorAll("[data-palette]").forEach(button=>button.addEventListener("click",()=>{
+ const [primary,secondary,accent]=button.dataset.palette.split("|");
+ document.getElementById("themePrimary").value=primary;document.getElementById("themeSecondary").value=secondary;document.getElementById("themeAccent").value=accent;
+ document.querySelectorAll("[data-palette]").forEach(item=>item.classList.toggle("active",item===button));
+ document.getElementById("settingsBrandCover").style.backgroundImage='linear-gradient(120deg,'+secondary+','+primary+')';updateBrandPreview();
+}));
+document.getElementById("removeStoreLogo").addEventListener("click",()=>{
+ document.getElementById("storeLogoUrl").value="";renderStoreImagePreview("storeLogoPreview","");
+ const fallback='<svg viewBox="0 0 48 48"><path d="M7 20 11 8h26l4 12v20H7zM5 20h38M15 20v20m18-20v20M19 40V28h10v12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+ document.getElementById("sellerHeaderLogo").innerHTML=fallback;document.getElementById("settingsBrandLogo").innerHTML=fallback;
+});
+document.getElementById("removeStoreCover").addEventListener("click",()=>{
+ document.getElementById("storeCoverUrl").value="";renderStoreImagePreview("storeCoverPreview","");
+ document.getElementById("sellerHeaderCover").style.backgroundImage="";document.getElementById("settingsBrandCover").style.backgroundImage="";updateBrandPreview();
+});
 document.getElementById("productImages").addEventListener("change",async event=>{
   const files=Array.from(event.target.files||[]);event.target.value="";
   if(productImageUrls.length+files.length>8){alert("يمكن إضافة 8 صور كحد أقصى للمنتج.");return;}
@@ -584,12 +609,12 @@ document.getElementById("productImages").addEventListener("change",async event=>
 });
 document.getElementById("storeLogoFile").addEventListener("change",async event=>{
   const file=event.target.files?.[0];event.target.value="";if(!file)return;
-  try{const url=await uploadImageFile(file,"logo");document.getElementById("storeLogoUrl").value=url;renderStoreImagePreview("storeLogoPreview",url);}
+  try{const url=await uploadImageFile(file,"logo");document.getElementById("storeLogoUrl").value=url;renderStoreImagePreview("storeLogoPreview",url);document.getElementById("sellerHeaderLogo").innerHTML='<img src="' + escapeHTML(url) + '" alt="شعار المتجر">';document.getElementById("settingsBrandLogo").innerHTML=document.getElementById("sellerHeaderLogo").innerHTML;}
   catch(error){alert(error.message);}
 });
 document.getElementById("storeCoverFile").addEventListener("change",async event=>{
   const file=event.target.files?.[0];event.target.value="";if(!file)return;
-  try{const url=await uploadImageFile(file,"cover");document.getElementById("storeCoverUrl").value=url;renderStoreImagePreview("storeCoverPreview",url);}
+  try{const url=await uploadImageFile(file,"cover");document.getElementById("storeCoverUrl").value=url;renderStoreImagePreview("storeCoverPreview",url);const image='linear-gradient(90deg,#0c274b99,#0c274b44),url("'+url.replace(/['"\\]/g,"") + '")';document.getElementById("sellerHeaderCover").style.backgroundImage=image;document.getElementById("settingsBrandCover").style.backgroundImage=image;document.getElementById("settingsBrandCover").style.backgroundSize="cover";}
   catch(error){alert(error.message);}
 });
 
