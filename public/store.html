@@ -122,7 +122,7 @@ function renderProducts() {
     const images = Array.isArray(p.image_urls) && p.image_urls.length ? p.image_urls : (p.image_url ? [p.image_url] : []);
     const image = images.length
       ? '<img class="main-product-image" src="' + escapeHTML(images[0]) + '" alt="' + name + '">'
-      : "🛍️";
+      : '<img class="main-product-image" src="/product-placeholder.svg" alt="الصورة الافتراضية للمنتج" loading="lazy">';
     const thumbs = images.length > 1 ? '<div class="gallery-thumbs">' + images.map((url,index) =>
       '<button class="gallery-thumb' + (index===0?' active':'') + '" type="button" data-image="' + escapeHTML(url) + '" aria-label="عرض صورة ' + (index+1) + '"><img src="' + escapeHTML(url) + '" alt=""></button>'
     ).join("") + '</div>' : "";
@@ -188,14 +188,15 @@ async function loadStore() {
     const store = storeData.store;
     document.getElementById("storeRating").textContent=Number(store.average_rating||0).toFixed(1)+" / 5";
     document.getElementById("reviewCount").textContent=store.review_count||0;
-    document.documentElement.style.setProperty("--store-primary",(store.theme_primary && store.theme_primary.toLowerCase()!=="#58317d"?store.theme_primary:"#1877f2"));
-    document.documentElement.style.setProperty("--store-secondary",(store.theme_secondary && store.theme_secondary.toLowerCase()!=="#241437"?store.theme_secondary:"#102d50"));
-    document.documentElement.style.setProperty("--store-accent",(store.theme_accent && store.theme_accent.toLowerCase()!=="#d7b36a"?store.theme_accent:"#e0a800"));
     const templatePalettes={boutique:["#9b477a","#3a1835","#f2c6a4"],catalog:["#287a68","#123f3b","#e5b85c"],luxury:["#b28a3c","#191b25","#e7d6a2"],minimal:["#526a8d","#26364b","#d5dee8"]};
     const storeColors=[store.theme_primary||"",store.theme_secondary||"",store.theme_accent||""].map(color=>String(color).toLowerCase());
-    const activeTemplate=Object.keys(templatePalettes).find(key=>templatePalettes[key].every((color,index)=>color===storeColors[index]));
+    const activeTemplate=Object.keys(templatePalettes).find(key=>templatePalettes[key].every((color,index)=>color===storeColors[index]))||"catalog";
+    const activeColors=templatePalettes[activeTemplate];
+    document.documentElement.style.setProperty("--store-primary",activeColors[0]);
+    document.documentElement.style.setProperty("--store-secondary",activeColors[1]);
+    document.documentElement.style.setProperty("--store-accent",activeColors[2]);
     document.body.classList.remove("template-boutique","template-catalog","template-luxury","template-minimal");
-    if(activeTemplate)document.body.classList.add("template-"+activeTemplate);
+    document.body.classList.add("template-"+activeTemplate);
     if(store.cover_url) document.querySelector(".cover").style.backgroundImage="linear-gradient(120deg,color-mix(in srgb,var(--store-secondary) 88%,transparent),color-mix(in srgb,var(--store-primary) 72%,transparent)),url(\'"+store.cover_url.replace(/[\'"\\\\]/g,"")+"\')";
     document.title = store.name + " | مشروعي";
     document.getElementById("storeTitle").textContent = store.name;
