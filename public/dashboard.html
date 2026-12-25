@@ -319,7 +319,10 @@ function renderProducts() {
     return '<article class="product-card">' + image + '<div class="info"><h3>' +
       escapeHTML(p.name) + '</h3><p>' + escapeHTML(p.category || "بدون تصنيف") +
       ' · ' + (p.product_status === "active" ? "منشور" : "مخفي") +
-      '</p><div class="price">' + money(p.price) + '</div><div class="product-actions">' +
+      '</p><div class="price">' + money(p.price) + '</div>' +
+      (store && store.slug && p.product_status === "active"
+        ? '<div class="machroui-share-actions"><button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="store.html?slug=' + encodeURIComponent(store.slug) + '&product_id=' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name) + '">نسخ الرابط</button><button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="store.html?slug=' + encodeURIComponent(store.slug) + '&product_id=' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name) + '">فايسبوك</button></div>'
+        : '') + '<div class="product-actions">' +
       '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')">تعديل</button>' +
       (p.product_status === "active"
         ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')">إخفاء</button>'
