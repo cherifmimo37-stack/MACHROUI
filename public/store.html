@@ -187,9 +187,9 @@ async function loadStore() {
     const store = storeData.store;
     document.getElementById("storeRating").textContent=Number(store.average_rating||0).toFixed(1)+" / 5";
     document.getElementById("reviewCount").textContent=store.review_count||0;
-    document.documentElement.style.setProperty("--store-primary",store.theme_primary||"#58317d");
-    document.documentElement.style.setProperty("--store-secondary",store.theme_secondary||"#241437");
-    document.documentElement.style.setProperty("--store-accent",store.theme_accent||"#d7b36a");
+    document.documentElement.style.setProperty("--store-primary",(store.theme_primary && store.theme_primary.toLowerCase()!=="#58317d"?store.theme_primary:"#1877f2"));
+    document.documentElement.style.setProperty("--store-secondary",(store.theme_secondary && store.theme_secondary.toLowerCase()!=="#241437"?store.theme_secondary:"#102d50"));
+    document.documentElement.style.setProperty("--store-accent",(store.theme_accent && store.theme_accent.toLowerCase()!=="#d7b36a"?store.theme_accent:"#e0a800"));
     if(store.cover_url) document.querySelector(".cover").style.backgroundImage="linear-gradient(120deg,color-mix(in srgb,var(--store-secondary) 88%,transparent),color-mix(in srgb,var(--store-primary) 72%,transparent)),url(\'"+store.cover_url.replace(/[\'"\\\\]/g,"")+"\')";
     document.title = store.name + " | مشروعي";
     document.getElementById("storeTitle").textContent = store.name;
