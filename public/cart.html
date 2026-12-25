@@ -16,7 +16,7 @@ main{max-width:1050px;margin:26px auto;padding:0 15px 40px}.heading{text-align:c
 @media(max-width:760px){main{margin:18px auto}.layout{grid-template-columns:1fr}.heading h1{font-size:22px}.panel{padding:14px}}
 @media(max-width:430px){.cart-item{grid-template-columns:64px 1fr;gap:9px}.cart-item img{width:64px;height:64px}.cart-item>button{grid-column:2;justify-self:start}.row{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="/machroui-theme.css?v=20261226-premium2">
+<link rel="stylesheet" href="/machroui-theme.css?v=20261228-mobile-premium">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
@@ -110,6 +110,6 @@ document.getElementById("checkout").addEventListener("submit",async event=>{
 async function prefill(){try{const r=await fetch("/api/auth/me",{credentials:"same-origin"});const d=await r.json();if(r.ok&&d.user?.role==="customer"){document.getElementById("customerName").value=d.user.fullName||"";document.getElementById("phone").value=d.user.phone||"";}}catch{}}
 document.getElementById("deliveryMethod").addEventListener("change",()=>{syncAddressRequirement();render();});
 refreshCart();prefill();
-</script><script src="/machroui-enhancements.js?v=20261226-premium2" defer></script>
+</script><script src="/machroui-enhancements.js?v=20261228-mobile-premium" defer></script>
 <script src="/machroui-feedback.js?v=20261226"></script>
 </body></html>
