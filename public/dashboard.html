@@ -590,9 +590,12 @@ function renderStoreImagePreview(id,url){
 }
 function updateBrandPreview(){
  const primary=document.getElementById("themePrimary").value,secondary=document.getElementById("themeSecondary").value,accent=document.getElementById("themeAccent").value;
+ const coverUrl=document.getElementById("storeCoverUrl").value;
+ const safeCover=coverUrl.replace(/['"\\]/g,"");
+ const background=coverUrl?'linear-gradient(110deg,'+secondary+'dd,'+primary+'aa),url("'+safeCover+'")':'linear-gradient(120deg,'+secondary+','+primary+')';
  const cover=document.getElementById("settingsBrandCover");
- if(!cover.style.backgroundImage.includes("url(")) cover.style.backgroundImage='linear-gradient(120deg,'+secondary+','+primary+')';
- cover.style.backgroundColor=secondary;cover.style.borderBottom="4px solid "+accent;
+ cover.style.backgroundImage=background;cover.style.backgroundColor=secondary;cover.style.backgroundSize=coverUrl?"cover":"auto";cover.style.borderBottom="4px solid "+accent;
+ const header=document.getElementById("sellerHeaderCover");header.style.backgroundImage=background;header.style.backgroundSize=coverUrl?"cover":"cover";
  document.getElementById("settingsBrandLogo").style.color=primary;
  document.getElementById("settingsBrandName").textContent=document.getElementById("settingsProjectName").value||"اسم متجرك يظهر هنا";
 }
