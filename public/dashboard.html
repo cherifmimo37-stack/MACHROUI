@@ -48,6 +48,8 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
 @media(max-width:1050px){.layout{grid-template-columns:225px minmax(0,1fr)}.seller-header-actions{max-width:280px}.seller-header{margin-bottom:18px}}
 @media(max-width:700px){.layout{display:flex;flex-direction:column}.sidebar{position:sticky;top:0;z-index:20;height:auto;padding:7px 9px}.brand{display:none}.menu{display:flex;gap:5px;margin:0;overflow-x:auto;padding:2px 0}.menu button{width:auto;flex:0 0 auto;padding:8px 10px;min-height:42px;font-size:11px;white-space:nowrap;gap:6px}.menu button svg{width:16px;height:16px}.menu .logout{margin:0}.main{padding:12px}.seller-header{border-radius:17px}.seller-cover{min-height:215px;padding:19px 14px;display:block}.seller-header-content{align-items:flex-end;gap:11px;padding-top:35px}.seller-brand-avatar{width:65px;height:65px;flex-basis:65px;border-radius:18px}.seller-brand-avatar svg{width:35px;height:35px}.seller-heading-copy h1{font-size:21px}.seller-heading-copy p{font-size:10px}.seller-kicker{font-size:9px}.seller-header-actions{margin:15px 0 0;max-width:none}.seller-header-actions .btn{flex:1;justify-content:center;min-height:40px;font-size:10px;padding:8px}.seller-store-status{top:10px;left:10px;font-size:9px}.seller-subbar{padding:9px 12px}.seller-subbar-note{display:none}.seller-account{font-size:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat h3{font-size:21px}.panel{padding:14px}.product-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-card>img,.product-card>.product-img{height:125px!important}.product-card .info{padding:10px}.product-card h3{font-size:12px}.product-actions{gap:6px}.product-actions button{font-size:10px;padding:8px 5px;min-height:38px}.palette-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.upload-row{grid-template-columns:1fr}.color-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.color-field{padding:8px}.color-field label{font-size:10px}}
 @media(max-width:390px){.product-list{grid-template-columns:1fr}.seller-header-actions .btn{font-size:9px}.palette-presets{grid-template-columns:1fr}}
+
+.seller-setup-panel{background:#fff;border:1px solid #dfe8f2;border-radius:18px;padding:19px 21px;margin-bottom:15px;box-shadow:0 8px 25px #153e6509}.seller-setup-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.seller-setup-kicker{font-size:10px;color:#a87a08;font-weight:900}.seller-setup-head h2{margin:3px 0;color:#163b60;font-size:16px}.seller-setup-head p{margin:0;color:#7b8da1;font-size:11px}.seller-setup-head>strong{font-size:24px;color:#176fe5}.seller-progress-track{height:8px;border-radius:20px;background:#e9eff6;overflow:hidden;margin:14px 0}.seller-progress-track span{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#176fe5,#26a6a3);transition:width .25s}.seller-setup-checklist{display:flex;gap:8px;flex-wrap:wrap}.seller-setup-checklist span{display:inline-flex;align-items:center;gap:6px;background:#f5f8fc;border:1px solid #e2eaf3;border-radius:30px;padding:6px 10px;color:#77899d;font-size:10px;font-weight:800}.seller-setup-checklist span.done{background:#eaf8f0;border-color:#d3eddf;color:#207a50}.seller-setup-checklist i{font-style:normal;font-weight:900}.seller-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}.seller-quick-actions button{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #dce7f3;background:#fff;color:#1c527f;border-radius:13px;padding:12px;font-size:12px;font-weight:900;box-shadow:0 5px 16px #153e6508}.seller-quick-actions button:hover{border-color:#9fc4ed;background:#f4f9ff}.seller-quick-actions span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#eaf3ff;color:#176fe5;font-size:18px}@media(max-width:700px){.seller-setup-panel{padding:14px}.seller-setup-head h2{font-size:14px}.seller-setup-checklist{gap:6px}.seller-setup-checklist span{font-size:9px;padding:5px 8px}.seller-quick-actions{gap:6px}.seller-quick-actions button{flex-direction:column;gap:5px;padding:9px 4px;font-size:10px}}
 </style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/machroui-theme.css?v=20261227-sellerpro">
@@ -96,6 +98,12 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
       <p>هنا يمكنك متابعة منتجاتك وإدارة طلبات زبائنك بسهولة.</p>
     </div>
 
+    <div class="seller-setup-panel">
+      <div class="seller-setup-head"><div><span class="seller-setup-kicker">خطوات الانطلاق</span><h2>جهّز متجرك لاستقبال الزبائن</h2><p>أكمل هذه الخطوات لتظهر واجهة متجرك بصورة متكاملة.</p></div><strong id="storeSetupPercent">0%</strong></div>
+      <div class="seller-progress-track"><span id="storeSetupProgress"></span></div>
+      <div id="storeSetupChecklist" class="seller-setup-checklist"></div>
+    </div>
+    <div class="seller-quick-actions"><button type="button" onclick="showPage('addProduct')"><span>＋</span> إضافة منتج جديد</button><button type="button" onclick="showPage('orders')"><span>▤</span> متابعة الطلبات</button><button type="button" onclick="showPage('settings')"><span>⚙</span> تخصيص المتجر</button></div>
     <div class="stats">
       <div class="stat">
         <div class="symbol">📦</div>
@@ -245,13 +253,13 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
 
       <form id="settingsForm">
         <div class="field">
-          <label for="settingsProjectName">اسم المشروع</label>
+          <label for="settingsProjectName">اسم المتجر</label>
           <input id="settingsProjectName" maxlength="100"
                  placeholder="اسم مشروعك">
         </div>
 
         <div class="field">
-          <label for="settingsDescription">نبذة عن المشروع</label>
+          <label for="settingsDescription">نبذة عن المتجر</label>
           <textarea id="settingsDescription" maxlength="500"
                     placeholder="عرّف الزبائن بمشروعك"></textarea>
         </div>
@@ -331,6 +339,20 @@ function showPage(id, button) {
   document.getElementById("pageTitle").textContent = titles[id] || "مشروعي";
   if (id === "orders") loadOrders();
 }
+function renderStoreSetup(){
+ const checks=[
+  {label:"اسم المتجر",done:!!store?.name},
+  {label:"نبذة تعريفية",done:!!store?.description},
+  {label:"إضافة شعار",done:!!store?.logo_url},
+  {label:"إضافة غلاف",done:!!store?.cover_url},
+  {label:"نشر أول منتج",done:products.some(p=>p.product_status==="active")}
+ ];
+ const count=checks.filter(x=>x.done).length,percent=Math.round(count/checks.length*100);
+ const percentNode=document.getElementById("storeSetupPercent"),bar=document.getElementById("storeSetupProgress"),list=document.getElementById("storeSetupChecklist");
+ if(!percentNode||!bar||!list)return;
+ percentNode.textContent=percent+"%";bar.style.width=percent+"%";
+ list.innerHTML=checks.map(x=>'<span class="'+(x.done?"done":"")+'"><i>'+(x.done?"✓":"○")+'</i>'+x.label+'</span>').join("");
+}
 function updateStats() {
   document.getElementById("productsCount").textContent = products.filter(p => p.product_status === "active").length;
   document.getElementById("ordersCount").textContent = orders.length;
@@ -353,7 +375,7 @@ function renderProducts() {
     return matchesText && matchesStatus;
   });
   document.getElementById("productResultsCount").textContent = visibleProducts.length + " منتج";
-  list.innerHTML = visibleProducts.map(p => {
+  list.innerHTML = visibleProducts.length ? visibleProducts.map(p => {
     const image = p.image_url
       ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + escapeHTML(p.name) + '">'
       : '<div class="product-img" style="height:145px;display:grid;place-items:center;font-size:42px;background:#f1eaf7">🛍️</div>';
@@ -368,7 +390,7 @@ function renderProducts() {
         ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg>إخفاء</button>'
         : '<button class="btn btn-gold" type="button" onclick="setProductStatus(\'' + p.id + '\',\'active\')"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>إعادة النشر</button>') +
       '<button class="btn btn-danger" type="button" onclick="deleteProduct(\'' + p.id + '\')"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>حذف المنتج</button></div></div></article>';
-  }).join("");
+  }).join("") : '<div class="empty">لا توجد منتجات تطابق خيارات البحث والتصفية.</div>';
   recent.innerHTML = products.slice(0,3).map(p =>
     '<div class="order-item"><strong>' + escapeHTML(p.name) + '</strong><p>' + money(p.price) + '</p></div>'
   ).join("");
@@ -412,6 +434,7 @@ async function loadProducts() {
   const data = await api("/api/seller/products");
   products = Array.isArray(data.products) ? data.products : [];
   renderProducts();
+  renderStoreSetup();
   updateStats();
 }
 async function loadOrders() {
@@ -464,6 +487,7 @@ async function loadStore() {
   renderStoreImagePreview("storeLogoPreview",store.logo_url);
   renderStoreImagePreview("storeCoverPreview",store.cover_url);
   updateBrandPreview();
+  renderStoreSetup();
 }
 async function editProduct(id) {
   const p = products.find(item => item.id === id);
