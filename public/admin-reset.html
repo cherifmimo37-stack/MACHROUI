@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#452078">
+<title>استعادة كلمة مرور الإدارة | مشروعي</title>
+<style>
+:root{--dark:#241437;--purple:#58317d;--purple2:#75499a;--gold:#d7b36a;--bg:#f7f5f9;--line:#ebe5f0;--muted:#81788a}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:radial-gradient(circle at 12% 15%,#e8def0,transparent 32%),linear-gradient(140deg,#f8f6fa,#f2edf6);color:#2d2435;min-height:100vh;display:flex;flex-direction:column}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}.logo{max-width:1100px;margin:auto;font-size:21px;font-weight:900;color:var(--dark)}.logo span{color:#a17b3c}
+main{flex:1;display:grid;place-items:center;padding:28px 15px}.card{width:100%;max-width:460px;padding:30px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 55px #24143712}.heading{text-align:center;margin-bottom:22px}.icon{width:62px;height:62px;margin:auto;border-radius:19px;background:#f1eaf7;display:grid;place-items:center;font-size:28px}.heading h1{color:var(--dark);font-size:23px;margin:12px 0 5px}.heading p{color:var(--muted);font-size:12px;line-height:1.8;margin:0}
+.notice{padding:12px;border-radius:10px;background:#fbf5e8;color:#806027;font-size:11px;line-height:1.9;margin-bottom:18px}.field{margin-bottom:15px}label{display:block;color:var(--dark);font-size:12px;font-weight:800;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #e4dce9;border-radius:11px;outline:none;font:inherit;font-size:13px;background:#fff}input:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #75499a13}.submit{width:100%;padding:13px;background:linear-gradient(120deg,#68418a,#482664);color:#fff;border:0;border-radius:11px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;margin-top:5px}.submit:disabled{opacity:.6;cursor:wait}.message{display:none;padding:11px;margin-top:14px;border-radius:10px;background:#f1eaf7;color:#58317d;font-size:12px;line-height:1.8}.back{display:block;text-align:center;margin-top:20px;color:var(--purple2);font-size:12px;font-weight:800;text-decoration:none}footer{text-align:center;padding:16px;color:var(--muted);font-size:10px}@media(max-width:480px){.card{padding:24px 18px}}
+</style>
+</head>
+<body>
+<header><div class="logo">مشروعي <span>| MACHROUI</span></div></header>
+<main><section class="card">
+<div class="heading"><div class="icon">🔐</div><h1>استعادة كلمة مرور المدير</h1><p>هذه الصفحة مخصصة لمالك المنصة لإعادة تعيين كلمة مرور حساب الإدارة.</p></div>
+<div class="notice">أدخل مفتاح الاستعادة المؤقت الذي ستضيفه في Render، ورقم الهاتف المسجل لحساب المدير، ثم اختر كلمة مرور جديدة لا تقل عن 12 حرفاً. بعد نجاح العملية احذف متغير ADMIN_PASSWORD_RESET_KEY من Render فوراً.</div>
+<form id="resetForm">
+<div class="field"><label for="resetKey">مفتاح الاستعادة المؤقت</label><input id="resetKey" type="password" autocomplete="off" required minlength="32"></div>
+<div class="field"><label for="phone">رقم هاتف المدير المسجل</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="05 أو 06 أو 07..." required></div>
+<div class="field"><label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div>
+<button class="submit" type="submit">تغيير كلمة المرور</button><div class="message" id="message" role="status" aria-live="polite"></div>
+</form>
+<a class="back" href="login.html">العودة إلى تسجيل الدخول</a>
+</section></main>
+<footer>مشروعي | MACHROUI — منصتك لدعم المشاريع الجزائرية 🇩🇿</footer>
+<script>
+const form=document.getElementById("resetForm"),message=document.getElementById("message"),button=form.querySelector("button");
+form.addEventListener("submit",async event=>{
+ event.preventDefault();if(!form.reportValidity())return;
+ button.disabled=true;button.textContent="جارٍ تغيير كلمة المرور...";
+ try{
+  const response=await fetch("/api/admin/password-reset",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({reset_key:document.getElementById("resetKey").value,phone:document.getElementById("phone").value.trim(),new_password:document.getElementById("newPassword").value})});
+  const result=await response.json().catch(()=>({}));
+  message.textContent=result.message||"تعذر إتمام العملية.";message.style.display="block";
+  if(response.ok&&result.success){form.reset();button.textContent="تم تغيير كلمة المرور";return;}
+ }catch(error){message.textContent="تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.";message.style.display="block";}
+ button.disabled=false;button.textContent="تغيير كلمة المرور";
+});
+</script>
+</body></html>
