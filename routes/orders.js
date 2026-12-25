@@ -257,4 +257,35 @@ router.patch("/seller/:id/status", async (req, res) => {
   }
 });
 
+router.delete("/seller/:id", async (req, res) => {
+  const id = req.params.id;
+  if (!validUuid(id)) return res.status(400).json({ success:false, message:"معرّف الطلب غير صحيح" });
+  const pool = req.app.locals.pool;
+  let client;
+  try {
+    client = await pool.connect();
+    await client.query("BEGIN");
+    const owned = await client.query(
+      "SELECT o.id,o.order_number FROM orders o JOIN stores s ON s.id=o.store_id WHERE o.id=$1 AND s.owner_user_id=$2 FOR UPDATE OF o",
+      [id, req.user.id]
+    );
+    if (!owned.rows.length) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ success:false, message:"الطلب غير موجود في متجرك" });
+    }
+    await client.query("DELETE FROM notifications WHERE related_order_id=$1", [id]);
+    await client.query("DELETE FROM order_status_history WHERE order_id=$1", [id]);
+    await client.query("DELETE FROM order_items WHERE order_id=$1", [id]);
+    await client.query("DELETE FROM orders WHERE id=$1", [id]);
+    await client.query("COMMIT");
+    return res.json({ success:true, message:"تم حذف الطلب", order_number:owned.rows[0].order_number });
+  } catch (error) {
+    if (client) { try { await client.query("ROLLBACK"); } catch {} }
+    console.error("Delete seller order error:", error.message);
+    return res.status(500).json({ success:false, message:"تعذر حذف الطلب حالياً" });
+  } finally {
+    if (client) client.release();
+  }
+});
+
 module.exports = router;
