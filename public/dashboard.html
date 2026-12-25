@@ -50,7 +50,7 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
 @media(max-width:390px){.product-list{grid-template-columns:1fr}.seller-header-actions .btn{font-size:9px}.palette-presets{grid-template-columns:1fr}}
 
 .seller-setup-panel{background:#fff;border:1px solid #dfe8f2;border-radius:18px;padding:19px 21px;margin-bottom:15px;box-shadow:0 8px 25px #153e6509}.seller-setup-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.seller-setup-kicker{font-size:10px;color:#a87a08;font-weight:900}.seller-setup-head h2{margin:3px 0;color:#163b60;font-size:16px}.seller-setup-head p{margin:0;color:#7b8da1;font-size:11px}.seller-setup-head>strong{font-size:24px;color:#176fe5}.seller-progress-track{height:8px;border-radius:20px;background:#e9eff6;overflow:hidden;margin:14px 0}.seller-progress-track span{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#176fe5,#26a6a3);transition:width .25s}.seller-setup-checklist{display:flex;gap:8px;flex-wrap:wrap}.seller-setup-checklist span{display:inline-flex;align-items:center;gap:6px;background:#f5f8fc;border:1px solid #e2eaf3;border-radius:30px;padding:6px 10px;color:#77899d;font-size:10px;font-weight:800}.seller-setup-checklist span.done{background:#eaf8f0;border-color:#d3eddf;color:#207a50}.seller-setup-checklist i{font-style:normal;font-weight:900}.seller-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}.seller-quick-actions button{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #dce7f3;background:#fff;color:#1c527f;border-radius:13px;padding:12px;font-size:12px;font-weight:900;box-shadow:0 5px 16px #153e6508}.seller-quick-actions button:hover{border-color:#9fc4ed;background:#f4f9ff}.seller-quick-actions span{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#eaf3ff;color:#176fe5;font-size:18px}@media(max-width:700px){.seller-setup-panel{padding:14px}.seller-setup-head h2{font-size:14px}.seller-setup-checklist{gap:6px}.seller-setup-checklist span{font-size:9px;padding:5px 8px}.seller-quick-actions{gap:6px}.seller-quick-actions button{flex-direction:column;gap:5px;padding:9px 4px;font-size:10px}}
-</style>
+ .stat .symbol svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/machroui-theme.css?v=20261227-sellerpro">
 </head>
@@ -106,25 +106,25 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
     <div class="seller-quick-actions"><button type="button" onclick="showPage('addProduct')"><span>＋</span> إضافة منتج جديد</button><button type="button" onclick="showPage('orders')"><span>▤</span> متابعة الطلبات</button><button type="button" onclick="showPage('settings')"><span>⚙</span> تخصيص المتجر</button></div>
     <div class="stats">
       <div class="stat">
-        <div class="symbol">📦</div>
+        <div class="symbol"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zM3 8v9l9 5 9-5V8M12 13v9"/></svg></div>
         <h3 id="productsCount">0</h3>
         <p>عدد المنتجات</p>
       </div>
 
       <div class="stat">
-        <div class="symbol">🛒</div>
+        <div class="symbol"><svg viewBox="0 0 24 24"><path d="M3 4h2l2 12h11l3-9H6M9 20h.01M18 20h.01"/></svg></div>
         <h3 id="ordersCount">0</h3>
         <p>إجمالي الطلبات</p>
       </div>
 
       <div class="stat">
-        <div class="symbol">⏳</div>
+        <div class="symbol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
         <h3 id="pendingCount">0</h3>
         <p>طلبات جديدة</p>
       </div>
 
       <div class="stat">
-        <div class="symbol">💰</div>
+        <div class="symbol"><svg viewBox="0 0 24 24"><path d="M12 2v20m5-16H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
         <h3 id="salesCount">0 دج</h3>
         <p>إجمالي الطلبات المكتملة</p>
       </div>
