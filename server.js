@@ -197,6 +197,21 @@ app.get("/share/product/:id", async (req, res) => {
   }
 });
 
+// روابط المتاجر القصيرة والسهلة للمشاركة.
+app.get("/s/:slug", async (req, res, next) => {
+  if (!pool) return res.status(503).send("الخدمة غير متاحة حالياً");
+  const slug = String(req.params.slug || "").trim().toLowerCase();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return res.status(404).sendFile(path.join(publicDirectory, "404.html"));
+  try {
+    const found = await pool.query("SELECT slug FROM stores WHERE slug=$1 AND store_status='active' LIMIT 1", [slug]);
+    if (!found.rows.length) return res.status(404).sendFile(path.join(publicDirectory, "404.html"));
+    return res.redirect(301, "/store.html?slug=" + encodeURIComponent(slug));
+  } catch (error) {
+    console.error("Short store link error:", error.message);
+    return res.status(500).send("تعذر فتح المتجر حالياً");
+  }
+});
+
 // تقديم صفحات الموقع من مجلد public فقط
 const publicDirectory = path.join(__dirname, "public");
 
