@@ -88,10 +88,10 @@ function money(value) {
 const CART_KEY="machroui_cart_v1";
 function readCart(){try{const value=JSON.parse(localStorage.getItem(CART_KEY)||"[]");return Array.isArray(value)?value:[];}catch{return [];}}
 function updateCartCount(){const node=document.getElementById("cartCount");if(node)node.textContent=readCart().reduce((sum,item)=>sum+Number(item.quantity||0),0);}
-function addCartItem(button){
+async function addCartItem(button){
  const cart=readCart(),id=button.dataset.id;
  let existing=cart.find(item=>item.product_id===id);
- if(cart.length&&cart[0].store_slug!==slug){if(!confirm("السلة تحتوي منتجات من متجر آخر. هل تريد إفراغها والبدء بهذا المتجر؟"))return;cart.length=0;existing=null;}
+ if(cart.length&&cart[0].store_slug!==slug){if(!await MACHROUI.confirm("السلة تحتوي منتجات من متجر آخر. هل تريد إفراغها والبدء بهذا المتجر؟"))return;cart.length=0;existing=null;}
  if(existing){existing.quantity=Math.min(99,Number(existing.quantity)+1);}
  else cart.push({product_id:id,name:button.dataset.name,price:Number(button.dataset.price),image_url:button.dataset.image,store_slug:slug,store_name:document.getElementById("storeTitle").textContent,quantity:1});
  localStorage.setItem(CART_KEY,JSON.stringify(cart));updateCartCount();button.textContent="✓ تمت الإضافة";setTimeout(()=>button.textContent="أضف إلى السلة",1200);
@@ -102,10 +102,10 @@ async function saveFavorite(button){
  try{
   const response=await fetch("/api/customer/favorites/"+encodeURIComponent(button.dataset.id),{method:"POST",credentials:"same-origin"});
   const data=await response.json().catch(()=>({}));
-  if(response.status===401||response.status===403){if(confirm("حفظ المنتجات في المفضلة يتطلب حساب زبون. هل تريد تسجيل الدخول أو إنشاء حساب؟"))location.href="login.html";return;}
+  if(response.status===401||response.status===403){if(await MACHROUI.confirm("حفظ المنتجات في المفضلة يتطلب حساب زبون. هل تريد تسجيل الدخول أو إنشاء حساب؟"))location.href="login.html";return;}
   if(!response.ok||!data.success)throw new Error(data.message||"تعذر حفظ المنتج");
   button.textContent="✓ محفوظ في المفضلة";button.disabled=true;
- }catch(error){alert(error.message);}
+ }catch(error){MACHROUI.notify(error.message);}
 }
 
 function renderProducts() {
@@ -222,5 +222,6 @@ loadStore();
 </script>
 
 <script src="/machroui-enhancements.js?v=20261227-sellerpro" defer></script>
+<script src="/machroui-feedback.js?v=20261226"></script>
 </body>
 </html>
