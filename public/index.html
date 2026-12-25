@@ -502,12 +502,16 @@ async function loadHomeProducts(category = "") {
       const image = p.image_url
         ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + escapeHTML(p.name) + '" style="width:100%;height:100%;object-fit:cover">'
         : "🛍️";
+      const shareUrl = "store.html?slug=" + encodeURIComponent(p.store_slug) + "&product_id=" + encodeURIComponent(p.id);
       return '<article class="product"><div class="product-picture">' + image +
         '</div><div class="product-info"><h3>' + escapeHTML(p.name) +
         '</h3><p>' + escapeHTML(p.store_name) + ' · ' + escapeHTML(p.wilaya || "") +
         '</p><div class="product-bottom"><span class="sample-label">' + money(p.price) +
         '</span><a class="btn btn-primary" href="store.html?slug=' +
-        encodeURIComponent(p.store_slug) + '">زيارة المتجر</a></div></div></article>';
+        encodeURIComponent(p.store_slug) + '">زيارة المتجر</a></div><div class="machroui-share-actions">' +
+        '<button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="' + escapeHTML(shareUrl) + '" data-title="' + escapeHTML(p.name) + '">نسخ الرابط</button>' +
+        '<button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="' + escapeHTML(shareUrl) + '" data-title="' + escapeHTML(p.name) + '">فايسبوك</button>' +
+        '</div></div></article>';
     }).join("");
   } catch (error) {
     productList.innerHTML = '<div class="demo-notice">تعذر تحميل المنتجات حالياً. يمكنك تصفح المتاجر مباشرة.</div>';
