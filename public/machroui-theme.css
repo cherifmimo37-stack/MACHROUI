@@ -136,3 +136,8 @@ button,.btn,a.btn{font-weight:800;letter-spacing:.05px}
 .product-card h3{font-size:16px;font-weight:900;line-height:1.6}
 .product-card .price{font-size:18px}
 @media(max-width:700px){.product-actions button{font-size:12px;padding:9px 7px}.machroui-share-actions button{font-size:11px;padding:8px 5px}}
+
+.machroui-bottom-nav .nav-icon svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.machroui-bottom-nav a{transition:background .18s,color .18s,transform .18s}
+.machroui-bottom-nav a:active{transform:scale(.97)}
+.store-customer-actions .machroui-icon{width:18px;height:18px}
