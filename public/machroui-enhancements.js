@@ -39,7 +39,14 @@ document.addEventListener("click",async function(event){
  const url=safeShareUrl(button.dataset.url||location.href);
  const action=button.dataset.machrouiShare;
  try{
-  if(action==="facebook"){
+  if(action==="native"){
+   const title=button.dataset.title||document.title;
+   if(navigator.share){await navigator.share({title,text:title,url});}
+   else{
+    const share="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
+    if(/Android/i.test(navigator.userAgent)){location.href=share;}else{window.open(share,"_blank","noopener,noreferrer,width=640,height=520");}
+   }
+  }else if(action==="facebook"){
    const share="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
    if(/Android/i.test(navigator.userAgent)){location.href=share;}else{window.open(share,"_blank","noopener,noreferrer,width=640,height=520");}
   }else{
