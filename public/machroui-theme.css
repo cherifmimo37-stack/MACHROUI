@@ -110,3 +110,6 @@ a,button{ -webkit-tap-highlight-color:transparent}
  .machroui-bottom-nav a{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.product.shared-product-focus{outline:3px solid #e0a800;outline-offset:3px;box-shadow:0 12px 34px #e0a80035}
+:root{--store-primary:#1877f2;--store-secondary:#102d50;--store-accent:#e0a800}
