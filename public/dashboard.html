@@ -35,7 +35,7 @@
 .image-upload{border:1px dashed #cfc2dc;background:#faf8fc;padding:14px;border-radius:12px}.image-upload input[type=file]{padding:8px;background:white}.image-previews{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}.image-preview{width:92px;height:92px;position:relative;border-radius:10px;overflow:hidden;border:1px solid #e4dce9;background:#f1eaf7}.image-preview img{width:100%;height:100%;object-fit:cover}.image-preview button{position:absolute;top:4px;left:4px;border:0;border-radius:50%;background:#a64b51;color:white;width:23px;height:23px;cursor:pointer}.color-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.color-field{background:#faf8fc;border:1px solid var(--border);padding:12px;border-radius:12px}.color-field input[type=color]{height:42px;padding:3px}.upload-hint{font-size:11px;color:var(--muted);margin:7px 0 0}
 </style>
 
-<link rel="stylesheet" href="/machroui-theme.css?v=20261225">
+<link rel="stylesheet" href="/machroui-theme.css?v=20261225-premium">
 </head>
 
 <body>
@@ -319,7 +319,10 @@ function renderProducts() {
     return '<article class="product-card">' + image + '<div class="info"><h3>' +
       escapeHTML(p.name) + '</h3><p>' + escapeHTML(p.category || "بدون تصنيف") +
       ' · ' + (p.product_status === "active" ? "منشور" : "مخفي") +
-      '</p><div class="price">' + money(p.price) + '</div><div class="product-actions">' +
+      '</p><div class="price">' + money(p.price) + '</div>' +
+      (store && store.slug && p.product_status === "active"
+        ? '<div class="machroui-share-actions"><button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="store.html?slug=' + encodeURIComponent(store.slug) + '&product_id=' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name) + '">نسخ الرابط</button><button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="store.html?slug=' + encodeURIComponent(store.slug) + '&product_id=' + encodeURIComponent(p.id) + '" data-title="' + escapeHTML(p.name) + '">فايسبوك</button></div>'
+        : '') + '<div class="product-actions">' +
       '<button class="btn btn-light" type="button" onclick="editProduct(\'' + p.id + '\')">تعديل</button>' +
       (p.product_status === "active"
         ? '<button class="btn" type="button" onclick="setProductStatus(\'' + p.id + '\',\'inactive\')">إخفاء</button>'
@@ -586,5 +589,6 @@ async function initDashboard() {
 initDashboard();
 </script>
 
+<script src="/machroui-enhancements.js?v=20261225-premium" defer></script>
 </body>
 </html>

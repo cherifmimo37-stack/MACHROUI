@@ -28,7 +28,7 @@ main{max-width:1320px;margin:0 auto;padding:28px clamp(14px,3vw,34px) 50px}
 @media(max-width:650px){.topbar{padding:12px 14px}.brand-mark{width:38px;height:38px}.brand strong{font-size:15px}.top-actions button{padding:8px 10px;font-size:10px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:21px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:12px;gap:9px;min-height:82px}.stat-icon{width:36px;height:36px;font-size:17px}.stat b{font-size:21px}.stat span{font-size:10px}.tab-content{padding:13px}.tabs{padding:10px}.tabs button{padding:9px 12px;font-size:11px}.toolbar{align-items:stretch}.toolbar h2{width:100%}.filters{justify-content:stretch}.search{min-width:100%;max-width:none}.filters select{flex:1;min-width:0}.item{align-items:flex-start;padding:13px}.actions{width:100%}.actions .action{flex:1}.item-main{width:100%}}
 </style>
 
-<link rel="stylesheet" href="/machroui-theme.css?v=20261225">
+<link rel="stylesheet" href="/machroui-theme.css?v=20261225-premium">
 </head>
 <body>
 <div class="shell">
@@ -138,5 +138,6 @@ $("setupForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.
 $("logoutBtn").addEventListener("click",async()=>{if(!confirm("هل تريد تسجيل الخروج من لوحة الإدارة؟"))return;try{await api("/api/auth/logout",{method:"POST"});}catch{}location.href="login.html";});
 init();
 </script>
+<script src="/machroui-enhancements.js?v=20261225-premium" defer></script>
 </body>
 </html>

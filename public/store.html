@@ -19,7 +19,7 @@
 :root{--store-primary:#58317d;--store-secondary:#241437;--store-accent:#d7b36a}.cover{background:linear-gradient(120deg,color-mix(in srgb,var(--store-secondary) 94%,transparent),color-mix(in srgb,var(--store-primary) 90%,transparent))}.order,.store-body a{background:linear-gradient(120deg,var(--store-primary),var(--store-secondary))}.price{color:var(--store-accent)}.gallery-thumbs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto}.gallery-thumb{width:43px;height:43px;flex:0 0 43px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#f4eff8;cursor:pointer}.gallery-thumb img{width:100%;height:100%;object-fit:cover}.gallery-thumb.active{border-color:var(--store-primary)}.product-img{position:relative}.product-img img{width:100%;height:100%;object-fit:cover}
 </style>
 
-<link rel="stylesheet" href="/machroui-theme.css?v=20261225">
+<link rel="stylesheet" href="/machroui-theme.css?v=20261225-premium">
 </head>
 <body>
 
@@ -128,12 +128,22 @@ function renderProducts() {
       store: document.getElementById("storeTitle").textContent,
       price: p.price || 0
     });
-    return '<article class="product"><div class="product-img">' + image +
+    const shareParams = new URLSearchParams({slug: slug || "", product_id: p.id});
+    const shareUrl = "store.html?" + shareParams.toString();
+    return '<article class="product" data-product-id="' + escapeHTML(p.id) + '"><div class="product-img">' + image +
       '</div>' + thumbs + '<div class="product-body"><h3>' + name + '</h3><p>' +
       description + '</p><div class="price">' + money(p.price) +
       '</div><button class="order" type="button" onclick="location.href=\'order.html?' +
-      query.toString() + '\'">اطلب الآن</button><button class="add-cart" type="button" data-id="' + escapeHTML(p.id) + '" data-name="' + name + '" data-price="' + Number(p.price) + '" data-image="' + escapeHTML(images[0] || "") + '">أضف إلى السلة</button><button class="save-favorite" type="button" data-id="' + escapeHTML(p.id) + '">♡ حفظ في المفضلة</button></div></article>';
+      query.toString() + '\'">اطلب الآن</button><button class="add-cart" type="button" data-id="' + escapeHTML(p.id) + '" data-name="' + name + '" data-price="' + Number(p.price) + '" data-image="' + escapeHTML(images[0] || "") + '">أضف إلى السلة</button><button class="save-favorite" type="button" data-id="' + escapeHTML(p.id) + '">♡ حفظ في المفضلة</button><div class="machroui-share-actions"><button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="' + escapeHTML(shareUrl) + '" data-title="' + name + '">نسخ الرابط</button><button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="' + escapeHTML(shareUrl) + '" data-title="' + name + '">فايسبوك</button></div></div></article>';
   }).join("");
+  const requestedProductId = params.get("product_id");
+  if (requestedProductId) {
+    const requestedCard = Array.from(productsNode.querySelectorAll(".product")).find(card => card.dataset.productId === requestedProductId);
+    if (requestedCard) {
+      requestedCard.classList.add("shared-product-focus");
+      setTimeout(() => requestedCard.scrollIntoView({behavior:"smooth",block:"center"}), 220);
+    }
+  }
   productsNode.querySelectorAll(".add-cart").forEach(button=>button.addEventListener("click",()=>addCartItem(button)));
   productsNode.querySelectorAll(".save-favorite").forEach(button=>button.addEventListener("click",()=>saveFavorite(button)));
   productsNode.querySelectorAll(".gallery-thumb").forEach(button => {
@@ -200,5 +210,6 @@ updateCartCount();
 loadStore();
 </script>
 
+<script src="/machroui-enhancements.js?v=20261225-premium" defer></script>
 </body>
 </html>
