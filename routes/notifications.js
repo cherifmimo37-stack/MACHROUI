@@ -5,6 +5,26 @@ const router = express.Router();
 
 router.use((req, res, next) => requireAuth(req.app.locals.pool)(req, res, next));
 
+router.post("/fcm/register", async (req, res) => {
+  const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+  if (!token || token.length > 4096 || /\\s/.test(token)) return res.status(400).json({success:false,message:"رمز الجهاز غير صالح"});
+  try {
+    await req.app.locals.categorySeed;
+    await req.app.locals.pool.query("INSERT INTO fcm_devices(user_id,token,created_at,updated_at) VALUES($1,$2,NOW(),NOW()) ON CONFLICT(token) DO UPDATE SET user_id=EXCLUDED.user_id,updated_at=NOW()",[req.user.id,token]);
+    return res.status(201).json({success:true,message:"تم ربط إشعارات Android بحسابك"});
+  } catch(error) {
+    console.error("FCM token registration failed:",error.message);
+    return res.status(500).json({success:false,message:"تعذر ربط إشعارات Android"});
+  }
+});
+
+router.delete("/fcm/register", async (req,res) => {
+  const token=typeof req.body?.token==="string"?req.body.token.trim():"";
+  if(!token||token.length>4096)return res.status(400).json({success:false,message:"رمز الجهاز غير صالح"});
+  try { await req.app.locals.pool.query("DELETE FROM fcm_devices WHERE user_id=$1 AND token=$2",[req.user.id,token]); return res.json({success:true}); }
+  catch(error){ console.error("FCM token removal failed:",error.message); return res.status(500).json({success:false,message:"تعذر إلغاء ربط الجهاز"}); }
+});
+
 router.get("/push/public-key", (req, res) => {
   const key = process.env.VAPID_PUBLIC_KEY;
   if (!key || !process.env.VAPID_PRIVATE_KEY) {

@@ -5,17 +5,37 @@ import android.graphics.Color;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.google.firebase.messaging.FirebaseMessaging;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 2001;
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
+
+    public class MachrouiBridge {
+        @JavascriptInterface public void requestNotificationPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
+                } else requestFcmToken();
+            });
+        }
+        @JavascriptInterface public void requestFcmToken() { MainActivity.this.requestFcmToken(); }
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -23,6 +43,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.parseColor("#102D50"));
         webView = new WebView(this);
         setContentView(webView);
+        webView.addJavascriptInterface(new MachrouiBridge(), "MachrouiAndroid");
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -49,8 +70,46 @@ public class MainActivity extends Activity {
                 catch (Exception e) { fileCallback = null; return false; }
             }
         });
-        if (state == null) webView.loadUrl("https://machroui.onrender.com/");
+        String target = getIntent().getStringExtra("notification_url");
+        if (target != null && target.startsWith("/") && !target.startsWith("//")) webView.loadUrl("https://machroui.onrender.com" + target);
+        else if (state == null) webView.loadUrl("https://machroui.onrender.com/");
         else webView.restoreState(state);
+        createNotificationChannel();
+        if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) requestFcmToken();
+    }
+
+    private void requestFcmToken() {
+        FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token -> runOnUiThread(() -> {
+            if (webView != null) {
+                try {
+                    String safe = JSONObject.quote(token);
+                    webView.evaluateJavascript("window.onMachrouiFcmToken && window.onMachrouiFcmToken(" + safe + ")", null);
+                } catch (Exception ignored) {}
+            }
+        }));
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            android.app.NotificationChannel channel = new android.app.NotificationChannel("machroui_orders_v1", "طلبات مشروعي", android.app.NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription("تنبيهات الطلبات وتحديثاتها");
+            channel.enableVibration(true);
+            channel.setVibrationPattern(new long[]{0, 250, 120, 250});
+            channel.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build());
+            getSystemService(android.app.NotificationManager.class).createNotificationChannel(channel);
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String target = intent.getStringExtra("notification_url");
+        if (webView != null && target != null && target.startsWith("/") && !target.startsWith("//")) webView.loadUrl("https://machroui.onrender.com" + target);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == NOTIFICATION_PERMISSION_REQUEST && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) requestFcmToken();
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -61,14 +120,6 @@ public class MainActivity extends Activity {
             fileCallback = null;
         }
     }
-
-    @Override protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        webView.saveState(outState);
-    }
-
-    @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
-    }
+    @Override protected void onSaveInstanceState(Bundle outState) { super.onSaveInstanceState(outState); webView.saveState(outState); }
+    @Override public void onBackPressed() { if (webView != null && webView.canGoBack()) webView.goBack(); else super.onBackPressed(); }
 }
