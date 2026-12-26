@@ -267,7 +267,7 @@ router.delete("/seller/:id", async (req, res) => {
     client = await pool.connect();
     await client.query("BEGIN");
     const owned = await client.query(
-      "SELECT o.id,o.order_number FROM orders o JOIN stores s ON s.id=o.store_id WHERE o.id=$1 AND s.owner_user_id=$2 FOR UPDATE OF o",
+      "SELECT o.id,o.order_number,o.status FROM orders o JOIN stores s ON s.id=o.store_id WHERE o.id=$1 AND s.owner_user_id=$2 FOR UPDATE OF o",
       [id, req.user.id]
     );
     if (!owned.rows.length) {
@@ -281,6 +281,21 @@ router.delete("/seller/:id", async (req, res) => {
     if (linked.rows[0].has_review || linked.rows[0].has_shipment) {
       await client.query("ROLLBACK");
       return res.status(409).json({success:false,message:"لا يمكن حذف هذا الطلب لأنه مرتبط بتقييم أو شحنة. احتفظ به في السجل بدلاً من حذفه."});
+    }
+    // If an accepted order is removed before completion, return its deducted stock.
+    // Completed orders remain deducted because they represent fulfilled sales.
+    if (["accepted", "preparing", "ready"].includes(owned.rows[0].status)) {
+      const items = await client.query(
+        "SELECT product_id,quantity FROM order_items WHERE order_id=$1",
+        [id]
+      );
+      for (const item of items.rows) {
+        if (!item.product_id) continue;
+        await client.query(
+          "UPDATE products SET stock_quantity=stock_quantity+$1,updated_at=NOW() WHERE id=$2 AND stock_quantity IS NOT NULL",
+          [item.quantity,item.product_id]
+        );
+      }
     }
     await client.query("DELETE FROM notifications WHERE related_order_id=$1", [id]);
     await client.query("DELETE FROM order_status_history WHERE order_id=$1", [id]);
