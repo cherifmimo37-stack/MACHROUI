@@ -17,6 +17,17 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Install Firebase Android configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.MACHROUI_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::Missing GitHub Actions secret MACHROUI_GOOGLE_SERVICES_JSON. Add the Firebase Android google-services.json content as this secret."
+            exit 1
+          fi
+          mkdir -p android/app
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          python -m json.tool android/app/google-services.json > /dev/null
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
