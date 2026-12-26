@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check routes/auth.js && node --check routes/customer.js && node --check routes/catalog.js && node --check routes/seller.js && node --check routes/seller-extra.js && node --check routes/orders.js && node --check routes/admin.js && node --check routes/notifications.js && node --check middleware/auth.js && node --check utils/security.js && node --check utils/validation.js && node --check utils/push.js && node scripts/check-html.js && npm test",
+    "check": "node --check server.js && node --check routes/auth.js && node --check routes/customer.js && node --check routes/catalog.js && node --check routes/seller.js && node --check routes/seller-extra.js && node --check routes/orders.js && node --check routes/admin.js && node --check routes/notifications.js && node --check middleware/auth.js && node --check utils/security.js && node --check utils/validation.js && node --check utils/push.js && node --check utils/fcm.js && node scripts/check-html.js && npm test",
     "test": "node --test"
   },
   "engines": {
