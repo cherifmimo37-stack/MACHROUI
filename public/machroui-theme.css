@@ -766,3 +766,17 @@ a{transition:color .2s ease,opacity .2s ease}
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
  :where(.product,.product-card,.store,.category,.feature-card,.service-card,.showcase){transform:none!important}
 }
+
+
+/* Consistent accessible action colors across platform sections */
+:root{--action-blue:#1877f2;--action-blue-dark:#0866d5;--action-gold:#e0a800;--action-ink:#102d50}
+button:not(.show-password),input[type=submit],input[type=button],.btn,.action,.submit,.order,.add-cart{font-weight:800}
+button:disabled,.btn:disabled,.action:disabled,input:disabled{opacity:.58;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-primary,.action.primary,.submit,.order,.add-cart{background:linear-gradient(135deg,var(--action-blue),var(--action-blue-dark));color:#fff;border:1px solid var(--action-blue-dark)}
+.btn-primary:hover,.action.primary:hover,.submit:hover:not(:disabled),.order:hover,.add-cart:hover{background:linear-gradient(135deg,#0866d5,#0754ad);color:#fff}
+.btn-gold,.action.gold{background:linear-gradient(135deg,#f7d36c,#e0a800);color:#3d2d00;border:1px solid #d39b00}
+.btn-outline,.btn-light,.action:not(.primary):not(.danger):not(.gold){background:#fff;color:#145db8;border:1px solid #c7d9f3}
+.btn-danger,.action.danger{background:#fff1f1!important;color:#9f303b!important;border:1px solid #edc3c8!important}
+.remember-row{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:0 0 13px;color:#425b73;font-size:12px;font-weight:800;cursor:pointer}
+.remember-row input[type=checkbox]{width:17px;height:17px;min-height:17px;margin:0;accent-color:#1877f2;cursor:pointer}
+@media(prefers-contrast:more){button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #102d50!important;outline-offset:3px}}
