@@ -26,7 +26,7 @@ async function sendFcmToUser(pool, userId, payload) {
         title:String(payload.title || "مشروعي").slice(0,80),
         body:String(payload.body || "لديك تحديث جديد").slice(0,220),
         url:String(payload.url || "/login.html").startsWith("/") && !String(payload.url || "").startsWith("//") ? String(payload.url || "/login.html") : "/login.html"
-      },android:{priority:"high",notification:{channelId:"machroui_orders_v1",sound:"default",defaultVibrateTimings:true}}});
+      },android:{priority:"high"}});
       sent++;
     } catch(error) {
       if (error.code==="messaging/registration-token-not-registered" || error.code==="messaging/invalid-registration-token") await pool.query("DELETE FROM fcm_devices WHERE id=$1",[device.id]).catch(()=>{});
