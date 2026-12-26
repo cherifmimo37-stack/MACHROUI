@@ -12,8 +12,8 @@ self.addEventListener("push", event => {
     tag: String(data.tag || "machroui-update").slice(0, 100),
     renotify: true,
     requireInteraction: true,
-    silent: false,
-    vibrate: [250, 120, 250],
+    silent: data.soundEnabled === false,
+    vibrate: data.vibrationEnabled === false ? [] : [250, 120, 250],
     data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/login.html" }
   };
   event.waitUntil(self.registration.showNotification(title, options));
