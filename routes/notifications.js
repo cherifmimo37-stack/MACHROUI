@@ -17,10 +17,10 @@ router.get("/push/status", async (req, res) => {
   try {
     await req.app.locals.categorySeed;
     const result = await req.app.locals.pool.query(
-      "SELECT id,created_at FROM push_subscriptions WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1",
+      "SELECT id,created_at,sound_enabled,vibration_enabled FROM push_subscriptions WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1",
       [req.user.id]
     );
-    return res.json({ success:true, enabled:result.rows.length>0, configured:Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) });
+    return res.json({ success:true, enabled:result.rows.length>0, soundEnabled:result.rows[0]?.sound_enabled ?? true, vibrationEnabled:result.rows[0]?.vibration_enabled ?? true, configured:Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) });
   } catch (error) {
     console.error("Push status error:", error.message);
     return res.status(500).json({ success:false, message:"تعذر فحص إعدادات الإشعارات" });
@@ -51,6 +51,20 @@ router.post("/push/subscribe", async (req, res) => {
   } catch (error) {
     console.error("Push subscription save failed:", error.message);
     return res.status(500).json({ success:false, message:"تعذر حفظ اشتراك الإشعارات" });
+  }
+});
+
+router.patch("/push/preferences", async (req, res) => {
+  const soundEnabled = req.body?.soundEnabled !== false;
+  const vibrationEnabled = req.body?.vibrationEnabled !== false;
+  try {
+    await req.app.locals.categorySeed;
+    const result = await req.app.locals.pool.query("UPDATE push_subscriptions SET sound_enabled=$1,vibration_enabled=$2,updated_at=NOW() WHERE user_id=$3 RETURNING id", [soundEnabled,vibrationEnabled,req.user.id]);
+    if (!result.rows.length) return res.status(404).json({ success:false, message:"فعّل إشعارات هذا الجهاز أولاً" });
+    return res.json({ success:true, soundEnabled, vibrationEnabled });
+  } catch (error) {
+    console.error("Push preferences update failed:", error.message);
+    return res.status(500).json({ success:false, message:"تعذر حفظ تفضيلات الإشعارات" });
   }
 });
 
