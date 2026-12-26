@@ -780,3 +780,53 @@ button:disabled,.btn:disabled,.action:disabled,input:disabled{opacity:.58;cursor
 .remember-row{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:0 0 13px;color:#425b73;font-size:12px;font-weight:800;cursor:pointer}
 .remember-row input[type=checkbox]{width:17px;height:17px;min-height:17px;margin:0;accent-color:#1877f2;cursor:pointer}
 @media(prefers-contrast:more){button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #102d50!important;outline-offset:3px}}
+
+
+/* MACHROUI unified violet + deep gold design system */
+:root{--machroui-purple:#54277f;--machroui-purple-deep:#321747;--machroui-purple-soft:#f2eafa;--machroui-gold:#b88718;--machroui-gold-deep:#8e650d;--machroui-gold-light:#f5df9c;--machroui-ink:#1d2e45;--machroui-paper:#f8f7fb}
+:where(button,a,input,select,textarea):focus-visible{outline:3px solid #b88718!important;outline-offset:2px}
+:where(.btn-primary,.btn:not(.btn-light):not(.btn-danger):not(.btn-header-light):not(.btn-header-gold),.order){background:linear-gradient(135deg,#65408d,#452064)!important;color:#fff!important;border-color:#65408d!important}
+:where(.btn-gold,.btn-header-gold){background:linear-gradient(135deg,#f3d77e,#b88718)!important;color:#30203d!important;border-color:#d1a73d!important}
+:where(.btn-light,.btn-outline){background:#f4eff9!important;color:#54277f!important;border-color:#dfd1ec!important}
+:where(.topline,.sidebar,.hero,.store-customer-header){background-image:linear-gradient(120deg,#28143d 0%,#563079 62%,#76509a 100%)!important}
+:where(.section-kicker,.seller-insights-kicker,.orders-kicker,.settings-kicker){color:#956b13!important}
+:where(.price,.sample-label){color:#946b12}
+:where(.tag,.badge){background:#f2eafa;color:#54277f;border:1px solid #e5d8ef}
+.seller-insights-panel{margin:0 0 18px;padding:19px;border:1px solid #e4dced;border-radius:19px;background:linear-gradient(135deg,#fff,#fbf8ff);box-shadow:0 9px 25px #3217470b}
+.seller-insights-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.seller-insights-heading h2{margin:3px 0;color:#321747;font-size:17px}
+.seller-insights-heading p{margin:0;color:#81758e;font-size:11px}
+.seller-insights-kicker{font-size:10px;font-weight:900}
+.seller-insights-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f5e6b7,#d3a73b);color:#4b2b66;font-size:20px}
+.seller-insights-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seller-insight-card{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:13px;border:1px solid #e9e1ef;border-radius:14px;background:#fff}
+.seller-insight-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#f2eafa;color:#54277f;font-size:17px}
+.seller-insight-card strong{display:block;color:#321747;font-size:12px}
+.seller-insight-card p{margin:4px 0 8px;color:#756b80;font-size:10px;line-height:1.8;overflow-wrap:anywhere}
+.seller-insight-card button{border:0;background:transparent;color:#68428c;padding:0;font-size:10px;font-weight:900;cursor:pointer}
+.seller-insight-card.is-gold{border-color:#ead9a9;background:#fffdf6}.seller-insight-card.is-gold .seller-insight-icon{background:#fbf0ce;color:#8e650d}
+.seller-insight-card.is-blue{border-color:#ddd2eb;background:#fcfaff}
+.seller-insight-card.is-success{border-color:#d7eadf;background:#f8fdf9}.seller-insight-card.is-success .seller-insight-icon{background:#e4f4e9;color:#24764a}
+.orders-export-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-2px 0 14px;padding:12px 14px;border:1px solid #e6dced;border-radius:13px;background:linear-gradient(100deg,#fbf8ff,#fffaf0)}
+.orders-export-row span{font-size:11px;color:#756b80}
+@media(max-width:900px){.seller-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .seller-insights-panel{padding:14px}.seller-insights-heading h2{font-size:15px}
+ .seller-insights-grid{grid-template-columns:1fr}.seller-insight-card{padding:11px}
+ .orders-export-row{align-items:stretch;flex-direction:column}.orders-export-row .btn{width:100%}
+ .settings-section,.panel,.seller-setup-panel,.seller-insights-panel{min-width:0;max-width:100%}
+ .seller-cover{overflow:hidden}.seller-heading-copy{min-width:0;overflow-wrap:anywhere}
+ .product-toolbar,.orders-toolbar,.orders-heading{min-width:0;max-width:100%}
+ .product-search,.orders-search{min-width:0;width:100%}
+ .product-toolbar select,.orders-toolbar select{max-width:100%;width:100%}
+ .product-actions button,.settings-save-row .btn{min-width:0}
+ .settings-url-field span{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:360px){.seller-quick-actions{grid-template-columns:1fr}.seller-insights-heading{align-items:flex-start}.store-template-grid{grid-template-columns:1fr!important}}
+.machroui-benefit-strip{width:min(1160px,calc(100% - 40px));margin:-22px auto 0;position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px;background:#fff;border:1px solid #e8deef;border-radius:18px;box-shadow:0 12px 32px #32174712}
+.machroui-benefit-strip>div{display:grid;grid-template-columns:38px 1fr;column-gap:9px;align-items:center;min-width:0;padding:7px 9px}
+.machroui-benefit-strip>div>span{grid-row:span 2;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#f2eafa;color:#54277f;font-size:17px}
+.machroui-benefit-strip strong{font-size:11px;color:#321747}.machroui-benefit-strip small{font-size:9px;color:#81758e}
+.store-trust-info{border-color:#e8deef!important;background:linear-gradient(100deg,#fff,#fbf8ff)!important}
+.store-trust-info span{color:#946b12!important}.store-trust-info strong{color:#321747!important}
+@media(max-width:700px){.machroui-benefit-strip{width:calc(100% - 24px);grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:-14px auto 0;padding:8px}.machroui-benefit-strip>div{padding:7px 4px;grid-template-columns:32px 1fr;column-gap:7px}.machroui-benefit-strip>div>span{width:30px;height:30px;font-size:14px}.machroui-benefit-strip strong{font-size:10px}.machroui-benefit-strip small{font-size:8px}}

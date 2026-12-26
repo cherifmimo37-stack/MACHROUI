@@ -62,7 +62,7 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
 
 </style>
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/machroui-theme.css?v=20261226-pearl-feather-r2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/machroui-theme.css?v=20261226-violet-deepgold-r1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 
@@ -115,6 +115,10 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
       <div id="storeSetupChecklist" class="seller-setup-checklist"></div>
     </div>
     <div class="seller-quick-actions"><button type="button" onclick="showPage('addProduct')"><span>＋</span> إضافة منتج جديد</button><button type="button" onclick="showPage('orders')"><span>▤</span> متابعة الطلبات</button><button type="button" onclick="showPage('settings')"><span>⚙</span> تخصيص المتجر</button></div>
+    <section class="seller-insights-panel" aria-labelledby="sellerInsightsTitle">
+      <div class="seller-insights-heading"><div><span class="seller-insights-kicker">مساعد إدارة المتجر</span><h2 id="sellerInsightsTitle">تنبيهات وفرص تحتاج انتباهك</h2><p>ملخص عملي مبني على منتجاتك وطلباتك الحالية.</p></div><span class="seller-insights-mark">✦</span></div>
+      <div id="sellerInsights" class="seller-insights-grid"><div class="seller-insight-card">جارٍ تجهيز ملخص متجرك…</div></div>
+    </section>
     <div class="stats">
       <div class="stat">
         <div class="symbol"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zM3 8v9l9 5 9-5V8M12 13v9"/></svg></div>
@@ -243,7 +247,7 @@ body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f
 
   <!-- الطلبات -->
   <section class="page" id="orders">
-    <div class="orders-heading"><div><span class="orders-kicker">إدارة المبيعات</span><h2>طلبات الزبائن</h2><p>تابع الطلبات وحدّث حالتها ونظّم مبيعات متجرك.</p></div><button class="btn orders-refresh-btn" onclick="loadOrders()">↻ تحديث الطلبات</button></div><div class="orders-summary"><div class="orders-summary-card"><span>كل الطلبات</span><strong data-order-count="all">0</strong></div><div class="orders-summary-card is-new"><span>طلبات جديدة</span><strong data-order-count="new">0</strong></div><div class="orders-summary-card is-active"><span>قيد التنفيذ</span><strong data-order-count="active">0</strong></div><div class="orders-summary-card is-done"><span>مكتملة</span><strong data-order-count="completed">0</strong></div></div><div class="orders-toolbar"><label class="orders-search"><span>⌕</span><input id="orderSearch" type="search" placeholder="ابحث برقم الطلب أو اسم الزبون أو الهاتف" oninput="renderOrders()"></label><select id="orderFilter" onchange="renderOrders()"><option value="all">كل الطلبات</option><option value="new">جديدة</option><option value="awaiting_confirmation">بانتظار التأكيد</option><option value="accepted">مقبولة</option><option value="preparing">قيد التحضير</option><option value="ready">جاهزة</option><option value="completed">مكتملة</option><option value="cancelled">ملغاة</option></select></div><div id="orderList" class="orders-list"><div class="empty">جارٍ تحميل الطلبات...</div></div>
+    <div class="orders-heading"><div><span class="orders-kicker">إدارة المبيعات</span><h2>طلبات الزبائن</h2><p>تابع الطلبات وحدّث حالتها ونظّم مبيعات متجرك.</p></div><button class="btn orders-refresh-btn" onclick="loadOrders()">↻ تحديث الطلبات</button></div><div class="orders-summary"><div class="orders-summary-card"><span>كل الطلبات</span><strong data-order-count="all">0</strong></div><div class="orders-summary-card is-new"><span>طلبات جديدة</span><strong data-order-count="new">0</strong></div><div class="orders-summary-card is-active"><span>قيد التنفيذ</span><strong data-order-count="active">0</strong></div><div class="orders-summary-card is-done"><span>مكتملة</span><strong data-order-count="completed">0</strong></div></div><div class="orders-toolbar"><label class="orders-search"><span>⌕</span><input id="orderSearch" type="search" placeholder="ابحث برقم الطلب أو اسم الزبون أو الهاتف" oninput="renderOrders()"></label><select id="orderFilter" onchange="renderOrders()"><option value="all">كل الطلبات</option><option value="new">جديدة</option><option value="awaiting_confirmation">بانتظار التأكيد</option><option value="accepted">مقبولة</option><option value="preparing">قيد التحضير</option><option value="ready">جاهزة</option><option value="completed">مكتملة</option><option value="cancelled">ملغاة</option></select></div><div class="orders-export-row"><span>احتفظ بنسخة من طلباتك لمتابعة المبيعات خارج المنصة.</span><button class="btn btn-gold" type="button" onclick="exportOrdersCSV()">تنزيل الطلبات Excel / CSV</button></div><div id="orderList" class="orders-list"><div class="empty">جارٍ تحميل الطلبات...</div></div>
   </section>
 
   <!-- الإعدادات -->
@@ -343,6 +347,34 @@ function showPage(id, button) {
   document.getElementById("pageTitle").textContent = titles[id] || "مشروعي";
   if (id === "orders") loadOrders();
 }
+function renderSellerInsights(){
+ const node=document.getElementById("sellerInsights");if(!node)return;
+ const low=products.filter(p=>p.stock_quantity!==null&&p.stock_quantity!==undefined&&Number(p.stock_quantity)<=5);
+ const hidden=products.filter(p=>p.product_status!=="active");
+ const pending=orders.filter(o=>["new","awaiting_confirmation"].includes(o.status));
+ const cards=[];
+ if(pending.length)cards.push('<article class="seller-insight-card is-gold"><span class="seller-insight-icon">▤</span><div><strong>'+pending.length+' طلبات تنتظر ردك</strong><p>راجع الطلبات الجديدة وحدّث حالتها حتى لا تتأخر خدمة الزبائن.</p><button type="button" onclick="showPage(\'orders\')">مراجعة الطلبات ←</button></div></article>');
+ if(low.length)cards.push('<article class="seller-insight-card is-purple"><span class="seller-insight-icon">▣</span><div><strong>'+low.length+' منتجات بمخزون منخفض</strong><p>'+low.slice(0,3).map(p=>escapeHTML(p.name)+" ("+Number(p.stock_quantity)+")").join("، ")+(low.length>3?" وغيرها":"")+'</p><button type="button" onclick="filterSellerProducts(\'low\')">مراجعة المخزون ←</button></div></article>');
+ if(hidden.length)cards.push('<article class="seller-insight-card is-blue"><span class="seller-insight-icon">◉</span><div><strong>'+hidden.length+' منتجات مخفية</strong><p>راجع المنتجات غير المنشورة وأعد نشر ما أصبح جاهزاً للبيع.</p><button type="button" onclick="filterSellerProducts(\'inactive\')">عرض المنتجات المخفية ←</button></div></article>');
+ if(!cards.length)cards.push('<article class="seller-insight-card is-success"><span class="seller-insight-icon">✓</span><div><strong>متجرك في وضع جيد</strong><p>لا توجد طلبات معلقة أو تنبيهات مخزون ضمن البيانات الحالية. واصل تحديث صور ووصف منتجاتك.</p><button type="button" onclick="showPage(\'addProduct\')">إضافة منتج جديد ←</button></div></article>');
+ node.innerHTML=cards.join("");
+}
+function filterSellerProducts(value){
+ showPage("products",document.querySelector('.menu button[onclick*="products"]'));
+ const select=document.getElementById("productStatusFilter");if(select){select.value=value;productStatusFilter=value;renderProducts();}
+}
+function exportOrdersCSV(){
+ if(!orders.length){MACHROUI.notify("لا توجد طلبات لتصديرها حالياً.");return;}
+ const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const rows=[["رقم الطلب","التاريخ","الزبون","الهاتف","الحالة","المنتجات","المبلغ الإجمالي","طريقة الاستلام","رسوم التوصيل"]];
+ orders.forEach(o=>rows.push([o.order_number,o.created_at?new Date(o.created_at).toLocaleString("ar-DZ"):"",o.customer_name,o.customer_phone,statusLabels[o.status]||o.status,(o.items||[]).map(i=>(i.product_name||"منتج")+" × "+i.quantity).join("، "),o.total_amount,o.delivery_method==="pickup"?"استلام من المتجر":"توصيل",o.delivery_fee]));
+ const csv="\uFEFF"+rows.map(row=>row.map(quote).join(";")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="machroui-orders-"+new Date().toISOString().slice(0,10)+".csv";
+ document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ MACHROUI.notify("تم تجهيز ملف الطلبات. يمكنك فتحه في Excel.");
+}
 function renderStoreSetup(){
  const checks=[
   {label:"اسم المتجر",done:!!store?.name},
@@ -422,12 +454,14 @@ async function loadProducts() {
   products = Array.isArray(data.products) ? data.products : [];
   renderProducts();
   renderStoreSetup();
+  renderSellerInsights();
   updateStats();
 }
 async function loadOrders() {
   const data = await api("/api/orders/seller/list");
   orders = Array.isArray(data.orders) ? data.orders : [];
   renderOrders();
+  renderSellerInsights();
   updateStats();
 }
 async function loadNotifications() {
