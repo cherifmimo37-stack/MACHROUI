@@ -14,6 +14,7 @@ const sellerRoutes = require("./routes/seller");
 const sellerExtraRoutes = require("./routes/seller-extra");
 const orderRoutes = require("./routes/orders");
 const adminRoutes = require("./routes/admin");
+const notificationRoutes = require("./routes/notifications");
 
 const app = express();
 // Render runs behind one trusted reverse proxy.
@@ -84,6 +85,7 @@ app.use(
 // ربط نظام التسجيل والدخول
 app.use("/api/auth", authRoutes);
 app.use("/api/customer", customerRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // ربط واجهة المتاجر والمنتجات
 app.use("/api/catalog", catalogRoutes);
@@ -116,6 +118,8 @@ async function seedCategories() {
     ["other", "أخرى"]
   ];
   try {
+    await pool.query("CREATE TABLE IF NOT EXISTS push_subscriptions (id BIGSERIAL PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+    await pool.query("CREATE INDEX IF NOT EXISTS push_subscriptions_user_id_idx ON push_subscriptions(user_id)");
     await pool.query("ALTER TABLE stores ADD COLUMN IF NOT EXISTS theme_primary VARCHAR(7) NOT NULL DEFAULT '#58317d', ADD COLUMN IF NOT EXISTS theme_secondary VARCHAR(7) NOT NULL DEFAULT '#241437', ADD COLUMN IF NOT EXISTS theme_accent VARCHAR(7) NOT NULL DEFAULT '#d7b36a'");
     await pool.query("ALTER TABLE stores ADD COLUMN IF NOT EXISTS delivery_fee NUMERIC(12,2) NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS delivery_enabled BOOLEAN NOT NULL DEFAULT TRUE, ADD COLUMN IF NOT EXISTS pickup_enabled BOOLEAN NOT NULL DEFAULT TRUE");
     const ordersTable = await pool.query("SELECT to_regclass('public.orders') AS table_name");
@@ -144,7 +148,7 @@ app.get("/api/health", async (req, res) => {
 
   if (pool) {
     try {
-      const check = await pool.query("SELECT to_regclass('public.users') AS users, to_regclass('public.user_sessions') AS user_sessions, to_regclass('public.categories') AS categories, to_regclass('public.stores') AS stores, to_regclass('public.products') AS products, to_regclass('public.product_images') AS product_images, to_regclass('public.orders') AS orders, to_regclass('public.order_items') AS order_items, to_regclass('public.order_status_history') AS order_status_history, to_regclass('public.notifications') AS notifications, to_regclass('public.reviews') AS reviews, to_regclass('public.subscriptions') AS subscriptions, to_regclass('public.delivery_partners') AS delivery_partners, to_regclass('public.delivery_shipments') AS delivery_shipments, to_regclass('public.favorites') AS favorites");
+      const check = await pool.query("SELECT to_regclass('public.users') AS users, to_regclass('public.user_sessions') AS user_sessions, to_regclass('public.categories') AS categories, to_regclass('public.stores') AS stores, to_regclass('public.products') AS products, to_regclass('public.product_images') AS product_images, to_regclass('public.orders') AS orders, to_regclass('public.order_items') AS order_items, to_regclass('public.order_status_history') AS order_status_history, to_regclass('public.notifications') AS notifications, to_regclass('public.reviews') AS reviews, to_regclass('public.subscriptions') AS subscriptions, to_regclass('public.delivery_partners') AS delivery_partners, to_regclass('public.delivery_shipments') AS delivery_shipments, to_regclass('public.favorites') AS favorites, to_regclass('public.push_subscriptions') AS push_subscriptions");
       const schema = check.rows[0];
       database = Object.values(schema).every(Boolean) ? "connected" : "schema_missing";
     } catch (error) {

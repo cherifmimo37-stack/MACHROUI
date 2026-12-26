@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { hashSessionToken } = require("../utils/security");
 const { normalizePhone, cleanText } = require("../utils/validation");
+const { sendPushToUser } = require("../utils/push");
 
 const router = express.Router();
 const labels = {
@@ -127,6 +128,7 @@ router.post("/", async (req, res) => {
       [store.owner_user_id,"استقبل متجرك طلباً جديداً رقم "+number+" يتضمن "+items.length+" منتجاً",order.id]
     );
     await client.query("COMMIT");
+    void sendPushToUser(pool, store.owner_user_id, { title:"طلب جديد في متجرك", body:"استقبلت طلباً جديداً رقم "+number, url:"/dashboard.html#orders", tag:"new-order-"+order.id }).catch(error=>console.error("New-order push error:",error.message));
     return res.status(201).json({success:true,message:"تم إرسال طلبك إلى صاحب المشروع بنجاح",order:{
       id:order.id,order_number:order.order_number,tracking_code:tracking,status:order.status,status_label:labels[order.status],
       subtotal:order.subtotal,delivery_fee:order.delivery_fee,total_amount:order.total_amount,delivery_method:deliveryMethod,store_name:store.store_name,items,created_at:order.created_at
@@ -248,6 +250,7 @@ router.patch("/seller/:id/status", async (req, res) => {
       );
     }
     await client.query("COMMIT");
+    if (current.customer_user_id) void sendPushToUser(pool, current.customer_user_id, { title:"تحديث طلبك", body:"تم تحديث حالة الطلب "+current.order_number+": "+labels[next], url:"/customer.html#orders", tag:"order-status-"+id }).catch(error=>console.error("Order-status push error:",error.message));
     return res.json({ success: true, message: "تم تحديث حالة الطلب", status: next, status_label: labels[next] });
   } catch (error) {
     if (client) { try { await client.query("ROLLBACK"); } catch {} }

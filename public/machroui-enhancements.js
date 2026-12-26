@@ -56,6 +56,11 @@ document.addEventListener("click",async function(event){
   }
  }catch(error){MACHROUI.notify(error.message||"تعذر تنفيذ المشاركة");}
 });
-document.addEventListener("DOMContentLoaded",()=>{addBottomNavigation();});
-if(document.readyState!=="loading")addBottomNavigation();
+function loadPushControls(){
+ const page=currentPath();
+ if(!["dashboard.html","customer.html"].includes(page)||document.getElementById("machroui-push-script"))return;
+ const script=document.createElement("script");script.id="machroui-push-script";script.src="/machroui-push.js?v=20261226-push-r1";script.defer=true;document.body.appendChild(script);
+}
+document.addEventListener("DOMContentLoaded",()=>{addBottomNavigation();loadPushControls();});
+if(document.readyState!=="loading"){addBottomNavigation();loadPushControls();}
 })();
