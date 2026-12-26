@@ -16,7 +16,7 @@ function configure() {
 async function sendPushToUser(pool, userId, payload) {
   if (!pool || !userId || !configure()) return { sent: 0, skipped: true };
   const result = await pool.query(
-    "SELECT id,endpoint,p256dh,auth FROM push_subscriptions WHERE user_id=$1",
+    "SELECT id,endpoint,p256dh,auth,sound_enabled,vibration_enabled FROM push_subscriptions WHERE user_id=$1",
     [userId]
   );
   let sent = 0;
@@ -24,7 +24,7 @@ async function sendPushToUser(pool, userId, payload) {
     try {
       await webpush.sendNotification(
         { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
-        JSON.stringify(payload),
+        JSON.stringify({ ...payload, soundEnabled: subscription.sound_enabled, vibrationEnabled: subscription.vibration_enabled }),
         { TTL: 60 * 60, urgency: "high" }
       );
       sent++;
