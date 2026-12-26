@@ -58,8 +58,9 @@ document.addEventListener("click",async function(event){
 });
 function loadPushControls(){
  const page=currentPath();
- if(!["dashboard.html","customer.html"].includes(page)||document.getElementById("machroui-push-script"))return;
- const script=document.createElement("script");script.id="machroui-push-script";script.src="/machroui-push.js?v=20261226-push-r1";script.defer=true;document.body.appendChild(script);
+ if(!["dashboard.html","customer.html"].includes(page))return;
+ if(!document.getElementById("machroui-push-script")){const script=document.createElement("script");script.id="machroui-push-script";script.src="/machroui-push.js?v=20261226-push-r2";script.defer=true;document.body.appendChild(script);}
+ if(!document.getElementById("machroui-fcm-script")){const nativeScript=document.createElement("script");nativeScript.id="machroui-fcm-script";nativeScript.src="/machroui-fcm.js?v=20261226-fcm-r1";nativeScript.defer=true;document.body.appendChild(nativeScript);}
 }
 document.addEventListener("DOMContentLoaded",()=>{addBottomNavigation();loadPushControls();});
 if(document.readyState!=="loading"){addBottomNavigation();loadPushControls();}
