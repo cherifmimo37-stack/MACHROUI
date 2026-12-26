@@ -3,6 +3,7 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 const { hashPassword, verifyPassword } = require("../utils/security");
 const { cleanText, normalizePhone } = require("../utils/validation");
 const { sendPushToUser } = require("../utils/push");
+const { sendFcmToUser } = require("../utils/fcm");
 const router = express.Router();
 
 function validUuid(value) {
@@ -59,6 +60,7 @@ router.post("/orders/:orderId/cancel",async(req,res)=>{
     await client.query("INSERT INTO notifications(user_id,title,message,notification_type,related_order_id) VALUES($1,'إلغاء طلب',$2,'order_status',$3)",[current.owner_user_id,"ألغى الزبون الطلب "+current.order_number,current.id]);
     await client.query("COMMIT");
     void sendPushToUser(req.app.locals.pool, current.owner_user_id, { title:"إلغاء طلب", body:"ألغى الزبون الطلب "+current.order_number, url:"/dashboard.html#orders", tag:"order-cancel-"+current.id }).catch(error=>console.error("Order-cancel push error:",error.message));
+    void sendFcmToUser(req.app.locals.pool, current.owner_user_id, { title:"إلغاء طلب", body:"ألغى الزبون الطلب "+current.order_number, url:"/dashboard.html#orders" }).catch(error=>console.error("Order-cancel FCM error:",error.message));
     return res.json({success:true,message:"تم إلغاء الطلب"});
   }catch(error){
     if(client){try{await client.query("ROLLBACK");}catch{}}
