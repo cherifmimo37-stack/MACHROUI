@@ -1,5 +1,16 @@
 (function () {
   "use strict";
+  // The Android APK uses Android's system notification permission and settings.
+  // Web Push APIs are not reliably available inside Android WebView; do not show
+  // a fake in-page permission panel there. Browser users retain the existing Web Push flow.
+  if (window.MachrouiAndroid && window.MachrouiAndroid.isNativeApp && window.MachrouiAndroid.isNativeApp()) {
+    window.MACHROUI_NATIVE_NOTIFICATIONS = {
+      openSettings: function () { window.MachrouiAndroid.openNotificationSettings(); },
+      requestPermission: function () { window.MachrouiAndroid.requestNotificationPermission(); }
+    };
+    return;
+  }
+
   function base64ToBytes(value) {
     const padding = "=".repeat((4 - value.length % 4) % 4);
     const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
@@ -14,9 +25,7 @@
     document.head.appendChild(style);
   }
   async function installPush() {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-      throw new Error("هذا المتصفح لا يدعم إشعارات الخلفية. جرّب Chrome على Android.");
-    }
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) throw new Error("هذا المتصفح لا يدعم إشعارات الخلفية. جرّب Chrome على Android.");
     if (!window.isSecureContext) throw new Error("يجب فتح المنصة عبر اتصال HTTPS.");
     const permission = await Notification.requestPermission();
     if (permission !== "granted") throw new Error("لم يتم السماح بالإشعارات من إعدادات المتصفح.");
@@ -26,21 +35,11 @@
     const registration = await navigator.serviceWorker.register("/service-worker.js", { scope:"/" });
     await navigator.serviceWorker.ready;
     let subscription = await registration.pushManager.getSubscription();
-    if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly:true,
-        applicationServerKey:base64ToBytes(keyData.publicKey)
-      });
-    }
-    const saved = await fetch("/api/notifications/push/subscribe", {
-      method:"POST",
-      credentials:"same-origin",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({ subscription:subscription.toJSON() })
-    });
+    if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:base64ToBytes(keyData.publicKey) });
+    const saved = await fetch("/api/notifications/push/subscribe", { method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ subscription:subscription.toJSON() }) });
     const savedData = await saved.json().catch(() => ({}));
     if (!saved.ok) throw new Error(savedData.message || "تعذر حفظ الاشتراك.");
-    return "تم تفعيل الإشعارات على هذا الجهاز. ستظهر تنبيهات الطلبات حتى عند قفل الشاشة إذا سمح النظام بذلك.";
+    return "تم تفعيل الإشعارات على هذا الجهاز.";
   }
   function addPanel() {
     const page = (location.pathname.split("/").pop() || "").toLowerCase();
@@ -54,26 +53,19 @@
     const status = panel.querySelector(".machroui-push-status");
     panel.querySelector(".machroui-push-close").addEventListener("click", () => panel.remove());
     panel.querySelector(".machroui-push-enable").addEventListener("click", async event => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      status.textContent = "جارٍ تفعيل الإشعارات...";
-      try {
-        status.textContent = await installPush();
-        button.textContent = "الإشعارات مفعّلة";
-      } catch (error) {
-        status.textContent = error.message || "تعذر تفعيل الإشعارات.";
-      } finally { button.disabled = false; }
+      const button = event.currentTarget; button.disabled = true; status.textContent = "جارٍ تفعيل الإشعارات...";
+      try { status.textContent = await installPush(); button.textContent = "الإشعارات مفعّلة"; }
+      catch (error) { status.textContent = error.message || "تعذر تفعيل الإشعارات."; }
+      finally { button.disabled = false; }
     });
     panel.querySelector(".machroui-push-save").addEventListener("click",async event=>{
       const button=event.currentTarget;button.disabled=true;
       try{const response=await fetch("/api/notifications/push/preferences",{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({soundEnabled:panel.querySelector(".machroui-push-sound").checked,vibrationEnabled:panel.querySelector(".machroui-push-vibration").checked})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||"تعذر حفظ التفضيلات");status.textContent="تم حفظ إعدادات الصوت والاهتزاز لهذا الجهاز.";}catch(error){status.textContent=error.message;}finally{button.disabled=false;}
     });
-    fetch("/api/notifications/push/status",{credentials:"same-origin"})
-      .then(r=>r.json()).then(data=>{
-        if(data.success && data.enabled){status.textContent="هذا الجهاز مسجل لاستقبال الإشعارات.";panel.querySelector(".machroui-push-enable").textContent="تحديث اشتراك الإشعارات";panel.querySelector(".machroui-push-sound").checked=data.soundEnabled!==false;panel.querySelector(".machroui-push-vibration").checked=data.vibrationEnabled!==false;}
-        else if(data.success && !data.configured){status.textContent="الخادم يحتاج إعداد مفاتيح الإشعارات قبل التفعيل.";}
-      }).catch(()=>{});
+    fetch("/api/notifications/push/status",{credentials:"same-origin"}).then(r=>r.json()).then(data=>{
+      if(data.success&&data.enabled){status.textContent="هذا الجهاز مسجل لاستقبال الإشعارات.";panel.querySelector(".machroui-push-enable").textContent="تحديث اشتراك الإشعارات";panel.querySelector(".machroui-push-sound").checked=data.soundEnabled!==false;panel.querySelector(".machroui-push-vibration").checked=data.vibrationEnabled!==false;}
+      else if(data.success&&!data.configured)status.textContent="الخادم يحتاج إعداد مفاتيح الإشعارات قبل التفعيل.";
+    }).catch(()=>{});
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",addPanel);
-  else addPanel();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addPanel);else addPanel();
 })();
