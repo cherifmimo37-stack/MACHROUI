@@ -43,7 +43,7 @@
   }
   function addPanel() {
     const page = (location.pathname.split("/").pop() || "").toLowerCase();
-    if (!["dashboard.html","customer.html"].includes(page) || document.querySelector(".machroui-push-panel")) return;
+    if (page !== "customer.html" || document.querySelector(".machroui-push-panel")) return;
     addStyles();
     const panel = document.createElement("section");
     panel.className = "machroui-push-panel";
