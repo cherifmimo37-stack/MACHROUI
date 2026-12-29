@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101f43">
-  <meta name="description" content="مشروعي MACHROUI — افتح متجرك الإلكتروني واعرض مشروعك أمام زبائن جدد.">
-  <title>مشروعي | مساحتك الرقمية للنمو</title>
+  <meta name="description" content="مشروعي MACHROUI — اكتشف المتاجر الجزائرية، تسوّق المنتجات، وامنح مشروعك واجهة رقمية.">
+  <title>مشروعي | منصتك للتسوق ودعم المشاريع</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -98,14 +98,21 @@
     @media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:25px}.visual{min-height:350px}.brand-art{width:290px}.orbit{width:310px;height:310px}.nav-links{gap:15px}.benefits{grid-template-columns:1fr 1fr}.benefit:last-child{grid-column:1/-1}}
     @media(max-width:600px){.wrap{width:calc(100% - 28px)}.nav{height:68px}.brand{font-size:21px}.brand-mark{width:40px;height:40px}.nav-links{display:none}.nav>.btn{padding:10px 13px;font-size:13px}.hero{padding:59px 0 50px}.hero-grid{gap:12px}h1{font-size:clamp(39px,11vw,54px)}.hero-text{font-size:16px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-actions .btn{width:100%;min-height:55px}.hero-sub{gap:8px 15px;font-size:12px}.visual{min-height:315px}.brand-art{width:245px;border-radius:29px}.art-symbol{width:112px;height:112px;font-size:58px;border-radius:33px}.art-title{font-size:25px}.orbit{width:260px;height:260px}.float-card{padding:9px 11px;font-size:12px}.float-a{left:-2px;top:35px}.float-b{right:-2px;bottom:25px}.float-card .ico{width:32px;height:32px}.ribbon-inner{grid-template-columns:1fr;gap:13px;padding:19px 0}.ribbon-item{justify-content:flex-start;font-size:14px}.section{padding:60px 0}.section-heading{margin-bottom:27px}.section-heading p{font-size:15px}.benefits,.steps{grid-template-columns:1fr}.benefit:last-child{grid-column:auto}.benefit{padding:23px}.statement{grid-template-columns:1fr;padding:25px 21px;gap:18px}.statement .btn{width:100%}.final-cta{padding:37px 24px;border-radius:25px}.final-cta p{font-size:15px}.final-cta .btn{width:100%;min-width:0}.footer-top{flex-direction:column;align-items:flex-start}.footer-links{flex-wrap:wrap;gap:14px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
-  </style>
+  
+    .hero-actions .btn-ghost{min-width:190px}
+    .hero-actions .btn-main{min-width:220px}
+    .benefit{border-width:1.5px}
+    .benefit-icon{box-shadow:inset 0 0 0 1px #ffffff,0 8px 18px #17385d12}
+    .nav-links{gap:20px}
+    @media(max-width:600px){.nav-links{display:none}}
+</style>
 </head>
 <body>
 <header class="header">
   <nav class="nav wrap">
     <a href="index.html" class="brand"><span class="brand-mark">م</span><span>مشروعي<small>MACHROUI • DZ</small></span></a>
-    <div class="nav-links"><a href="#about">عن المنصة</a><a href="#benefits">لماذا مشروعي؟</a><a href="stores.html">المتاجر</a></div>
-    <button class="btn btn-blue" onclick="openStore()">افتح متجرك <span>↗</span></button>
+    <div class="nav-links"><a href="#about">اكتشف مشروعي</a><a href="#customers">للزبائن</a><a href="#sellers">لأصحاب المشاريع</a><a href="stores.html">المتاجر</a></div>
+    <a class="btn btn-blue" href="stores.html">اكتشف المتاجر <span>↗</span></a>
   </nav>
 </header>
 
@@ -113,68 +120,68 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="pill"><span></span> منصتك الرقمية لدعم المشاريع الجزائرية</div>
-        <h1>فكرتك تستاهل<br><em>تولي مشروع كبير.</em></h1>
-        <p class="hero-text">لا تخلي منتجاتك تبقى غير في محيطك. افتح متجرك على مشروعي، قدّم خدمتك باحترافية وقرّب مشروعك من زبائن جدد.</p>
+        <div class="pill"><span></span> منصة جزائرية تجمع التسوّق وروّاد المشاريع</div>
+        <h1>تسوّق بذكاء،<br><em>وادعم مشروعاً جزائرياً.</em></h1>
+        <p class="hero-text">اكتشف متاجر ومنتجات متنوعة في مكان واحد، اطلب بسهولة، أو افتح واجهتك الرقمية الخاصة وقرّب مشروعك من زبائن جدد.</p>
         <div class="hero-actions">
-          <button class="btn btn-main" onclick="openStore()">افتح متجرك الآن <span>←</span></button>
-          <a class="btn btn-ghost" href="stores.html">تعرّف على المنصة</a>
+          <a class="btn btn-main" href="stores.html">تصفّح المتاجر الآن <span>←</span></a>
+          <button class="btn btn-ghost" onclick="openStore()">أنا صاحب مشروع</button>
         </div>
-        <div class="hero-sub"><span>حضور رقمي لمشروعك</span><span>عرض منظم لمنتجاتك</span><span>إدارة طلباتك</span></div>
+        <div class="hero-sub"><span>اكتشاف متاجر محلية</span><span>منتجات متنوعة</span><span>مساحة لأصحاب المشاريع</span></div>
       </div>
       <div class="visual" aria-hidden="true">
         <div class="orbit"></div><div class="orb one"></div><div class="orb two"></div>
         <div class="brand-art"><div class="art-symbol">م</div><div class="art-title">مشروعي</div><div class="art-caption">فكرتك… واجهتك… فرصتك</div></div>
-        <div class="float-card float-a"><span class="ico">🚀</span><span>انطلق بمشروعك<small>خطوتك الرقمية تبدأ هنا</small></span></div>
-        <div class="float-card float-b"><span class="ico">✨</span><span>اعرض باحترافية<small>خلّي مشروعك يبان</small></span></div>
+        <div class="float-card float-a"><span class="ico">🚀</span><span>اكتشف الجديد<small>متاجر ومنتجات متنوعة</small></span></div>
+        <div class="float-card float-b"><span class="ico">✨</span><span>ادعم المحلي<small>تسوّق من أصحاب المشاريع</small></span></div>
       </div>
     </div>
   </section>
 
   <div class="ribbon"><div class="wrap ribbon-inner">
-    <div class="ribbon-item"><span class="ribbon-icon">🌐</span>مساحة رقمية خاصة بمشروعك</div>
-    <div class="ribbon-item"><span class="ribbon-icon">📦</span>تنظيم منتجاتك وطلباتك</div>
-    <div class="ribbon-item"><span class="ribbon-icon">🇩🇿</span>منصة بطموح المشاريع الجزائرية</div>
+    <div class="ribbon-item"><span class="ribbon-icon">🌐</span>تسوّق من متاجر في مكان واحد</div>
+    <div class="ribbon-item"><span class="ribbon-icon">📦</span>اكتشف منتجات ومشاريع متنوعة</div>
+    <div class="ribbon-item"><span class="ribbon-icon">🇩🇿</span>منصة جزائرية تدعم التجارة المحلية</div>
   </div></div>
 
   <section class="section" id="about">
     <div class="wrap">
-      <div class="section-heading"><span class="kicker">مشروعك يستحق أكثر</span><h2>حوّل حضورك إلى فرصة نمو</h2><p>مشروعي تمنح أصحاب المشاريع فضاءً رقمياً منظماً لعرض أعمالهم والتواصل مع الزبائن بطريقة أسهل وأكثر احترافية.</p></div>
+      <div class="section-heading"><span class="kicker">وجهتك الرقمية الجديدة</span><h2>مكان واحد… فرص كثيرة</h2><p>مشروعي تقرّب الزبائن من المتاجر الجزائرية، وتمنح أصحاب المشاريع مساحة منظمة لعرض منتجاتهم واستقبال الطلبات.</p></div>
       <div class="benefits" id="benefits">
-        <article class="benefit"><div class="benefit-icon b1">🏪</div><h3>متجرك بهويتك</h3><p>أنشئ مساحة تحمل اسم مشروعك وتعرّف الناس بنشاطك ومنتجاتك بشكل واضح وجذاب.</p></article>
-        <article class="benefit"><div class="benefit-icon b2">🧩</div><h3>عرض مرتب ومنظم</h3><p>اجمع منتجاتك وتفاصيلها في واجهة واحدة تسهّل على الزبون اكتشاف ما تقدمه.</p></article>
-        <article class="benefit"><div class="benefit-icon b3">📈</div><h3>إدارة أسهل</h3><p>تابع طلبات زبائنك ونظّم نشاط متجرك من لوحة تحكم مخصصة لصاحب المشروع.</p></article>
+        <article class="benefit" id="customers"><div class="benefit-icon b1">🔎</div><h3>اكتشف بسهولة</h3><p>تصفّح المتاجر وابحث عن المنتجات والتصنيفات التي تهمك من واجهة واضحة ومنظمة.</p></article>
+        <article class="benefit"><div class="benefit-icon b2">🛍️</div><h3>تسوّق من المحلي</h3><p>تعرّف على منتجات أصحاب المشاريع الجزائرية وتواصل مع المتجر لإتمام طلبك.</p></article>
+        <article class="benefit" id="sellers"><div class="benefit-icon b3">🚀</div><h3>أطلق متجرك</h3><p>أنشئ واجهتك الخاصة، أضف منتجاتك، وتابع طلبات زبائنك من لوحة تحكمك.</p></article>
       </div>
     </div>
   </section>
 
   <section class="section" style="background:#fff;border-block:1px solid var(--line)">
     <div class="wrap">
-      <div class="statement"><div><h2>أنت ركّز على مشروعك…<br>ومشروعي تمنحك واجهتك الرقمية.</h2><p>ابدأ بخطوة بسيطة، وأنشئ متجرك لتعرض ما تصنعه أو تبيعه بفخر.</p></div><button class="btn btn-blue" onclick="openStore()">أنشئ متجرك الآن <span>↗</span></button></div>
+      <div class="statement"><div><h2>تبحث عن منتج؟ أو عندك مشروع؟<br>مكانك في مشروعي.</h2><p>اكتشف المتاجر إذا كنت زبوناً، أو افتح متجرك إذا كنت صاحب مشروع.</p></div><a class="btn btn-blue" href="stores.html">اكتشف المتاجر <span>↗</span></a></div>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="section-heading"><span class="kicker">بداية سهلة وواضحة</span><h2>ثلاث خطوات نحو متجرك</h2><p>خلّي انطلاقتك بسيطة، وابدأ في بناء حضورك الرقمي.</p></div>
+      <div class="section-heading"><span class="kicker">كيف تستفيد من مشروعي؟</span><h2>تجربة واضحة للجميع</h2><p>سواء كنت تبحث عن منتج أو تريد تنمية مشروعك، البداية سهلة.</p></div>
       <div class="steps">
-        <article class="step"><div class="num">01</div><h3>أنشئ حسابك</h3><p>ابدأ التسجيل بمعلوماتك الأساسية كمستخدم وصاحب مشروع.</p></article>
-        <article class="step"><div class="num">02</div><h3>جهّز متجرك</h3><p>أضف بيانات متجرك وصور منتجاتك وتفاصيلها بعناية.</p></article>
-        <article class="step"><div class="num">03</div><h3>ابدأ استقبال الطلبات</h3><p>تابع متجرك وطلبات الزبائن من لوحة التحكم الخاصة بك.</p></article>
+        <article class="step"><div class="num">01</div><h3>تصفّح المتاجر</h3><p>اكتشف المتاجر الجزائرية وابحث عن المنتج الذي يناسبك.</p></article>
+        <article class="step"><div class="num">02</div><h3>اختر ما يعجبك</h3><p>اطّلع على تفاصيل المنتجات وتواصل مع المتجر لإرسال طلبك.</p></article>
+        <article class="step"><div class="num">03</div><h3>أو افتح متجرك</h3><p>إذا كنت صاحب مشروع، أنشئ حسابك وابدأ بعرض منتجاتك.</p></article>
       </div>
     </div>
   </section>
 
   <section class="section" style="padding-top:0">
     <div class="wrap">
-      <div class="final-cta"><div class="cta-content"><span class="cta-label">الخطوة الأولى تبدأ بقرار</span><h2>عندك مشروع؟<br>خلّيه يشوف النور.</h2><p>افتح متجرك على مشروعي وابدأ في تقديم مشروعك للعالم الرقمي بصورة تليق بطموحك.</p><button class="btn btn-main" onclick="openStore()">افتح متجرك مجاناً الآن <span>←</span></button></div></div>
+      <div class="final-cta"><div class="cta-content"><span class="cta-label">مشروعي… منصة تجمع الفرص</span><h2>اكتشف المتاجر اليوم،<br>أو كن أنت صاحب متجر.</h2><p>خطوتك القادمة تبدأ من هنا: تسوّق من المشاريع الجزائرية أو امنح مشروعك واجهة رقمية.</p><a class="btn btn-main" href="stores.html">ابدأ اكتشاف المتاجر <span>←</span></a></div></div>
     </div>
   </section>
 </main>
 
 <footer><div class="wrap">
-  <div class="footer-top"><div class="footer-brand">مشروعي <span>| MACHROUI</span></div><div class="footer-links"><a href="#about">عن المنصة</a><a href="stores.html">تصفح المتاجر</a><a href="register.html">إنشاء حساب</a></div></div>
-  <div class="copyright">© 2026 مشروعي — منصة بطموح المشاريع الجزائرية 🇩🇿</div>
+  <div class="footer-top"><div class="footer-brand">مشروعي <span>| MACHROUI</span></div><div class="footer-links"><a href="#about">عن مشروعي</a><a href="stores.html">اكتشف المتاجر</a><a href="register.html">افتح متجرك</a></div></div>
+  <div class="copyright">© 2026 مشروعي — منصة جزائرية تجمع الزبائن وأصحاب المشاريع 🇩🇿</div>
 </div></footer>
 
 <script>
