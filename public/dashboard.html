@@ -34,7 +34,7 @@
 
 .image-upload{border:1px dashed #cfc2dc;background:#faf8fc;padding:14px;border-radius:12px}.image-upload input[type=file]{padding:8px;background:white}.image-previews{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}.image-preview{width:92px;height:92px;position:relative;border-radius:10px;overflow:hidden;border:1px solid #e4dce9;background:#f1eaf7}.image-preview img{width:100%;height:100%;object-fit:cover}.image-preview button{position:absolute;top:4px;left:4px;border:0;border-radius:50%;background:#a64b51;color:white;width:23px;height:23px;cursor:pointer}.color-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.color-field{background:#faf8fc;border:1px solid var(--border);padding:12px;border-radius:12px}.color-field input[type=color]{height:42px;padding:3px}.upload-hint{font-size:11px;color:var(--muted);margin:7px 0 0}
 
-.menu button.seller-orders-nav{position:relative;overflow:visible}.seller-new-orders-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-inline-start:auto;border-radius:999px;background:#e32636;color:#fff;font-size:11px;font-weight:900;line-height:1;box-shadow:0 0 0 2px #ffffff30;animation:sellerOrderBadgePop .22s ease-out}.seller-new-orders-badge[hidden]{display:none}@keyframes sellerOrderBadgePop{from{transform:scale(.65)}to{transform:scale(1)}}
+.menu button.seller-orders-nav{position:relative;overflow:visible}.seller-new-orders-badge{position:absolute;top:-8px;right:12px;z-index:4;display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 7px;border:2px solid #173f69;border-radius:999px;background:linear-gradient(145deg,#ff5967,#d71935);color:#fff;font-size:11px;font-weight:900;line-height:1;direction:ltr;box-shadow:0 3px 10px #071d3b66,0 0 0 2px #ffffff18;animation:sellerOrderBadgePop .22s ease-out}.seller-new-orders-badge[hidden]{display:none}@keyframes sellerOrderBadgePop{from{transform:scale(.65);opacity:.5}to{transform:scale(1);opacity:1}}
 /* Seller dashboard professional workspace */
 :root{--seller-ink:#142d49;--seller-muted:#6c7e93;--seller-line:#e2eaf3;--seller-card:#fff;--seller-blue:#176fe5;--seller-gold:#e5b52d}
 body{background:radial-gradient(ellipse at 95% 0,#e4efff 0,transparent 30%),#f3f6fb;color:var(--seller-ink)}
@@ -346,7 +346,7 @@ function showPage(id, button) {
   if (button) button.classList.add("active");
   const titles = {home:"لوحة التحكم",products:"منتجاتي",addProduct:"إضافة منتج",orders:"الطلبات",settings:"إعدادات المتجر"};
   document.getElementById("pageTitle").textContent = titles[id] || "مشروعي";
-  if (id === "orders") loadOrders();
+  if (id === "orders") openSellerOrders();
 }
 function renderSellerInsights(){
  const node=document.getElementById("sellerInsights");if(!node)return;
@@ -459,13 +459,13 @@ async function loadProducts() {
   updateStats();
 }
 let ordersRefreshInProgress = false;
-function updateSellerNewOrdersBadge() {
+function updateSellerNewOrdersBadge(count) {
   const badge = document.getElementById("sellerNewOrdersBadge");
   if (!badge) return;
-  const count = orders.filter(order => order.status === "new").length;
-  badge.textContent = count > 99 ? "99+" : String(count);
-  badge.hidden = count === 0;
-  badge.setAttribute("aria-label", count + " طلبات جديدة");
+  const safeCount = Math.max(0, Number(count) || 0);
+  badge.textContent = safeCount > 99 ? "99+" : String(safeCount);
+  badge.hidden = safeCount === 0;
+  badge.setAttribute("aria-label", safeCount + " طلبات جديدة غير مشاهدة");
 }
 async function loadOrders() {
   if (ordersRefreshInProgress) return;
@@ -473,13 +473,23 @@ async function loadOrders() {
   try {
     const data = await api("/api/orders/seller/list");
     orders = Array.isArray(data.orders) ? data.orders : [];
-    updateSellerNewOrdersBadge();
+    let unreadCount = Number(data.unread_new_orders) || 0;
+    if (document.getElementById("orders")?.classList.contains("active")) {
+      try { await api("/api/orders/seller/seen", {method:"POST"}); unreadCount = 0; }
+      catch (error) { console.warn("Could not mark new orders as seen:", error.message); }
+    }
+    updateSellerNewOrdersBadge(unreadCount);
     renderOrders();
     renderSellerInsights();
     updateStats();
   } finally {
     ordersRefreshInProgress = false;
   }
+}
+async function openSellerOrders() {
+  try { await api("/api/orders/seller/seen", {method:"POST"}); }
+  catch (error) { console.warn("Could not mark new orders as seen:", error.message); }
+  await loadOrders();
 }
 async function loadNotifications() {
   try {
