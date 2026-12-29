@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "514826580397",
+    "project_id": "machroui-89e86",
+    "storage_bucket": "machroui-89e86.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514826580397:android:b972e22e9ce30898b67124",
+        "android_client_info": {
+          "package_name": "dz.machroui.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDqZkfz5H9WvS0yEB6tdyZm2IBnUQrcw30"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
