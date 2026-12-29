@@ -45,8 +45,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.parseColor("#1877F2"));
-        getWindow().setNavigationBarColor(Color.parseColor("#102D50"));
+        getWindow().setStatusBarColor(Color.parseColor("#0F766E"));
+        getWindow().setNavigationBarColor(Color.parseColor("#132A3A"));
         webView = new WebView(this);
         setContentView(webView);
         webView.addJavascriptInterface(new MachrouiBridge(), "MachrouiAndroid");

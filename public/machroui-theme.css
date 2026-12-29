@@ -1,7 +1,7 @@
 /* Unified Arabic typography: Noto Naskh Arabic, matching the supplied reference */
 @import url("https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700;800;900&display=swap");
 
-/* MACHROUI premium identity: Facebook blue + deep golden yellow */
+/* Legacy palette retained for compatibility; unified Atlantic Jade identity below. */
 :root{
  color-scheme:light;
  --purple:#1877f2;--purple2:#0866d5;--dark:#102d50;--gold:#e0a800;
@@ -845,3 +845,63 @@ body{line-height:1.9}
 h1,h2,h3,h4,h5,strong,b,button,.btn,label{
  font-weight:700;
 }
+
+
+/* MACHROUI GLOBAL IDENTITY — ATLANTIC JADE */
+:root{
+ color-scheme:light;
+ --brand-ink:#132A3A;--brand-primary:#0F766E;--brand-primary-dark:#0B5D56;
+ --brand-jade:#16A394;--brand-accent:#F2B544;--brand-bg:#F3F8F7;
+ --brand-surface:#FFFFFF;--brand-text:#193344;--brand-muted:#647985;--brand-border:#D9E7E4;
+ --purple:#0F766E;--purple2:#0B5D56;--dark:#132A3A;--gold:#F2B544;
+ --bg:#F3F8F7;--white:#FFFFFF;--text:#193344;--muted:#647985;
+ --border:#D9E7E4;--line:#D9E7E4;--green:#13856D;--primary:#0F766E;
+ --primary-strong:#0B5D56;--accent:#F2B544;--surface:#FFFFFF;--surface-soft:#FFF8E8;
+ --store-primary:#0F766E;--store-secondary:#132A3A;--store-accent:#F2B544;
+}
+html,body{background-color:var(--brand-bg);color:var(--brand-text)}
+body{
+ background:radial-gradient(ellipse at 92% 0%,#DDF2ED 0,transparent 34%),linear-gradient(180deg,#F8FBFA 0%,#EFF6F4 100%)!important;
+ color:var(--brand-text)!important;
+ font-family:"Noto Naskh Arabic",Tahoma,Arial,sans-serif!important;
+}
+body *,button,input,select,textarea{font-family:"Noto Naskh Arabic",Tahoma,Arial,sans-serif!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#0F766E66!important}
+input,select,textarea{border-color:var(--brand-border)!important;color:var(--brand-text)}
+input:focus,select:focus,textarea:focus{border-color:var(--brand-primary)!important;box-shadow:0 0 0 3px #0F766E20!important}
+.logo,.brand-copy strong,.section-heading h2,.products-head h2,.panel h2,.topbar h1,.heading h1,.section-head h2,.section-title h2{color:var(--brand-ink)!important}
+.logo span,.brand-copy small,.section-kicker{color:#B77B16!important}
+.hero,.welcome,.cover,.seller-cover{
+ background-image:radial-gradient(circle at 12% 12%,#FFFFFF30,transparent 34%),linear-gradient(120deg,#132A3A 0%,#0F766E 68%,#16A394 100%)!important;
+}
+.hero h1 em{color:#FFD889!important}
+.sidebar,.layout .sidebar,.tabs,.machroui-bottom-nav{
+ background:linear-gradient(165deg,#132A3A 0%,#0F5F5B 100%)!important;
+ border-color:#F2B544!important;
+}
+.sidebar .menu button.active,.sidebar .menu button:hover,.tabs button.active,.machroui-bottom-nav a.active{
+ color:#FFD889!important;background:#FFFFFF1C!important;box-shadow:inset -3px 0 #F2B544!important;
+}
+.btn-primary,.btn,.submit,.order,.store-body a,.add-cart{
+ background:linear-gradient(135deg,#0F766E,#0B5D56)!important;color:#FFFFFF!important;border-color:#0F766E!important;
+}
+.btn-primary:hover,.btn:hover,.submit:hover,.order:hover,.store-body a:hover,.add-cart:hover{background:#094F49!important;border-color:#094F49!important}
+.btn-gold,.btn-header-gold{background:linear-gradient(135deg,#FFD77F,#F2B544)!important;color:#3D2B0D!important;border-color:#E2A52E!important}
+.btn-outline,.btn-light,.btn-header-light{background:#FFFFFF!important;color:#0F766E!important;border:1px solid #B8D8D1!important}
+.category,.product,.panel,.stat,.profile,.info,.login-card,.register-card,.order-item,.store,.product-card{border-color:var(--brand-border)!important}
+.category:hover,.product:hover,.product-card:hover,.store:hover{border-color:#73BDB0!important}
+.category-icon,.mini-icon,.avatar,.store-fallback{background:#E4F3EF!important;color:#0F766E!important}
+.price,.product .price{color:#A66A0A!important;font-weight:900}
+.notice,.demo-notice,.settings-intro{background:#FFF7E6!important;border-color:#F0D59A!important;color:#684C19!important}
+.empty{background:#F9FCFB!important;border-color:#C8DDD8!important;color:#647985!important}
+footer{background:#132A3A!important;color:#E5F1EF!important}
+footer a:hover{color:#FFD889!important}
+table th{background:#E4F3EF!important;color:#155E59!important}
+.store-top{background:radial-gradient(circle at 50% 40%,#FFFFFF 0,#EAF5F2 58%,#DFF0EC 100%)!important}
+.seller-brand-avatar,.store-brand-preview-logo{color:#0F766E!important}
+.palette-preset.active,.store-template-card.active{border-color:#0F766E!important;box-shadow:0 0 0 3px #0F766E1B!important;background:#F2FAF8!important}
+.stock-indicator{background:#E4F5EE!important;color:#137453!important}
+.stock-indicator.low{background:#FFF1E3!important;color:#A65A19!important}
+.machroui-copy-link{background:#FFF7E6!important;color:#77551A!important;border-color:#F0D59A!important}
+.machroui-facebook-share{background:#0F766E!important;border-color:#0F766E!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

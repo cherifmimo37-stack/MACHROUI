@@ -1,4 +1,6 @@
 <resources>
-    <color name="machroui_purple">#1877F2</color>
-    <color name="machroui_gold">#E0A800</color>
+    <color name="machroui_purple">#0F766E</color>
+    <color name="machroui_gold">#F2B544</color>
+    <color name="machroui_ink">#132A3A</color>
+    <color name="machroui_jade">#16A394</color>
 </resources>
