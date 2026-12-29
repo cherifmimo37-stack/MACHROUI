@@ -1,343 +1,210 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#452078">
+  <meta name="theme-color" content="#173b72">
+  <meta name="description" content="مشروعي MACHROUI، منصة تجمع المتاجر والمشاريع الجزائرية وتقرّب منتجاتها من الزبائن.">
   <title>مشروعي | MACHROUI</title>
   <style>
     :root {
-      --purple: #452078;
-      --purple2: #6e35a0;
-      --gold: #c99732;
-      --bg: #faf8fc;
-      --white: #fff;
-      --text: #292333;
-      --muted: #777181;
+      --navy:#173b72; --blue:#2467c7; --cyan:#18a9b8; --orange:#ff9d3d;
+      --ink:#182943; --muted:#687991; --paper:#f4f8fd; --white:#fff;
+      --line:#dce7f4; --shadow:0 16px 42px rgba(28,66,115,.10);
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
-    }
-
-    button, a { font: inherit; }
-    a { text-decoration: none; color: inherit; }
-
-    header {
-      background: white;
-      border-bottom: 1px solid #eee8f4;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .nav {
-      max-width: 1150px;
-      margin: auto;
-      padding: 15px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .logo {
-      color: var(--purple);
-      font-size: 25px;
-      font-weight: 900;
-    }
-
-    .logo span { color: var(--gold); }
-
-    .nav-actions { display: flex; gap: 10px; align-items: center; }
-
-    .btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 18px;
-      cursor: pointer;
-      font-weight: bold;
-      display: inline-block;
-    }
-
-    .btn-primary { background: var(--purple); color: white; }
-    .btn-outline { background: white; color: var(--purple); border: 1px solid var(--purple); }
-
-    .hero {
-      background: linear-gradient(125deg, #452078, #7043a0);
-      color: white;
-      padding: 75px 20px;
-      overflow: hidden;
-    }
-
-    .hero-inner {
-      max-width: 1100px;
-      margin: auto;
-      display: grid;
-      grid-template-columns: 1.3fr .7fr;
-      align-items: center;
-      gap: 35px;
-    }
-
-    .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.4; margin-bottom: 15px; }
-    .hero h1 span { color: #f2cc76; }
-    .hero p { color: #eee5f7; font-size: 17px; max-width: 600px; margin-bottom: 25px; }
-
-    .hero-art {
-      border: 1px solid #ffffff35;
-      background: #ffffff12;
-      border-radius: 25px;
-      padding: 35px 20px;
-      text-align: center;
-    }
-
-    .hero-art .symbol { font-size: 85px; }
-    .hero-art strong { display: block; font-size: 22px; color: #f2cc76; }
-
-    .section {
-      max-width: 1150px;
-      margin: auto;
-      padding: 55px 20px;
-    }
-
-    .section-heading { margin-bottom: 25px; }
-    .section-heading h2 { color: var(--purple); font-size: 27px; }
-    .section-heading p { color: var(--muted); }
-
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 15px;
-    }
-
-    .category {
-      background: white;
-      border: 1px solid #eee8f4;
-      border-radius: 15px;
-      padding: 22px 12px;
-      text-align: center;
-      cursor: pointer;
-      transition: .2s;
-    }
-
-    .category:hover {
-      transform: translateY(-4px);
-      border-color: var(--gold);
-    }
-
-    .category .emoji { font-size: 32px; display: block; margin-bottom: 8px; }
-    .category strong { color: var(--purple); }
-
-    .products {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .product {
-      background: white;
-      border: 1px solid #eee8f4;
-      border-radius: 16px;
-      overflow: hidden;
-    }
-
-    .product-picture {
-      min-height: 155px;
-      background: linear-gradient(135deg, #eee4f7, #fff4dc);
-      display: grid;
-      place-items: center;
-      font-size: 65px;
-    }
-
-    .product-info { padding: 16px; }
-    .product-info h3 { color: var(--purple); margin-bottom: 5px; }
-    .product-info p { color: var(--muted); font-size: 14px; }
-    .price { color: #95680f; font-weight: bold; margin: 10px 0; }
-
-    .seller-banner {
-      background: #fff;
-      border: 1px solid #eadcf4;
-      border-right: 5px solid var(--gold);
-      border-radius: 16px;
-      padding: 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .seller-banner h2 { color: var(--purple); margin-bottom: 5px; }
-    .seller-banner p { color: var(--muted); }
-
-    footer {
-      background: #321653;
-      color: #eee5f7;
-      text-align: center;
-      padding: 25px 15px;
-      margin-top: 30px;
-    }
-
-    footer strong { color: #f2cc76; }
-
-    .notice {
-      background: #fff8e8;
-      color: #78571b;
-      border: 1px solid #f0dfb6;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 18px;
-      font-size: 13px;
-    }
-
-    @media (max-width: 700px) {
-      .hero-inner { grid-template-columns: 1fr; }
-      .hero { padding: 48px 18px; }
-      .hero-art { display: none; }
-      .categories { grid-template-columns: repeat(2, 1fr); }
-      .products { grid-template-columns: 1fr 1fr; }
-      .seller-banner { flex-direction: column; align-items: flex-start; }
-      .nav { padding: 12px; }
-      .logo { font-size: 21px; }
-      .nav-actions { gap: 6px; }
-      .nav-actions .btn { padding: 8px 10px; font-size: 13px; }
-    }
-
-    @media (max-width: 400px) {
-      .products { grid-template-columns: 1fr; }
-    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:Tahoma,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.75}
+    a{text-decoration:none;color:inherit} button,a{font:inherit}
+    button{cursor:pointer}
+    .wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+    .site-header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(220,231,244,.9)}
+    .nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:900;color:var(--navy);font-size:24px;white-space:nowrap}
+    .brand-mark{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--blue),var(--cyan));box-shadow:0 8px 18px #2467c733;font-size:22px}
+    .brand small{display:block;font-size:10px;letter-spacing:2px;color:#8494aa;line-height:1.2}
+    .nav-links{display:flex;align-items:center;gap:25px;color:#52647d;font-weight:700;font-size:14px}
+    .nav-links a:hover{color:var(--blue)}
+    .nav-actions{display:flex;gap:9px;align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;padding:12px 19px;font-weight:800;transition:transform .2s,box-shadow .2s,filter .2s}
+    .btn:hover{transform:translateY(-2px);filter:saturate(1.12)}
+    .btn-primary{color:#fff;background:linear-gradient(120deg,var(--blue),#397fe0);box-shadow:0 9px 20px #2467c733}
+    .btn-light{background:#fff;color:var(--navy);border:1px solid var(--line)}
+    .btn-orange{background:linear-gradient(120deg,#ffad4d,#ff873b);color:#40220a;box-shadow:0 9px 20px #ff9d3d38}
+    .hero{position:relative;overflow:hidden;padding:76px 0 66px;background:radial-gradient(circle at 10% 15%,#35c3c833,transparent 26%),radial-gradient(circle at 88% 85%,#ffb65a2b,transparent 25%),linear-gradient(125deg,#102e5b 0%,#1c559c 55%,#167f9b 100%);color:#fff}
+    .hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
+    .hero:before{width:440px;height:440px;left:-170px;top:-210px}
+    .hero:after{width:300px;height:300px;right:34%;bottom:-245px}
+    .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:54px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid #ffffff38;border-radius:30px;background:#ffffff12;color:#e5f7ff;font-size:13px;font-weight:700;margin-bottom:18px}
+    .eyebrow i{width:8px;height:8px;border-radius:50%;background:#69e3c2;box-shadow:0 0 0 5px #69e3c222}
+    .hero h1{font-size:clamp(34px,5vw,57px);line-height:1.35;margin-bottom:17px;font-weight:900;letter-spacing:-1px}
+    .hero h1 span{color:#ffd18d}
+    .hero-copy{max-width:610px;color:#e2efff;font-size:17px;margin-bottom:27px}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:11px}
+    .hero .btn-light{border-color:#ffffff50;background:#ffffff14;color:#fff}
+    .hero-points{display:flex;flex-wrap:wrap;gap:19px;margin-top:25px;color:#d5e8ff;font-size:13px}
+    .hero-points span:before{content:"✓";color:#8af0ce;font-weight:900;margin-left:7px}
+    .showcase{position:relative;max-width:430px;margin:auto;width:100%;padding:20px;border:1px solid #ffffff38;border-radius:28px;background:linear-gradient(145deg,#ffffff24,#ffffff0b);box-shadow:0 28px 70px #071c3c55;transform:rotate(-1deg)}
+    .showcase-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px;color:#e8f5ff;font-size:12px}
+    .live-dot{display:inline-block;width:7px;height:7px;background:#73e5b5;border-radius:50%;margin-left:6px}
+    .showcase-card{background:#fff;color:var(--ink);border-radius:19px;padding:17px;margin-bottom:12px;box-shadow:0 10px 25px #071c3c18}
+    .shop-row{display:flex;align-items:center;gap:12px}
+    .shop-icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:25px;background:linear-gradient(135deg,#e1f5ff,#dff8f2)}
+    .shop-row strong{display:block;font-size:15px;color:var(--navy)}
+    .shop-row small{color:var(--muted);font-size:11px}
+    .shop-tag{margin-right:auto;background:#e8f8f2;color:#16845f;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800}
+    .mini-products{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .mini-product{background:#f2f6fc;border-radius:13px;padding:13px 5px;text-align:center}
+    .mini-product b{display:block;font-size:25px}
+    .mini-product small{font-size:10px;color:#586b83}
+    .showcase-note{display:flex;align-items:center;justify-content:space-between;color:#e6f5ff;font-size:12px;padding:5px 3px 0}
+    .trust-strip{position:relative;z-index:2;margin-top:-1px;background:#fff;border-bottom:1px solid var(--line)}
+    .trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;padding:22px 0}
+    .trust-item{display:flex;align-items:center;justify-content:center;gap:11px;color:#52647d;font-size:13px;font-weight:700}
+    .trust-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:#edf5ff;color:var(--blue);font-size:19px}
+    .section{padding:72px 0}
+    .section-head{text-align:center;max-width:680px;margin:0 auto 34px}
+    .section-kicker{color:var(--cyan);font-weight:900;font-size:12px;letter-spacing:1px}
+    .section-head h2{font-size:clamp(25px,3vw,35px);color:var(--navy);line-height:1.4;margin:7px 0}
+    .section-head p{color:var(--muted);font-size:15px}
+    .category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+    .category{position:relative;display:flex;align-items:center;gap:13px;text-align:right;padding:19px 16px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #183c6810;transition:.22s;cursor:pointer;min-height:91px}
+    .category:hover{transform:translateY(-5px);border-color:#9ec6f4;box-shadow:var(--shadow)}
+    .cat-icon{width:51px;height:51px;flex:0 0 51px;display:grid;place-items:center;border-radius:16px;font-size:25px}
+    .category strong{display:block;color:var(--navy);font-size:14px}
+    .category small{display:block;color:#8291a5;font-size:11px}
+    .cat-blue{background:#eaf3ff}.cat-orange{background:#fff1e2}.cat-green{background:#e7f8f0}.cat-pink{background:#fff0f5}
+    .cat-purple{background:#f2edff}.cat-cyan{background:#e6f8fb}.cat-yellow{background:#fff8df}.cat-slate{background:#edf1f7}
+    .discover-panel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:22px;margin-top:26px;padding:24px 27px;border:1px solid #cfe2f8;border-radius:20px;background:linear-gradient(110deg,#edf6ff,#f3fcfb)}
+    .discover-panel h3{color:var(--navy);font-size:18px}.discover-panel p{color:var(--muted);font-size:13px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+    .step{background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px 22px;box-shadow:0 7px 22px #183c6809}
+    .step-number{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#e8f2ff,#e4f8f5);color:var(--blue);font-weight:900;margin-bottom:15px}
+    .step h3{color:var(--navy);font-size:17px;margin-bottom:6px}.step p{color:var(--muted);font-size:13px}
+    .seller-section{padding:8px 0 76px}
+    .seller-banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:36px 40px;border-radius:25px;background:linear-gradient(115deg,#152f5d,#2369b9 70%,#168b9b);color:#fff;box-shadow:0 20px 45px #183c6826}
+    .seller-banner:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff26;border-radius:50%;left:20%;top:-155px}
+    .seller-copy{position:relative;z-index:1}.seller-copy small{color:#aeece4;font-weight:800}
+    .seller-copy h2{font-size:clamp(23px,3vw,31px);margin:5px 0}.seller-copy p{color:#dfebfb;font-size:14px}
+    .seller-banner .btn{position:relative;z-index:1;white-space:nowrap}
+    footer{background:#102849;color:#d4e1f2;padding:30px 0 22px}
+    .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+    .footer-brand{font-weight:900;font-size:19px;color:#fff}.footer-brand span{color:#ffbd70}
+    .footer-note{font-size:12px;color:#afc1d8}
+    .footer-bottom{border-top:1px solid #ffffff1b;margin-top:20px;padding-top:15px;text-align:center;color:#93a9c4;font-size:11px}
+    @media(max-width:850px){.nav-links{display:none}.hero-grid{grid-template-columns:1fr;gap:35px}.showcase{max-width:390px}.category-grid{grid-template-columns:repeat(2,1fr)}.section{padding:58px 0}}
+    @media(max-width:560px){.wrap{width:min(100% - 26px,1160px)}.nav{min-height:67px}.brand{font-size:20px}.brand-mark{width:39px;height:39px}.nav-actions .btn{padding:9px 11px;font-size:12px}.nav-actions .btn-light{display:none}.hero{padding:54px 0 45px}.hero-copy{font-size:15px}.hero-actions .btn{flex:1;padding:12px 10px;font-size:13px}.hero-points{gap:8px 15px;font-size:11px}.showcase{padding:14px;border-radius:22px}.trust-grid{grid-template-columns:1fr;gap:12px;padding:18px 0}.trust-item{justify-content:flex-start}.category-grid{gap:10px}.category{padding:13px 10px;gap:9px;min-height:78px}.cat-icon{width:42px;height:42px;flex-basis:42px;font-size:21px;border-radius:13px}.category strong{font-size:12px}.category small{font-size:10px}.discover-panel{grid-template-columns:1fr;padding:19px}.discover-panel .btn{width:100%}.steps{grid-template-columns:1fr;gap:12px}.step{padding:20px}.seller-banner{padding:27px 22px;align-items:flex-start;flex-direction:column}.seller-banner .btn{width:100%}.footer-inner{align-items:flex-start;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-
-<header>
-  <nav class="nav">
-    <a href="#" class="logo">مشروعي <span>| MACHROUI</span></a>
+<header class="site-header">
+  <nav class="nav wrap">
+    <a href="index.html" class="brand"><span class="brand-mark">م</span><span>مشروعي<small>MACHROUI • DZ</small></span></a>
+    <div class="nav-links">
+      <a href="#categories">التصنيفات</a><a href="#how">كيف تعمل المنصة؟</a><a href="stores.html">المتاجر</a>
+    </div>
     <div class="nav-actions">
-      <a href="stores.html" class="btn btn-outline">تصفح المنتجات</a>
-      <button class="btn btn-primary" onclick="sellerInfo()">ابدأ مشروعك</button>
+      <a href="stores.html" class="btn btn-light">تصفح المتاجر</a>
+      <button class="btn btn-primary" onclick="sellerInfo()">افتح متجرك</button>
     </div>
   </nav>
 </header>
 
 <main>
   <section class="hero">
-    <div class="hero-inner">
+    <div class="wrap hero-grid">
       <div>
-        <h1>مشروعك يستحق أن <span>يراه الجميع</span></h1>
-        <p>
-          اكتشف منتجات أصحاب المشاريع والمحلات في الجزائر،
-          أو اعرض منتجاتك وابدأ في استقبال طلبات زبائنك من مكان واحد.
-        </p>
-        <a href="stores.html" class="btn" style="background:#e5bd65;color:#321653">اكتشف المنتجات ←</a>
-        <button class="btn btn-outline" style="margin-right:8px" onclick="sellerInfo()">أنا صاحب مشروع</button>
+        <div class="eyebrow"><i></i> منصة تجمع المشاريع الجزائرية في مكان واحد</div>
+        <h1>كل مشروع عنده حكاية…<br><span>خلّي الناس تكتشفها.</span></h1>
+        <p class="hero-copy">تسوّق من متاجر ومشاريع جزائرية، اكتشف منتجات متنوعة، وتواصل مع أصحابها بسهولة. وإذا عندك مشروع، افتح متجرك وقرّب منتجاتك من زبائن جدد.</p>
+        <div class="hero-actions">
+          <a href="stores.html" class="btn btn-orange">اكتشف المتاجر <span>←</span></a>
+          <button class="btn btn-light" onclick="sellerInfo()">أنا صاحب مشروع</button>
+        </div>
+        <div class="hero-points"><span>تصفح سهل</span><span>متاجر متنوعة</span><span>مشاريع جزائرية</span></div>
       </div>
-      <div class="hero-art">
-        <div class="symbol">🛍️</div>
-        <strong>من فكرتك إلى زبائنك</strong>
-        <p>مساحة واحدة لمشاريع الجزائر</p>
+      <div class="showcase" aria-label="عرض توضيحي للمتاجر">
+        <div class="showcase-top"><span>اكتشف عالم مشروعي</span><span><i class="live-dot"></i>منصة واحدة</span></div>
+        <div class="showcase-card">
+          <div class="shop-row"><div class="shop-icon">🏬</div><div><strong>متاجر ومشاريع محلية</strong><small>منتجات من أصحاب المشاريع</small></div><span class="shop-tag">محلي 🇩🇿</span></div>
+        </div>
+        <div class="showcase-card">
+          <div class="mini-products">
+            <div class="mini-product"><b>🍰</b><small>حلويات</small></div>
+            <div class="mini-product"><b>👗</b><small>أزياء</small></div>
+            <div class="mini-product"><b>🎁</b><small>هدايا</small></div>
+          </div>
+        </div>
+        <div class="showcase-note"><span>اكتشف • اختر • تواصل</span><strong>مشروعي | MACHROUI</strong></div>
       </div>
     </div>
   </section>
+
+  <div class="trust-strip">
+    <div class="wrap trust-grid">
+      <div class="trust-item"><span class="trust-icon">🔎</span>اكتشف المنتجات والمتاجر بسهولة</div>
+      <div class="trust-item"><span class="trust-icon">🛍️</span>تجربة تصفح منظمة وواضحة</div>
+      <div class="trust-item"><span class="trust-icon">🚀</span>مساحة رقمية لأصحاب المشاريع</div>
+    </div>
+  </div>
 
   <section class="section" id="categories">
-    <div class="section-heading">
-      <h2>اكتشف حسب التصنيف</h2>
-      <p>مجموعة متنوعة من المنتجات والخدمات</p>
-    </div>
-
-    <div class="categories">
-      <div class="category" onclick="filterProducts('الحلويات والمأكولات')"><span class="emoji">🍰</span><strong>الحلويات والمأكولات</strong></div>
-      <div class="category" onclick="filterProducts('الملابس والخياطة')"><span class="emoji">👗</span><strong>الملابس والخياطة</strong></div>
-      <div class="category" onclick="filterProducts('العطور والتجميل')"><span class="emoji">🌸</span><strong>العطور والتجميل</strong></div>
-      <div class="category" onclick="filterProducts('الهدايا والتغليف')"><span class="emoji">🎁</span><strong>الهدايا والتغليف</strong></div>
-      <div class="category" onclick="filterProducts('الصناعات التقليدية')"><span class="emoji">🧵</span><strong>الصناعات التقليدية</strong></div>
-      <div class="category" onclick="filterProducts('الإلكترونيات')"><span class="emoji">📱</span><strong>الإلكترونيات</strong></div>
-      <div class="category" onclick="filterProducts('الأثاث والمنزل')"><span class="emoji">🏠</span><strong>الأثاث والمنزل</strong></div>
-      <div class="category" onclick="filterProducts('خدمات متنوعة')"><span class="emoji">✨</span><strong>خدمات متنوعة</strong></div>
-    </div>
-  </section>
-
-  <section class="section" id="products">
-    <div class="section-heading">
-      <h2>اكتشف منتجات مميزة</h2>
-      <p>أمثلة توضيحية لشكل المنتجات التي ستُعرض في المنصة</p>
-    </div>
-
-    <div class="products" id="productList">
-      <article class="product" data-category="الحلويات والمأكولات">
-        <div class="product-picture">🎂</div>
-        <div class="product-info">
-          <h3>حلويات منزلية</h3>
-          <p>صناعة منزلية بعناية وجودة</p>
-          <div class="price">السعر يحدده صاحب المشروع</div>
-          <button class="btn btn-primary" onclick="demoOrder()">اطلب الآن</button>
-        </div>
-      </article>
-
-      <article class="product" data-category="الملابس والخياطة">
-        <div class="product-picture">👗</div>
-        <div class="product-info">
-          <h3>ملابس وخياطة</h3>
-          <p>تصاميم متنوعة حسب الطلب</p>
-          <div class="price">السعر يحدده صاحب المشروع</div>
-          <button class="btn btn-primary" onclick="demoOrder()">اطلب الآن</button>
-        </div>
-      </article>
-
-      <article class="product" data-category="الهدايا والتغليف">
-        <div class="product-picture">🎁</div>
-        <div class="product-info">
-          <h3>هدايا مميزة</h3>
-          <p>أفكار جميلة للمناسبات</p>
-          <div class="price">السعر يحدده صاحب المشروع</div>
-          <button class="btn btn-primary" onclick="demoOrder()">اطلب الآن</button>
-        </div>
-      </article>
-    </div>
-    <p class="notice">هذه منتجات تجريبية للعرض فقط. سنربط المنتجات الحقيقية بحسابات أصحاب المشاريع لاحقاً.</p>
-  </section>
-
-  <section class="section">
-    <div class="seller-banner">
-      <div>
-        <h2>هل لديك مشروع أو متجر؟</h2>
-        <p>أنشئ مساحتك الخاصة واعرض منتجاتك واستقبل طلبات الزبائن.</p>
+    <div class="wrap">
+      <div class="section-head"><span class="section-kicker">تسوّق بطريقتك</span><h2>اكتشف ما تبحث عنه</h2><p>ابدأ من التصنيف الذي يهمك وانتقل إلى المتاجر والمنتجات المتاحة.</p></div>
+      <div class="category-grid">
+        <div class="category" onclick="filterProducts('الحلويات والمأكولات')"><span class="cat-icon cat-orange">🍰</span><span><strong>الحلويات والمأكولات</strong><small>نكهات ومنتجات منزلية</small></span></div>
+        <div class="category" onclick="filterProducts('الملابس والخياطة')"><span class="cat-icon cat-pink">👗</span><span><strong>الملابس والخياطة</strong><small>أزياء وتصاميم متنوعة</small></span></div>
+        <div class="category" onclick="filterProducts('العطور والتجميل')"><span class="cat-icon cat-purple">🌸</span><span><strong>العطور والتجميل</strong><small>عناية ولمسات جميلة</small></span></div>
+        <div class="category" onclick="filterProducts('الهدايا والتغليف')"><span class="cat-icon cat-yellow">🎁</span><span><strong>الهدايا والتغليف</strong><small>أفكار لكل مناسبة</small></span></div>
+        <div class="category" onclick="filterProducts('الصناعات التقليدية')"><span class="cat-icon cat-green">🧵</span><span><strong>الصناعات التقليدية</strong><small>حرف وإبداع محلي</small></span></div>
+        <div class="category" onclick="filterProducts('الإلكترونيات')"><span class="cat-icon cat-blue">📱</span><span><strong>الإلكترونيات</strong><small>تقنيات واكسسوارات</small></span></div>
+        <div class="category" onclick="filterProducts('الأثاث والمنزل')"><span class="cat-icon cat-slate">🏠</span><span><strong>الأثاث والمنزل</strong><small>كل ما يخص بيتك</small></span></div>
+        <div class="category" onclick="filterProducts('خدمات متنوعة')"><span class="cat-icon cat-cyan">✨</span><span><strong>خدمات متنوعة</strong><small>خدمات وأفكار مختلفة</small></span></div>
       </div>
-      <button class="btn btn-primary" onclick="sellerInfo()">سجّل مشروعك الآن</button>
+      <div class="discover-panel"><div><h3>جاهز تكتشف المتاجر المتاحة؟</h3><p>انتقل إلى قائمة المتاجر وتعرّف على المشاريع والمنتجات المنشورة حالياً.</p></div><a href="stores.html" class="btn btn-primary">عرض جميع المتاجر ←</a></div>
+    </div>
+  </section>
+
+  <section class="section" id="how" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="section-head"><span class="section-kicker">بكل بساطة</span><h2>كيف تستفيد من مشروعي؟</h2><p>خطوات واضحة للزبون وصاحب المشروع، دون تعقيد.</p></div>
+      <div class="steps">
+        <article class="step"><div class="step-number">01</div><h3>اكتشف المتاجر</h3><p>تصفح المتاجر والتصنيفات وابحث عن المنتجات التي تناسب احتياجك.</p></article>
+        <article class="step"><div class="step-number">02</div><h3>اختر وتواصل</h3><p>اطّلع على تفاصيل المنتجات والمتجر، ثم تابع طريقة الطلب المتاحة لديه.</p></article>
+        <article class="step"><div class="step-number">03</div><h3>اعرض مشروعك</h3><p>إذا كنت صاحب مشروع، سجّل حسابك وأنشئ متجرك لعرض منتجاتك واستقبال الزبائن.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="seller-section">
+    <div class="wrap">
+      <div class="seller-banner">
+        <div class="seller-copy"><small>إلى أصحاب المشاريع والحرفيين</small><h2>مشروعك يستحق واجهة تليق به.</h2><p>أنشئ متجرك على مشروعي وابدأ في عرض منتجاتك لزبائنك.</p></div>
+        <button class="btn btn-orange" onclick="sellerInfo()">ابدأ بإنشاء متجرك ←</button>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <strong>مشروعي | MACHROUI</strong>
-  <p>منصة تجمع المشاريع الجزائرية وتقرّبها من زبائنها 🇩🇿</p>
-  <small>© 2026 جميع الحقوق محفوظة</small>
+  <div class="wrap">
+    <div class="footer-inner"><div class="footer-brand">مشروعي <span>| MACHROUI</span></div><div class="footer-note">منصة تجمع المشاريع الجزائرية وتقرّبها من زبائنها 🇩🇿</div></div>
+    <div class="footer-bottom">© 2026 مشروعي — جميع الحقوق محفوظة</div>
+  </div>
 </footer>
 
 <script>
   function sellerInfo() {
-  window.location.href = "register.html";
-}
-
-  function demoOrder() {
-    alert("هذه تجربة للواجهة فقط. سنضيف نظام الطلبات الحقيقي في المرحلة القادمة.");
+    window.location.href = "register.html";
   }
 
   function filterProducts(category) {
-    const products = document.querySelectorAll(".product");
-    products.forEach(product => {
-      product.style.display =
-        product.dataset.category === category ? "block" : "none";
-    });
-    document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+    // التصنيفات في الصفحة الرئيسية تقود إلى قائمة المتاجر؛ لا نعرض منتجات تجريبية أو طلبات وهمية.
+    const target = "stores.html?category=" + encodeURIComponent(category);
+    window.location.href = target;
   }
 </script>
-
 </body>
 </html>
