@@ -1,3 +1,6 @@
+/* Unified Arabic typography: Noto Naskh Arabic, matching the supplied reference */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700;800;900&display=swap");
+
 /* MACHROUI premium identity: Facebook blue + deep golden yellow */
 :root{
  color-scheme:light;
@@ -830,3 +833,15 @@ button:disabled,.btn:disabled,.action:disabled,input:disabled{opacity:.58;cursor
 .store-trust-info{border-color:#e8deef!important;background:linear-gradient(100deg,#fff,#fbf8ff)!important}
 .store-trust-info span{color:#946b12!important}.store-trust-info strong{color:#321747!important}
 @media(max-width:700px){.machroui-benefit-strip{width:calc(100% - 24px);grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:-14px auto 0;padding:8px}.machroui-benefit-strip>div{padding:7px 4px;grid-template-columns:32px 1fr;column-gap:7px}.machroui-benefit-strip>div>span{width:30px;height:30px;font-size:14px}.machroui-benefit-strip strong{font-size:10px}.machroui-benefit-strip small{font-size:8px}}
+
+/* MACHROUI — unified Noto Naskh Arabic typography across all screens */
+html,body,body *{
+ font-family:"Noto Naskh Arabic",Tahoma,Arial,sans-serif!important;
+}
+button,input,select,textarea{
+ font-family:"Noto Naskh Arabic",Tahoma,Arial,sans-serif!important;
+}
+body{line-height:1.9}
+h1,h2,h3,h4,h5,strong,b,button,.btn,label{
+ font-weight:700;
+}
