@@ -105,11 +105,16 @@ public class MainActivity extends Activity {
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel channel = new NotificationChannel("machroui_orders_v1", "طلبات مشروعي", NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("تنبيهات الطلبات وتحديثاتها");
+            NotificationChannel channel = new NotificationChannel("machroui_orders_v2", "طلبات مشروعي بصوت", NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription("تنبيهات صوتية واهتزازية للطلبات وتحديثاتها");
             channel.enableVibration(true);
-            channel.setVibrationPattern(new long[]{0, 250, 120, 250});
-            channel.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build());
+            channel.setVibrationPattern(new long[]{0, 350, 180, 350});
+            channel.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI,
+                new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
             getSystemService(NotificationManager.class).createNotificationChannel(channel);
         }
     }
