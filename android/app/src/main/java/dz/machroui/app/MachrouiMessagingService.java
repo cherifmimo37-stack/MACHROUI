@@ -21,9 +21,9 @@ public class MachrouiMessagingService extends FirebaseMessagingService {
     @Override public void onMessageReceived(RemoteMessage message) {
         super.onMessageReceived(message);
         Map<String,String> data = message.getData();
-        String title = data.getOrDefault("title", message.getNotification()!=null ? message.getNotification().getTitle() : "مشروعي");
-        String body = data.getOrDefault("body", message.getNotification()!=null ? message.getNotification().getBody() : "لديك تحديث جديد");
-        String target = data.getOrDefault("url", "/login.html");
+        String title = data.containsKey("title") ? data.get("title") : (message.getNotification()!=null && message.getNotification().getTitle()!=null ? message.getNotification().getTitle() : "مشروعي");
+        String body = data.containsKey("body") ? data.get("body") : (message.getNotification()!=null && message.getNotification().getBody()!=null ? message.getNotification().getBody() : "لديك تحديث جديد");
+        String target = data.containsKey("url") ? data.get("url") : "/login.html";
         if (!target.startsWith("/") || target.startsWith("//")) target = "/login.html";
         showNotification(title, body, target);
     }
