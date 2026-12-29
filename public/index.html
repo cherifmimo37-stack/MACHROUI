@@ -5,8 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f766e">
-<meta name="description" content="مشروعي منصة جزائرية تجمع أصحاب المشاريع بزبائنهم.">
-<title>مشروعي MACHROUI | سوق المشاريع الجزائرية</title>
+<meta name="description" content="مشروعي منصة جزائرية لاكتشاف المتاجر المحلية والتعريف بالمشاريع، وإنشاء واجهة رقمية لأصحاب النشاطات.">
+<title>مشروعي MACHROUI | اكتشف المتاجر وابدأ مشروعك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -230,40 +230,6 @@ header{
 .category strong{display:block;color:var(--dark);font-size:12px}
 .category small{display:block;color:#95899e;font-size:10px;margin-top:2px}
 
-.products-section{background:#f5f1f8}
-.products{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.product{
-  overflow:hidden;
-  background:white;
-  border:1px solid var(--line);
-  border-radius:20px;
-  transition:.2s;
-}
-.product:hover{transform:translateY(-5px);box-shadow:0 18px 55px #31194917}
-.product-picture{
-  height:180px;
-  display:grid;
-  place-items:center;
-  background:radial-gradient(circle at 50% 45%,white 0,#f4eaf9 70%);
-  font-size:70px;
-}
-.product-info{padding:19px}
-.product-info h3{font-size:15px;color:var(--dark);margin-bottom:5px}
-.product-info p{font-size:12px;color:var(--muted)}
-.product-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
-.sample-label{font-size:10px;color:#8c6b35;background:#fbf4e6;border-radius:20px;padding:5px 9px;font-weight:bold}
-.product .btn{padding:8px 13px;font-size:11px}
-.demo-notice{
-  margin-top:20px;
-  padding:12px 15px;
-  border:1px solid #eadcbf;
-  border-radius:12px;
-  background:#fffaf0;
-  color:#78602f;
-  font-size:12px;
-  text-align:center;
-}
-
 .seller-section{padding:20px 0 80px}
 .seller-panel{
   display:flex;
@@ -354,14 +320,15 @@ footer{background:#241333;color:#e9dff0;padding:38px 0 20px}
 
   <div class="nav-links">
     <a href="index.html">الرئيسية</a>
-    <a href="#categories">التصنيفات</a>
-    <a href="#products">المنتجات</a>
+    <a href="#about">عن مشروعي</a>
+    <a href="#customers">للزبائن</a>
+    <a href="#sellers">لأصحاب المشاريع</a>
     <a href="stores.html">المتاجر</a>
   </div>
 
   <div class="nav-actions">
     <a href="login.html" class="btn btn-outline">دخول</a>
-    <a href="register.html" class="btn btn-primary">افتح متجرك</a>
+    <a href="register.html" class="btn btn-primary">ابدأ مشروعك معنا</a>
     <a href="customer-register.html" class="btn btn-outline">حساب زبون</a>
   </div>
 </nav>
@@ -372,29 +339,29 @@ footer{background:#241333;color:#e9dff0;padding:38px 0 20px}
 <div class="hero-grid container">
   <div>
     <div class="eyebrow">✦ مساحة واحدة لكل المشاريع الجزائرية</div>
-    <h1>فكرتك تستاهل تكبر…<br><em>ومشروعك يستاهل يبان</em></h1>
-    <p class="hero-copy">اكتشف منتجات وخدمات أصحاب المشاريع في الجزائر، أو افتح متجرك الخاص وقرّب منتجاتك من زبائن جدد بكل سهولة.</p>
+    <h1>اكتشف المتاجر الجزائرية…<br><em>وانطلق بمشروعك معنا</em></h1>
+    <p class="hero-copy">تعرّف على متاجر ومشاريع جزائرية في مكان واحد. وإذا كنت صاحب نشاط، أنشئ واجهتك الرقمية وقرّب خدماتك من زبائن جدد بطريقة منظمة.</p>
     <div class="hero-actions">
-      <a href="stores.html" class="btn btn-gold">اكتشف المتاجر ←</a>
-      <a href="register.html" class="btn btn-outline">ابدأ مشروعك معنا</a>
+      <a href="stores.html" class="btn btn-gold">اكتشف المتاجر <span aria-hidden="true">←</span></a>
+      <a href="register.html" class="btn btn-outline">ابدأ مشروعك معنا <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="hero-note">منصة تجمع الإبداع المحلي وتدعم <b>المشاريع الجزائرية 🇩🇿</b></p>
+    <p class="hero-note">مساحة رقمية للتعريف بالمتاجر ودعم <b>المشاريع الجزائرية 🇩🇿</b></p>
   </div>
 
   <div class="visual-wrap">
     <div class="showcase">
-      <div class="showcase-head"><span>واجهة متجرك على مشروعي</span><span>✦ متجرك الخاص</span></div>
+      <div class="showcase-head"><span>منصة مشروعي</span><span>✦ فرص محلية</span></div>
       <div class="showcase-main">
         <div class="mini-brand">
           <span class="mini-icon">✦</span>
-          <span><strong>متجرك… بهويتك</strong><small>منتجاتك في مكان واحد</small></span>
+          <span><strong>مشروعك… بهويتك</strong><small>واجهة رقمية منظمة لنشاطك</small></span>
         </div>
         <div class="mini-products">
-          <div class="mini-product">🎁</div>
-          <div class="mini-product">🧁</div>
-          <div class="mini-product">👜</div>
+          <div class="mini-product">🏪</div>
+          <div class="mini-product">🤝</div>
+          <div class="mini-product">🚀</div>
         </div>
-        <div class="mini-labels"><span>هدايا</span><span>حلويات</span><span>إكسسوارات</span></div>
+        <div class="mini-labels"><span>متاجر محلية</span><span>تواصل مباشر</span><span>مشاريع ناشئة</span></div>
       </div>
       <div class="showcase-foot"><span>اعرض إبداعك</span><span>✦ MACHROUI</span></div>
     </div>
@@ -402,51 +369,34 @@ footer{background:#241333;color:#e9dff0;padding:38px 0 20px}
   </div>
 </div>
 </section>
-<section class="machroui-benefit-strip" aria-label="مزايا التسوق في مشروعي">
- <div><span>✦</span><strong>اكتشف مشاريع جزائرية</strong><small>متاجر ومنتجات من أصحابها</small></div>
- <div><span>▣</span><strong>تصفّح بسهولة</strong><small>ابحث حسب المجال والمتجر</small></div>
- <div><span>✓</span><strong>اطلب مباشرة</strong><small>تابع طلبك من حسابك</small></div>
- <div><span>♡</span><strong>احفظ ما يعجبك</strong><small>اجمع منتجاتك المفضلة</small></div>
+<section class="machroui-benefit-strip" aria-label="مزايا منصة مشروعي">
+ <div><span>✦</span><strong>اكتشف المتاجر</strong><small>تعرّف على المشاريع المحلية</small></div>
+ <div><span>▣</span><strong>تعرّف على النشاطات</strong><small>مجالات وخدمات متنوعة</small></div>
+ <div><span>✓</span><strong>تواصل مع أصحابها</strong><small>خطوة أقرب للتعامل</small></div>
+ <div><span>♡</span><strong>أنشئ واجهتك</strong><small>قدّم مشروعك للزبائن</small></div>
 </section>
-<section class="section container" id="categories">
+<section class="section container" id="about">
   <div class="section-head">
-    <span class="section-kicker">تسوّق واكتشف</span>
-    <h2>كل ما تبحث عنه… في مكان واحد</h2>
-    <p>تصفّح مجالات متنوعة واكتشف إبداعات أصحاب المشاريع من مختلف أنحاء الجزائر.</p>
+    <span class="section-kicker">منصة تجمع الفرص</span>
+    <h2>مشروعي… مساحة رقمية للمتاجر والمشاريع الجزائرية</h2>
+    <p>سواء كنت تبحث عن متجر محلي أو تريد التعريف بنشاطك، ستجد في مشروعي نقطة انطلاق واضحة.</p>
   </div>
-
   <div class="categories">
-    <button class="category" type="button" onclick="filterProducts('الحلويات والمأكولات')"><span class="category-icon">🧁</span><span><strong>الحلويات والمأكولات</strong><small>نكهات من إبداع محلي</small></span></button>
-    <button class="category" type="button" onclick="filterProducts('الملابس والخياطة')"><span class="category-icon">🧵</span><span><strong>الملابس والخياطة</strong><small>أناقة وتصاميم متنوعة</small></span></button>
-    <button class="category" type="button" onclick="filterProducts('العطور والتجميل')"><span class="category-icon">🌸</span><span><strong>العطور والتجميل</strong><small>لمستك الخاصة</small></span></button>
-    <button class="category" type="button" onclick="filterProducts('الهدايا والتغليف')"><span class="category-icon">🎁</span><span><strong>الهدايا والتغليف</strong><small>تفاصيل تصنع الفرحة</small></span></button>
-    <button class="category" type="button" onclick="filterProducts('الصناعات التقليدية')"><span class="category-icon">🏺</span><span><strong>الصناعات التقليدية</strong><small>أصالة وحرفية</small></span></button>
-    <button class="category" type="button" onclick="filterProducts('الإلكترونيات')"><span class="category-icon">📱</span><span><strong>الإلكترونيات</strong><small>حلول وتقنيات</small></span></button>
-    <button class="category" type="button" onclick="filterProducts('الأثاث والمنزل')"><span class="category-icon">🏡</span><span><strong>الأثاث والمنزل</strong><small>لمسات لبيتك</small></span></button>
-    <button class="category" type="button" onclick="filterProducts('خدمات متنوعة')"><span class="category-icon">✨</span><span><strong>خدمات متنوعة</strong><small>مهارات وخدمات محلية</small></span></button>
+    <a class="category" id="customers" href="stores.html"><span class="category-icon">🔎</span><span><strong>للزبائن</strong><small>اكتشف المتاجر وتعرّف على أصحابها</small></span></a>
+    <a class="category" href="stores.html"><span class="category-icon">🏪</span><span><strong>متاجر محلية</strong><small>تصفّح واجهات المشاريع الجزائرية</small></span></a>
+    <a class="category" id="sellers" href="register.html"><span class="category-icon">🚀</span><span><strong>لأصحاب المشاريع</strong><small>أنشئ متجرك وعرّف الناس بنشاطك</small></span></a>
+    <a class="category" href="register.html"><span class="category-icon">📈</span><span><strong>إدارة أسهل</strong><small>تابع متجرك وطلبات زبائنك</small></span></a>
   </div>
-</section>
-
-<section class="section products-section" id="products">
-<div class="container">
-  <div class="section-head">
-    <span class="section-kicker">من إبداع أصحاب المشاريع</span>
-    <h2>اكتشف عالماً من المنتجات</h2>
-    <p id="productSubtitle">أحدث المنتجات المنشورة من متاجر أصحاب المشاريع.</p>
-  </div>
-
-  <div class="products" id="productList"><div class="demo-notice">جارٍ تحميل المنتجات المنشورة...</div></div>
-</div>
 </section>
 
 <section class="seller-section">
 <div class="seller-panel container">
   <div class="seller-copy">
     <span class="section-kicker">عندك مشروع؟ مكانك هنا</span>
-    <h2>خلّي العالم يكتشف إبداعك</h2>
-    <p>أنشئ متجرك، شارك رابطه مع زبائنك، وابدأ في عرض منتجاتك على مشروعي.</p>
+    <h2>مشروعك يستحق حضوراً رقمياً احترافياً</h2>
+    <p>أنشئ واجهتك على مشروعي، عرّف الزبائن بنشاطك، ونظّم استقبال طلباتك من مكان واحد.</p>
   </div>
-  <a href="register.html" class="btn btn-primary">أنشئ متجرك الآن ←</a>
+  <a href="register.html" class="btn btn-primary">ابدأ مشروعك معنا <span aria-hidden="true">↗</span></a>
 </div>
 </section>
 </main>
@@ -470,7 +420,7 @@ footer{background:#241333;color:#e9dff0;padding:38px 0 20px}
       <a href="index.html">الرئيسية</a>
       <a href="stores.html">المتاجر</a>
       <a href="login.html">دخول</a>
-      <a href="register.html">افتح متجرك</a>
+      <a href="register.html">ابدأ مشروعك معنا</a>
       <a href="terms.html">الشروط والأحكام</a>
       <a href="privacy.html">سياسة الخصوصية</a>
     </div>
@@ -479,57 +429,7 @@ footer{background:#241333;color:#e9dff0;padding:38px 0 20px}
 </div>
 </footer>
 
-<script>
-const productList = document.getElementById("productList");
-const subtitle = document.getElementById("productSubtitle");
-let currentCategory = "";
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[ch]);
-}
-function money(value) { return Number(value || 0).toLocaleString("fr-DZ") + " دج"; }
-async function loadHomeProducts(category = "") {
-  currentCategory = category;
-  productList.innerHTML = '<div class="demo-notice">جارٍ تحميل المنتجات...</div>';
-  const params = new URLSearchParams({limit:"12"});
-  if (category) params.set("category", category);
-  try {
-    const response = await fetch("/api/catalog/products?" + params.toString());
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.message || "تعذر تحميل المنتجات");
-    const products = Array.isArray(data.products) ? data.products : [];
-    subtitle.textContent = category ? "منتجات منشورة ضمن: " + category : "أحدث المنتجات المنشورة من متاجر أصحاب المشاريع.";
-    if (!products.length) {
-      productList.innerHTML = '<div class="demo-notice">لا توجد منتجات منشورة في هذا التصنيف حالياً.</div>';
-      return;
-    }
-    productList.innerHTML = products.map(p => {
-      const image = p.image_url
-        ? '<img src="' + escapeHTML(p.image_url) + '" alt="' + escapeHTML(p.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'/product-placeholder.svg\'" style="width:100%;height:100%;object-fit:cover">'
-        : '<img src="/product-placeholder.svg" alt="الصورة الافتراضية للمنتج" style="width:100%;height:100%;object-fit:cover">';
-      const shareUrl = "/share/product/" + encodeURIComponent(p.id);
-      return '<article class="product"><div class="product-picture">' + image +
-        '</div><div class="product-info"><h3>' + escapeHTML(p.name) +
-        '</h3><p>' + escapeHTML(p.store_name) + ' · ' + escapeHTML(p.wilaya || "") +
-        '</p><div class="product-bottom"><span class="sample-label">' + money(p.price) +
-        '</span><a class="btn btn-primary" href="store.html?slug=' +
-        encodeURIComponent(p.store_slug) + '">زيارة المتجر</a></div><div class="machroui-share-actions">' +
-        '<button type="button" class="machroui-copy-link" data-machroui-share="copy" data-url="' + escapeHTML(shareUrl) + '" data-title="' + escapeHTML(p.name + " — " + p.store_name) + '">نسخ الرابط</button>' +
-        '<button type="button" class="machroui-facebook-share" data-machroui-share="facebook" data-url="' + escapeHTML(shareUrl) + '" data-title="' + escapeHTML(p.name + " — " + p.store_name) + '">فايسبوك</button>' +
-        '</div></div></article>';
-    }).join("");
-  } catch (error) {
-    productList.innerHTML = '<div class="demo-notice">تعذر تحميل المنتجات حالياً. يمكنك تصفح المتاجر مباشرة.</div>';
-    console.error(error);
-  }
-}
-function filterProducts(category) {
-  loadHomeProducts(category);
-  document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});
-}
-loadHomeProducts();
-</script>
+
 
 <script src="/machroui-enhancements.js?v=20261228-mobile-premium" defer></script>
 <script src="/machroui-feedback.js?v=20261226"></script>
