@@ -1,10 +1,17 @@
 package dz.machroui.app;
 
+import android.Manifest;
 import android.app.Activity;
-import android.graphics.Color;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -14,6 +21,9 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 1002;
+    private static final String CHANNEL_ORDERS = "machroui_orders";
+    private static final String CHANNEL_ACCOUNT = "machroui_account";
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
 
@@ -21,6 +31,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.parseColor("#1877F2"));
         getWindow().setNavigationBarColor(Color.parseColor("#102D50"));
+        createNotificationChannels();
         webView = new WebView(this);
         setContentView(webView);
         WebSettings settings = webView.getSettings();
@@ -28,6 +39,7 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setLoadsImagesAutomatically(true);
+        webView.addJavascriptInterface(new MachrouiAndroidBridge(), "MachrouiAndroid");
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -51,6 +63,42 @@ public class MainActivity extends Activity {
         });
         if (state == null) webView.loadUrl("https://machroui.onrender.com/");
         else webView.restoreState(state);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            webView.postDelayed(this::requestNotificationPermission, 900);
+        }
+    }
+
+    private void createNotificationChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (manager == null) return;
+        NotificationChannel orders = new NotificationChannel(CHANNEL_ORDERS, "الطلبات", NotificationManager.IMPORTANCE_HIGH);
+        orders.setDescription("تنبيهات الطلبات وتحديث حالتها في مشروعي");
+        orders.enableVibration(true);
+        NotificationChannel account = new NotificationChannel(CHANNEL_ACCOUNT, "الحساب والرسائل", NotificationManager.IMPORTANCE_DEFAULT);
+        account.setDescription("تنبيهات الحساب والرسائل في مشروعي");
+        manager.createNotificationChannel(orders);
+        manager.createNotificationChannel(account);
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
+        }
+    }
+
+    private class MachrouiAndroidBridge {
+        @JavascriptInterface public boolean isNativeApp() { return true; }
+        @JavascriptInterface public void requestNotificationPermission() {
+            runOnUiThread(MainActivity.this::requestNotificationPermission);
+        }
+        @JavascriptInterface public void openNotificationSettings() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                startActivity(intent);
+            });
+        }
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
