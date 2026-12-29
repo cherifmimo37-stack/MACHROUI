@@ -177,10 +177,28 @@ router.get("/seller/list", async (req, res) => {
       "SELECT o.id,o.order_number,o.customer_name,o.customer_phone,o.wilaya,o.commune,o.delivery_address,o.customer_notes,o.status,o.subtotal,o.delivery_fee,o.delivery_method,o.total_amount,o.created_at,COALESCE(json_agg(json_build_object('product_id',oi.product_id,'product_name',oi.product_name,'quantity',oi.quantity,'unit_price',oi.unit_price,'line_total',oi.line_total)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items FROM orders o JOIN stores s ON s.id=o.store_id LEFT JOIN order_items oi ON oi.order_id=o.id WHERE s.owner_user_id=$1 GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100",
       [req.user.id]
     );
-    return res.json({ success: true, orders: r.rows });
+    const unread = await req.app.locals.pool.query(
+      "SELECT COUNT(*)::int AS count FROM notifications n JOIN orders o ON o.id=n.related_order_id JOIN stores s ON s.id=o.store_id WHERE n.user_id=$1 AND s.owner_user_id=$1 AND n.notification_type='new_order' AND n.is_read=FALSE",
+      [req.user.id]
+    );
+    return res.json({ success: true, orders: r.rows, unread_new_orders: unread.rows[0]?.count || 0 });
   } catch (error) {
     console.error("Seller orders error:", error.message);
     return res.status(500).json({ success: false, message: "تعذر تحميل الطلبات" });
+  }
+});
+
+// اعتبار تنبيهات الطلبات الجديدة مشاهدة عند فتح قائمة الطلبات
+router.post("/seller/seen", async (req, res) => {
+  try {
+    const result = await req.app.locals.pool.query(
+      "UPDATE notifications n SET is_read=TRUE FROM orders o JOIN stores s ON s.id=o.store_id WHERE n.related_order_id=o.id AND n.user_id=$1 AND s.owner_user_id=$1 AND n.notification_type='new_order' AND n.is_read=FALSE RETURNING n.id",
+      [req.user.id]
+    );
+    return res.json({ success:true, marked_as_read:result.rowCount });
+  } catch (error) {
+    console.error("Mark seller order alerts as seen error:", error.message);
+    return res.status(500).json({ success:false, message:"تعذر تحديث تنبيهات الطلبات" });
   }
 });
 
