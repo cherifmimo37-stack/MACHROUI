@@ -785,7 +785,7 @@ async function initDashboard() {
     const auth = await api("/api/auth/me");
     if (auth.user?.role !== "seller") { location.href = "login.html"; return; }
     await Promise.all([loadStore(),loadProducts(),loadOrders(),loadNotifications()]);
-    window.setInterval(() => { if (document.visibilityState === "visible") loadOrders().catch(() => {}); }, 15000);
+    window.setInterval(() => { if (document.visibilityState === "visible") loadOrders().catch(() => {}); }, 30000);
   } catch (e) {
     location.href = "login.html";
   }
