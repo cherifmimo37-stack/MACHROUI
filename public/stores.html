@@ -16,6 +16,50 @@
 .empty{display:none;background:#fff;border:1px dashed #ded5e7;border-radius:13px;padding:30px;text-align:center;color:var(--muted);font-size:12px}footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
 @media(max-width:700px){.hero{padding:31px 15px}.hero h1{font-size:22px}.container{padding:0 12px 30px}.filters{grid-template-columns:1fr;padding:13px;gap:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.store-top{height:100px}.store-body{padding:11px}.store-body h3{font-size:13px}.store-body p{font-size:10px}.section-title h2{font-size:17px}}
 
+
+/* Premium storefront directory refresh */
+:root{--ink:#14213d;--navy:#101f43;--blue:#2563eb;--cyan:#13a6b5;--gold:#f4b85e;--muted:#68758b;--line:#dce5f1;--surface:#fff}
+body{font-family:'Cairo',Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#f3f7fd 0,#f8faff 55%,#f2f6fc 100%);color:var(--ink)}
+header{min-height:76px;padding:12px max(20px,calc((100% - 1160px)/2));background:rgba(12,27,57,.97);box-shadow:0 8px 28px #0c1b3925;border-bottom:1px solid #ffffff24}
+.logo{font-size:25px;letter-spacing:-.5px}.logo span{color:#ffd18a}
+header a{display:inline-flex;align-items:center;gap:9px;border:1px solid #ffffff50;border-radius:13px;padding:10px 17px;font-size:13px;background:#ffffff10;transition:.2s}
+header a:before{content:"⌂";font-size:19px;color:#ffd18a}header a:hover{background:#ffffff24;transform:translateY(-2px)}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:65px 18px 62px;background:linear-gradient(115deg,#101f43 0%,#174b89 58%,#087e8c 100%);text-align:center}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff22;border-radius:50%;width:390px;height:390px;top:-260px;right:7%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
+.hero:after{width:270px;height:270px;top:auto;right:auto;left:4%;bottom:-205px}
+.hero h1{font-size:clamp(29px,4vw,43px);font-weight:900;letter-spacing:-.6px;margin-bottom:10px;text-shadow:0 5px 20px #06163055}
+.hero p{font-size:16px;color:#dcecff;max-width:650px;margin:auto}
+.container{max-width:1180px;padding:0 20px 55px;margin:0 auto}
+.filters{position:relative;margin:-25px auto 35px;z-index:2;padding:19px;border-radius:22px;border:1px solid #dbe6f3;box-shadow:0 18px 45px #18345d16;grid-template-columns:1.8fr 1fr 1fr;gap:13px}
+.filters input,.filters select{height:52px;border:1.5px solid #dce5f0;border-radius:14px;background:#fafdff;padding:0 16px;font-family:inherit;font-size:14px;font-weight:700;color:#243550;transition:.2s}
+.filters input:focus,.filters select:focus{background:#fff;border-color:#4384e9;box-shadow:0 0 0 4px #4384e91a}
+.filters input::placeholder{color:#8795aa}
+.section-title{margin:0 0 18px;padding:0 2px 13px;border-bottom:1px solid #dfe7f1}
+.section-title h2{font-size:25px;font-weight:900;color:#13274b;display:flex;align-items:center;gap:11px}
+.section-title h2:before{content:"";width:5px;height:27px;border-radius:5px;background:linear-gradient(#2c74e8,#15b7b5)}
+#count{background:#e7f0ff;color:#2459a9;border:1px solid #cfe0fa;border-radius:30px;padding:6px 13px;font-size:12px;font-weight:900}
+.grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:20px}
+.store{position:relative;border:1.5px solid #dce6f2;border-radius:23px;background:linear-gradient(155deg,#fff,#fbfdff);box-shadow:0 8px 24px #18345d0b;transition:transform .25s,box-shadow .25s,border-color .25s}
+.store:hover{transform:translateY(-7px);border-color:#9fc1f2;box-shadow:0 20px 42px #173c701b}
+.store-top{height:158px;position:relative;background:radial-gradient(circle at 50% 40%,#fff 0,#edf5ff 57%,#e7f5f5 100%);border-bottom:1px solid #e4edf7}
+.store-top:after{content:"متجر جزائري";position:absolute;bottom:11px;right:13px;padding:4px 10px;border-radius:30px;background:#ffffffd9;border:1px solid #dbe7f5;color:#47617f;font-size:10px;font-weight:900}
+.store-top img{width:91px!important;height:91px!important;border-radius:25px!important;border:4px solid #fff!important;box-shadow:0 9px 24px #18345d24!important;object-fit:cover}
+.store-fallback{width:91px;height:91px;border-radius:26px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#3477e8,#17aeb4);box-shadow:0 12px 25px #2764d733;border:4px solid #fff;font-size:39px}
+.store-body{padding:18px 18px 17px}
+.store-body h3{font-size:18px;font-weight:900;color:#172b4d;line-height:1.5;min-height:28px}
+.store-body p{font-size:12px;color:#748198;line-height:1.8;margin:7px 0;min-height:43px}
+.store-body .tag{display:inline-flex;align-items:center;gap:6px;background:#edf4ff;color:#285ca6;border:1px solid #d7e6fb;border-radius:9px;padding:5px 10px;font-size:11px;font-weight:900;margin:5px 0 8px}
+.store-location{display:flex;align-items:center;gap:7px;color:#687a92;font-size:12px;font-weight:800;margin:3px 0 12px}
+.store-location svg{flex:none;color:#16a0a9}
+.store-body a{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;padding:12px 14px;margin-top:12px;background:linear-gradient(110deg,#2465d7,#168fae);box-shadow:0 8px 18px #2764d72b;font-size:13px;font-weight:900;transition:.2s}
+.store-body a:after{content:"←";font-size:17px;transition:transform .2s}
+.store-body a:hover{background:linear-gradient(110deg,#174fb7,#087d98);box-shadow:0 12px 23px #2764d740}
+.store-body a:hover:after{transform:translateX(-4px)}
+.empty{border:1.5px dashed #b9cbe1;border-radius:20px;background:#fff;padding:35px 20px;font-size:14px;font-weight:800;color:#667891}
+footer{background:#0c1935;color:#b9c8df;border-top:1px solid #ffffff15;padding:25px 15px;font-size:12px}
+@media(max-width:700px){header{padding:11px 15px;min-height:67px}.logo{font-size:21px}.hero{padding:48px 16px 54px}.hero p{font-size:14px}.container{padding:0 13px 35px}.filters{margin:-22px auto 28px;padding:13px;border-radius:18px;grid-template-columns:1fr;gap:9px}.filters input,.filters select{height:48px;font-size:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.store{border-radius:18px}.store-top{height:116px}.store-top img,.store-fallback{width:68px!important;height:68px!important;border-radius:20px!important;font-size:30px}.store-body{padding:12px 11px}.store-body h3{font-size:14px}.store-body p{font-size:10px;min-height:43px}.store-body .tag{font-size:9px;padding:4px 7px}.store-location{font-size:10px}.store-body a{font-size:10px;padding:10px 7px;border-radius:11px}.section-title h2{font-size:20px}.section-title{margin-bottom:13px}}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.store-top{height:135px}}
+
 </style>
 
 <link rel="stylesheet" href="/machroui-theme.css?v=20261226-violet-deepgold-r1">
@@ -30,8 +74,9 @@
 </header>
 
 <section class="hero">
-  <h1>اكتشف المتاجر والمشاريع الجزائرية</h1>
-  <p>تسوّق منتجات مميزة واكتشف أصحاب المشاريع بالقرب منك.</p>
+  <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;margin-bottom:13px;border:1px solid #ffffff38;border-radius:30px;background:#ffffff12;color:#bcece9;font-size:12px;font-weight:900">✦ <span>دليل المشاريع الجزائرية</span></div>
+  <h1>اكتشف متاجر تستحقّ الزيارة</h1>
+  <p>تصفّح مشاريع محلية متنوعة، تعرّف على أصحابها، واختر منتجاتك من مكان واحد.</p>
 </section>
 
 <main class="container">
@@ -115,7 +160,7 @@
   </div>
 
   <div class="section-title">
-    <h2>المتاجر</h2>
+    <h2>تصفّح المتاجر</h2>
     <span id="count"></span>
   </div>
 
@@ -232,7 +277,7 @@ async function loadStores() {
                         style="width:75px;height:75px;object-fit:cover;border-radius:50%;"
                     >
                 `
-                : "🏪";
+                : `<div class="store-fallback" aria-label="شعار المتجر">⌂</div>`;
 
             return `
                 <div class="store">
@@ -247,15 +292,9 @@ async function loadStores() {
 
                         <p>${description}</p>
 
-                        <span class="tag">
-                            ${category}
-                        </span>
-
-                        <p>📍 ${wilaya}</p>
-
-                        <a href="store.html?slug=${slug}">
-                            زيارة المتجر
-                        </a>
+                        <span class="tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18M5 7l1 13h12l1-13M9 7V5a3 3 0 0 1 6 0v2"/></svg>${category}</span>
+                        <div class="store-location"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${wilaya || "الجزائر"}</span></div>
+                        <a href="store.html?slug=${slug}">زيارة المتجر</a>
 
                     </div>
 
