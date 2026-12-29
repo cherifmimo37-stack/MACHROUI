@@ -31,11 +31,7 @@ public class MainActivity extends Activity {
 
     public class MachrouiBridge {
         @JavascriptInterface public void requestNotificationPermission() {
-            runOnUiThread(() -> {
-                if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                    ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
-                } else requestFcmToken();
-            });
+            runOnUiThread(MainActivity.this::requestNotificationPermission);
         }
         @JavascriptInterface public void requestFcmToken() { MainActivity.this.requestFcmToken(); }
         @JavascriptInterface public void openNotificationSettings() {
@@ -85,7 +81,15 @@ public class MainActivity extends Activity {
         else if (state == null) webView.loadUrl("https://machroui.onrender.com/");
         else webView.restoreState(state);
         createNotificationChannel();
-        if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) requestFcmToken();
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            webView.postDelayed(this::requestNotificationPermission, 900);
+        } else requestFcmToken();
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
+        } else requestFcmToken();
     }
 
     private void requestFcmToken() {
