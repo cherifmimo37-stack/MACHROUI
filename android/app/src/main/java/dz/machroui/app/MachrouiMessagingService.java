@@ -51,6 +51,17 @@ public class MachrouiMessagingService extends FirebaseMessagingService {
         }
     }
 
+    private android.graphics.Bitmap getAppLogoBitmap() {
+        Drawable drawable = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_launcher);
+        if (drawable == null) return null;
+        int size = (int) (getResources().getDisplayMetrics().density * 64);
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        drawable.setBounds(0, 0, size, size);
+        drawable.draw(canvas);
+        return bitmap;
+    }
+
     private void showNotification(String title, String body, String target) {
         NotificationManager manager = getSystemService(NotificationManager.class);
         ensureChannel(manager);
